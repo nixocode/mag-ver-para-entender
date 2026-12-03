@@ -3,7 +3,7 @@ Extract the text of the teacher's MAG slide decks (.pptx) into Markdown and JSON
 
 Usage (from the course folder or anywhere):
     pip install python-pptx
-    python scripts/extract_slides.py "~/Documents/EAE/EAE Y3/Matematicas Aplicadas a la gestion" out/
+    python scripts/extract_slides.py "<course folder>" out/
 
 Outputs, per deck:
     out/<deck>.md    slide-by-slide text (tables flattened with " | ")

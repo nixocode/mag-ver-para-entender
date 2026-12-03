@@ -1,0 +1,4928 @@
+{
+ "fuente": "Ver para entender · MAG",
+ "nota": "Recurso de estudio no oficial. Soluciones comprobadas con SymPy (verify/verify_all.py).",
+ "total": 93,
+ "ejercicios": [
+  {
+   "id": "E1.1",
+   "tema": 1,
+   "leccion": "repaso-algebra",
+   "nivel": "basico",
+   "propuesto": false,
+   "enunciado": "Simplifica (x³y⁻²)² · x⁻⁴y⁵ y escribe el resultado sin exponentes negativos.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Leyes de los exponentes: (aᵐ)ⁿ = aᵐⁿ y aᵐ·aⁿ = aᵐ⁺ⁿ."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "Primero eleva el paréntesis: (x³y⁻²)² = x⁶y⁻⁴. Después multiplica por x⁻⁴y⁵."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Suma los exponentes de cada letra por separado: x: 6 + (−4); y: −4 + 5."
+    }
+   ],
+   "planteamiento": "Primero eleva el paréntesis: (x³y⁻²)² = x⁶y⁻⁴. Después multiplica por x⁻⁴y⁵.",
+   "pasos": [
+    {
+     "expr": "(x³y⁻²)² = x⁶y⁻⁴"
+    },
+    {
+     "expr": "x⁶y⁻⁴ · x⁻⁴y⁵ = x⁶⁻⁴ · y⁻⁴⁺⁵"
+    },
+    {
+     "expr": "= x²y"
+    }
+   ],
+   "resultado": "x²y",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "expresion",
+    "valor": "x^2*y",
+    "variables": [
+     "x",
+     "y"
+    ]
+   },
+   "verify": [
+    "E1.1"
+   ],
+   "referencias": {
+    "haeussler": "0.3 Exponentes y radicales (p. 9)"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E1.2",
+   "tema": 1,
+   "leccion": "repaso-algebra",
+   "nivel": "basico",
+   "propuesto": false,
+   "enunciado": "Simplifica √50 − 2√8 + √18.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Extrae de cada raíz el mayor cuadrado perfecto: √(a²b) = a√b."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "50 = 25·2, 8 = 4·2, 18 = 9·2."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Todas quedan como múltiplos de √2: 5√2 − 2·2√2 + 3√2."
+    }
+   ],
+   "planteamiento": "50 = 25·2, 8 = 4·2, 18 = 9·2.",
+   "pasos": [
+    {
+     "expr": "√50 = 5√2; √8 = 2√2; √18 = 3√2"
+    },
+    {
+     "expr": "5√2 − 4√2 + 3√2"
+    },
+    {
+     "expr": "= 4√2"
+    }
+   ],
+   "resultado": "4√2 ≈ 5.657",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "expresion",
+    "valor": "4*sqrt(2)",
+    "variables": []
+   },
+   "verify": [
+    "E1.2"
+   ],
+   "referencias": {
+    "haeussler": "0.3 (p. 9)"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E1.3",
+   "tema": 1,
+   "leccion": "repaso-algebra",
+   "nivel": "basico",
+   "propuesto": false,
+   "enunciado": "Factoriza completamente: a) 2x³ − 8x; b) 6x² + x − 2.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "a) Saca primero factor común. b) Método ac: busca dos números cuyo producto sea 6·(−2) = −12 y cuya suma sea 1."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "a) 2x(x² − 4), y x² − 4 es una diferencia de cuadrados. b) Los números son 4 y −3: 6x² + 4x − 3x − 2."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "b) Agrupa: 2x(3x + 2) − 1(3x + 2) = (3x + 2)(2x − 1)."
+    }
+   ],
+   "planteamiento": "a) 2x(x² − 4), y x² − 4 es una diferencia de cuadrados. b) Los números son 4 y −3: 6x² + 4x − 3x − 2.",
+   "pasos": [
+    {
+     "expr": "a) 2x³ − 8x = 2x(x² − 4) = 2x(x − 2)(x + 2)"
+    },
+    {
+     "expr": "b) 6x² + 4x − 3x − 2 = 2x(3x + 2) − (3x + 2) = (2x − 1)(3x + 2)"
+    }
+   ],
+   "resultado": "a) 2x(x − 2)(x + 2)   b) (2x − 1)(3x + 2)",
+   "otrasVias": [
+    {
+     "titulo": "Comprobar desarrollando",
+     "pasos": [
+      {
+       "expr": "(2x − 1)(3x + 2) = 6x² + 4x − 3x − 2 = 6x² + x − 2 ✓"
+      }
+     ]
+    }
+   ],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "abierta"
+   },
+   "verify": [
+    "E1.3a",
+    "E1.3b"
+   ],
+   "referencias": {
+    "haeussler": "0.5 Factorización (p. 19)"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E1.4",
+   "tema": 1,
+   "leccion": "repaso-algebra",
+   "nivel": "intermedio",
+   "propuesto": false,
+   "enunciado": "Simplifica [(x² − 9)/(x² + 5x + 6)] ÷ [(x − 3)/(x + 2)] e indica para qué valores de x es válida la simplificación.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Dividir fracciones es multiplicar por la inversa de la segunda."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "Factoriza todo: x² − 9 = (x − 3)(x + 3); x² + 5x + 6 = (x + 2)(x + 3)."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Tacha los factores comunes y excluye los valores que anulan algún denominador o el divisor: x ≠ −3, −2, 3."
+    }
+   ],
+   "planteamiento": "Factoriza todo: x² − 9 = (x − 3)(x + 3); x² + 5x + 6 = (x + 2)(x + 3).",
+   "pasos": [
+    {
+     "expr": "= [(x − 3)(x + 3)] / [(x + 2)(x + 3)] · (x + 2)/(x − 3)"
+    },
+    {
+     "expr": "Se cancelan (x − 3), (x + 3) y (x + 2)"
+    },
+    {
+     "expr": "= 1, con x ≠ −3, −2, 3"
+    }
+   ],
+   "resultado": "1 (para x ≠ −3, −2, 3)",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 1,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "E1.4"
+   ],
+   "referencias": {
+    "haeussler": "0.6 Fracciones (p. 21)"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E1.5",
+   "tema": 1,
+   "leccion": "repaso-algebra",
+   "nivel": "basico",
+   "propuesto": false,
+   "enunciado": "Resuelve (x + 1)/3 − (x − 2)/4 = 2.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Elimina los denominadores multiplicando todo (también el 2) por el m.c.m. de 3 y 4."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "×12: 4(x + 1) − 3(x − 2) = 24. Cuidado: el menos multiplica al paréntesis entero."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "−3(x − 2) = −3x + 6, así que 4x + 4 − 3x + 6 = 24."
+    }
+   ],
+   "planteamiento": "×12: 4(x + 1) − 3(x − 2) = 24. Cuidado: el menos multiplica al paréntesis entero.",
+   "pasos": [
+    {
+     "expr": "×12: 4(x + 1) − 3(x − 2) = 24"
+    },
+    {
+     "expr": "4x + 4 − 3x + 6 = 24"
+    },
+    {
+     "expr": "x + 10 = 24 → x = 14"
+    },
+    {
+     "expr": "Comprobación: 15/3 − 12/4 = 5 − 3 = 2 ✓"
+    }
+   ],
+   "resultado": "x = 14",
+   "otrasVias": [],
+   "diagnosticos": [
+    {
+     "valor": 26,
+     "mensaje": "¿Has escrito −3(x − 2) = −3x − 6? El menos cambia los dos signos: −3x + 6."
+    }
+   ],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 14,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "E1.5"
+   ],
+   "referencias": {
+    "haeussler": "0.7 Ecuaciones lineales (p. 27)"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E1.6",
+   "tema": 1,
+   "leccion": "repaso-algebra",
+   "nivel": "basico",
+   "propuesto": false,
+   "enunciado": "Resuelve 3x² − 5x − 2 = 0 por factorización y comprueba el resultado con la fórmula general.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Método ac: 3·(−2) = −6; busca dos números de producto −6 y suma −5."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "Son −6 y 1: 3x² − 6x + x − 2 = 3x(x − 2) + 1(x − 2)."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "(3x + 1)(x − 2) = 0 → cada factor = 0."
+    }
+   ],
+   "planteamiento": "Son −6 y 1: 3x² − 6x + x − 2 = 3x(x − 2) + 1(x − 2).",
+   "pasos": [
+    {
+     "expr": "3x² − 6x + x − 2 = (3x + 1)(x − 2)"
+    },
+    {
+     "expr": "x − 2 = 0 → x = 2;  3x + 1 = 0 → x = −1/3"
+    }
+   ],
+   "resultado": "x = 2 y x = −1/3",
+   "otrasVias": [
+    {
+     "titulo": "Fórmula general",
+     "pasos": [
+      {
+       "expr": "Δ = (−5)² − 4·3·(−2) = 25 + 24 = 49"
+      },
+      {
+       "expr": "x = (5 ± 7)/6 → x = 2, x = −1/3"
+      }
+     ]
+    },
+    {
+     "titulo": "Calculadora (fx-991SP CW)",
+     "pasos": [
+      {
+       "expr": "Ecuación → Polinómica → grado 2 → 3, −5, −2 (comprueba la ruta en tu modelo)"
+      }
+     ]
+    }
+   ],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "conjunto",
+    "valor": [
+     "2",
+     "-1/3"
+    ]
+   },
+   "verify": [
+    "E1.6"
+   ],
+   "referencias": {
+    "haeussler": "0.8 Ecuaciones cuadráticas (p. 37)"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E1.7",
+   "tema": 1,
+   "leccion": "aplicaciones-desigualdades",
+   "nivel": "intermedio",
+   "propuesto": false,
+   "contexto": {
+    "empresa": "Startup de cosmética (ilustrativa)",
+    "sector": "Retail online"
+   },
+   "enunciado": "Una startup vende un producto a 49 € la unidad. El coste variable es de 31 €/unidad y los costes fijos mensuales son de 7 200 €. a) ¿Cuántas unidades debe vender para no tener pérdidas? b) ¿Y para obtener un beneficio de al menos 1 800 €?",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "I = p·q, C = CF + cv·q, B = I − C."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "B = 49q − (7200 + 31q) = 18q − 7200. «No tener pérdidas»: B = 0; «al menos»: ≥."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "b) 18q − 7200 ≥ 1800 → 18q ≥ 9000."
+    }
+   ],
+   "planteamiento": "B = 49q − (7200 + 31q) = 18q − 7200. «No tener pérdidas»: B = 0; «al menos»: ≥.",
+   "pasos": [
+    {
+     "expr": "B(q) = 49q − 7200 − 31q = 18q − 7200"
+    },
+    {
+     "expr": "a) 18q − 7200 = 0 → q = 400"
+    },
+    {
+     "expr": "b) 18q − 7200 ≥ 1800 → q ≥ 500"
+    }
+   ],
+   "resultado": "a) 400 unidades (punto muerto)   b) q ≥ 500 unidades",
+   "interpretacion": "Cada unidad deja un margen de 18 €; hacen falta 400 unidades solo para cubrir los costes fijos.",
+   "otrasVias": [],
+   "diagnosticos": [
+    {
+     "valor": 100,
+     "mensaje": "¿Has olvidado los costes fijos? 1800/18 = 100 solo cubre el objetivo, no los 7 200 €."
+    }
+   ],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 500,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "E1.7a",
+    "E1.7b"
+   ],
+   "referencias": {
+    "haeussler": "1.1 y 1.3 (pp. 47, 58)"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E1.8",
+   "tema": 1,
+   "leccion": "aplicaciones-desigualdades",
+   "nivel": "basico",
+   "propuesto": false,
+   "enunciado": "Resuelve 5 − 3(x − 1) ≤ 2x − 7 y escribe la solución como intervalo.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Quita el paréntesis con cuidado: −3(x − 1) = −3x + 3."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "8 − 3x ≤ 2x − 7. Pasa las x al lado donde queden positivas."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "15 ≤ 5x → 3 ≤ x."
+    }
+   ],
+   "planteamiento": "8 − 3x ≤ 2x − 7. Pasa las x al lado donde queden positivas.",
+   "pasos": [
+    {
+     "expr": "5 − 3x + 3 ≤ 2x − 7"
+    },
+    {
+     "expr": "8 + 7 ≤ 2x + 3x → 15 ≤ 5x"
+    },
+    {
+     "expr": "x ≥ 3"
+    }
+   ],
+   "resultado": "[3, +∞)",
+   "otrasVias": [],
+   "diagnosticos": [
+    {
+     "valor": "(-inf,3]",
+     "mensaje": "¿Has dividido por un número negativo sin dar la vuelta al signo de la desigualdad?"
+    }
+   ],
+   "respuesta": {
+    "tipo": "intervalo",
+    "valor": "[3,inf)"
+   },
+   "verify": [
+    "E1.8"
+   ],
+   "referencias": {
+    "haeussler": "1.2 Desigualdades lineales (p. 54)"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E1.9",
+   "tema": 1,
+   "leccion": "aplicaciones-desigualdades",
+   "nivel": "intermedio",
+   "propuesto": false,
+   "enunciado": "a) Una máquina llena paquetes de 500 g y se aceptan los que cumplen |w − 500| ≤ 4. Escribe el intervalo de pesos aceptados. b) Resuelve |2x − 5| < 3.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "|A| ≤ d equivale a −d ≤ A ≤ d (y lo mismo con <)."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "a) −4 ≤ w − 500 ≤ 4. b) −3 < 2x − 5 < 3."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Opera en las tres partes a la vez: suma 5 y divide entre 2."
+    }
+   ],
+   "planteamiento": "a) −4 ≤ w − 500 ≤ 4. b) −3 < 2x − 5 < 3.",
+   "pasos": [
+    {
+     "expr": "a) 496 ≤ w ≤ 504 → [496, 504]"
+    },
+    {
+     "expr": "b) 2 < 2x < 8 → 1 < x < 4 → (1, 4)"
+    }
+   ],
+   "resultado": "a) [496, 504] g   b) (1, 4)",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "intervalo",
+    "valor": "(1,4)"
+   },
+   "verify": [
+    "E1.9"
+   ],
+   "referencias": {
+    "haeussler": "1.4 Valor absoluto (p. 61)"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E1.10",
+   "tema": 1,
+   "leccion": "aplicaciones-desigualdades",
+   "nivel": "basico",
+   "propuesto": false,
+   "enunciado": "Calcula Σ_{k=1}^{5} (2k + 1) y Σ_{i=1}^{10} 3.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Escribe los términos uno a uno sustituyendo k = 1, 2, …"
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "k = 1 → 3; k = 2 → 5; k = 3 → 7; …"
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "La segunda suma tiene 10 términos, todos iguales a 3."
+    }
+   ],
+   "planteamiento": "k = 1 → 3; k = 2 → 5; k = 3 → 7; …",
+   "pasos": [
+    {
+     "expr": "3 + 5 + 7 + 9 + 11 = 35"
+    },
+    {
+     "expr": "3·10 = 30"
+    }
+   ],
+   "resultado": "35 y 30",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 35,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "E1.10"
+   ],
+   "referencias": {
+    "haeussler": "1.5 Notación de sumatoria (p. 65)"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E2.1",
+   "tema": 2,
+   "leccion": "funciones",
+   "nivel": "basico",
+   "propuesto": false,
+   "enunciado": "Determina el dominio de f(x) = √(x − 2)/(x − 5).",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Hay dos restricciones: el radicando ≥ 0 y el denominador ≠ 0."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "x − 2 ≥ 0 → x ≥ 2;  x − 5 ≠ 0 → x ≠ 5."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Junta ambas condiciones en notación de intervalos."
+    }
+   ],
+   "planteamiento": "x − 2 ≥ 0 → x ≥ 2;  x − 5 ≠ 0 → x ≠ 5.",
+   "pasos": [
+    {
+     "expr": "x ≥ 2"
+    },
+    {
+     "expr": "x ≠ 5"
+    },
+    {
+     "expr": "Dom f = [2, 5) ∪ (5, +∞)"
+    }
+   ],
+   "resultado": "[2, 5) ∪ (5, +∞)",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "intervalo",
+    "valor": "[2,5) U (5,inf)"
+   },
+   "verify": [
+    "E2.1"
+   ],
+   "referencias": {
+    "haeussler": "2.1 (p. 75)",
+    "clase": "T2·P1 · Ejemplo resuelto 2"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E2.2",
+   "tema": 2,
+   "leccion": "funciones",
+   "nivel": "intermedio",
+   "propuesto": false,
+   "enunciado": "Para f(x) = 2x² − 3x, calcula y simplifica el cociente de diferencias [f(x + h) − f(x)]/h.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Sustituye x por (x + h) en toda la fórmula, con paréntesis."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "f(x + h) = 2(x + h)² − 3(x + h) = 2x² + 4xh + 2h² − 3x − 3h."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Al restar f(x) quedan 4xh + 2h² − 3h; divide cada término entre h."
+    }
+   ],
+   "planteamiento": "f(x + h) = 2(x + h)² − 3(x + h) = 2x² + 4xh + 2h² − 3x − 3h.",
+   "pasos": [
+    {
+     "expr": "f(x + h) − f(x) = 4xh + 2h² − 3h"
+    },
+    {
+     "expr": "÷ h → 4x + 2h − 3"
+    }
+   ],
+   "resultado": "4x + 2h − 3",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "expresion",
+    "valor": "4*x + 2*h - 3",
+    "variables": [
+     "x",
+     "h"
+    ]
+   },
+   "verify": [
+    "E2.2"
+   ],
+   "referencias": {
+    "clase": "T2·P1 · Ejemplo resuelto 3"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E2.3",
+   "tema": 2,
+   "leccion": "funciones",
+   "nivel": "basico",
+   "propuesto": false,
+   "contexto": {
+    "empresa": "Gimnasio online (ilustrativo)",
+    "sector": "Servicios"
+   },
+   "enunciado": "Un gimnasio online cobra C(x) = 15 € si 0 ≤ x ≤ 20 clases al mes y C(x) = 15 + 0.6(x − 20) si x > 20. Calcula C(12) y C(35). ¿La tarifa da un salto en x = 20?",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Mira en qué tramo cae cada valor de x."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "C(12) está en el primer tramo; C(35), en el segundo."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "En x = 20, los dos tramos dan 15: no hay salto."
+    }
+   ],
+   "planteamiento": "C(12) está en el primer tramo; C(35), en el segundo.",
+   "pasos": [
+    {
+     "expr": "C(12) = 15"
+    },
+    {
+     "expr": "C(35) = 15 + 0.6·15 = 24"
+    },
+    {
+     "expr": "x = 20: 15 y 15 + 0 = 15 → no salta"
+    }
+   ],
+   "resultado": "C(12) = 15 €, C(35) = 24 €; no hay salto en x = 20",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 24,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "E2.3"
+   ],
+   "referencias": {
+    "clase": "T2·P1 · Ejemplo resuelto 4"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E2.4",
+   "tema": 2,
+   "leccion": "funciones",
+   "nivel": "intermedio",
+   "propuesto": false,
+   "enunciado": "Una tienda aplica un descuento fijo de 10 €, d(x) = x − 10, y el IVA del 21 %, v(p) = 1.21p. Calcula (v∘d)(x) y (d∘v)(x) y aplícalas a un artículo de 100 €. ¿Importa el orden?",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "(v∘d)(x) = v(d(x)): primero se aplica d."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "v(x − 10) = 1.21(x − 10) = 1.21x − 12.1;  d(v(x)) = 1.21x − 10."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Evalúa las dos en x = 100."
+    }
+   ],
+   "planteamiento": "v(x − 10) = 1.21(x − 10) = 1.21x − 12.1;  d(v(x)) = 1.21x − 10.",
+   "pasos": [
+    {
+     "expr": "(v∘d)(100) = 1.21·90 = 108.90 €"
+    },
+    {
+     "expr": "(d∘v)(100) = 121 − 10 = 111 €"
+    },
+    {
+     "expr": "Sí importa: 108.90 ≠ 111"
+    }
+   ],
+   "resultado": "108.90 € frente a 111 €: la composición no es conmutativa",
+   "interpretacion": "Si el descuento es fijo, al cliente le conviene que se descuente antes de aplicar el IVA.",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 108.9,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "E2.4a",
+    "E2.4b"
+   ],
+   "referencias": {
+    "clase": "T2·P1 · Ejemplo resuelto 6 (variante)"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E2.5",
+   "tema": 2,
+   "leccion": "funciones",
+   "nivel": "basico",
+   "propuesto": false,
+   "enunciado": "Halla la inversa de f(x) = (3x − 2)/5 y comprueba que f(f⁻¹(x)) = x.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Escribe y = (3x − 2)/5 y despeja x."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "5y = 3x − 2 → x = (5y + 2)/3."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Intercambia los nombres de las variables."
+    }
+   ],
+   "planteamiento": "5y = 3x − 2 → x = (5y + 2)/3.",
+   "pasos": [
+    {
+     "expr": "y = (3x − 2)/5 → 5y + 2 = 3x → x = (5y + 2)/3"
+    },
+    {
+     "expr": "f⁻¹(x) = (5x + 2)/3"
+    },
+    {
+     "expr": "f(f⁻¹(x)) = (3·(5x + 2)/3 − 2)/5 = x ✓"
+    }
+   ],
+   "resultado": "f⁻¹(x) = (5x + 2)/3",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "expresion",
+    "valor": "(5*x + 2)/3",
+    "variables": [
+     "x"
+    ]
+   },
+   "verify": [
+    "E2.5"
+   ],
+   "referencias": {
+    "clase": "T2·P1 · Ejemplo resuelto 7"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E2.6",
+   "tema": 2,
+   "leccion": "graficas-simetria",
+   "nivel": "basico",
+   "propuesto": false,
+   "enunciado": "Estudia la simetría de a) f(x) = x⁴ − 3x² + 1, b) g(x) = x³ − 4x, c) h(x) = x² + x.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Calcula f(−x) y compáralo con f(x) y con −f(x)."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "Potencias pares: (−x)⁴ = x⁴; impares: (−x)³ = −x³."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Si no coincide ni con f(x) ni con −f(x), no es par ni impar."
+    }
+   ],
+   "planteamiento": "Potencias pares: (−x)⁴ = x⁴; impares: (−x)³ = −x³.",
+   "pasos": [
+    {
+     "expr": "a) f(−x) = x⁴ − 3x² + 1 = f(x) → par (simétrica respecto al eje y)"
+    },
+    {
+     "expr": "b) g(−x) = −x³ + 4x = −g(x) → impar (simétrica respecto al origen)"
+    },
+    {
+     "expr": "c) h(−x) = x² − x → ni par ni impar"
+    }
+   ],
+   "resultado": "a) par   b) impar   c) ninguna",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "abierta"
+   },
+   "verify": [
+    "E2.6a",
+    "E2.6b",
+    "E2.6c"
+   ],
+   "referencias": {
+    "haeussler": "2.6 Simetría (p. 103)",
+    "clase": "T2·P2 · Ejemplos resueltos 8–9"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E2.7",
+   "tema": 2,
+   "leccion": "graficas-simetria",
+   "nivel": "basico",
+   "propuesto": false,
+   "contexto": {
+    "empresa": "Food truck (ilustrativo)",
+    "sector": "Restauración"
+   },
+   "enunciado": "El beneficio diario de un food truck es B(x) = −x² + 14x − 40 (x = menús vendidos, en decenas). Calcula los cortes con los ejes e interprétalos.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Corte con el eje y: x = 0. Cortes con el eje x: B(x) = 0."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "−x² + 14x − 40 = 0 ⇔ x² − 14x + 40 = 0."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Dos números de producto 40 y suma −14: −4 y −10."
+    }
+   ],
+   "planteamiento": "−x² + 14x − 40 = 0 ⇔ x² − 14x + 40 = 0.",
+   "pasos": [
+    {
+     "expr": "B(0) = −40 → (0, −40)"
+    },
+    {
+     "expr": "x² − 14x + 40 = (x − 4)(x − 10) = 0 → x = 4, x = 10"
+    }
+   ],
+   "resultado": "(0, −40), (4, 0), (10, 0)",
+   "interpretacion": "Con 0 menús se pierden 40 € (costes fijos). Entre 40 y 100 menús hay beneficio; fuera de ese rango, pérdidas.",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "conjunto",
+    "valor": [
+     "4",
+     "10"
+    ]
+   },
+   "verify": [
+    "E2.7"
+   ],
+   "referencias": {
+    "clase": "T2·P2 · Ejemplo resuelto 2"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E2.8",
+   "tema": 2,
+   "leccion": "rectas-parabolas-sistemas",
+   "nivel": "basico",
+   "propuesto": true,
+   "enunciado": "Producir 100 unidades cuesta 2 600 € y producir 250 cuesta 4 100 €. Suponiendo un coste lineal, halla C(q) e interpreta la pendiente y la ordenada en el origen.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Una recta queda determinada por dos puntos: (100, 2600) y (250, 4100)."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "Pendiente m = ΔC/Δq = (4100 − 2600)/(250 − 100)."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Forma punto-pendiente: C − 2600 = m(q − 100)."
+    }
+   ],
+   "planteamiento": "Pendiente m = ΔC/Δq = (4100 − 2600)/(250 − 100).",
+   "pasos": [
+    {
+     "expr": "m = 1500/150 = 10"
+    },
+    {
+     "expr": "C − 2600 = 10(q − 100) → C = 10q + 1600"
+    }
+   ],
+   "resultado": "C(q) = 10q + 1600",
+   "interpretacion": "Coste variable: 10 € por unidad. Costes fijos: 1 600 €.",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "expresion",
+    "valor": "10*q + 1600",
+    "variables": [
+     "q"
+    ]
+   },
+   "verify": [
+    "E2.8"
+   ],
+   "referencias": {
+    "haeussler": "3.1–3.2 (pp. 117–129)"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E2.9",
+   "tema": 2,
+   "leccion": "rectas-parabolas-sistemas",
+   "nivel": "basico",
+   "propuesto": true,
+   "enunciado": "El ingreso de una empresa es r(q) = 120q − 2q². Sin usar derivadas, halla la q que maximiza el ingreso y el ingreso máximo.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Es una parábola con a < 0: abre hacia abajo y su máximo está en el vértice."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "Vértice: q = −b/(2a) con a = −2, b = 120."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "q = −120/(−4) = 30; evalúa r(30)."
+    }
+   ],
+   "planteamiento": "Vértice: q = −b/(2a) con a = −2, b = 120.",
+   "pasos": [
+    {
+     "expr": "q = −120/(2·(−2)) = 30"
+    },
+    {
+     "expr": "r(30) = 3600 − 1800 = 1800"
+    }
+   ],
+   "resultado": "q = 30, ingreso máximo 1 800 €",
+   "otrasVias": [
+    {
+     "titulo": "Con derivadas (Tema 5)",
+     "pasos": [
+      {
+       "expr": "r′(q) = 120 − 4q = 0 → q = 30"
+      },
+      {
+       "expr": "r″ = −4 < 0 → máximo"
+      }
+     ]
+    }
+   ],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 1800,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "E2.9",
+    "E2.9v"
+   ],
+   "referencias": {
+    "haeussler": "3.3 Funciones cuadráticas (p. 130)"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E2.10",
+   "tema": 2,
+   "leccion": "rectas-parabolas-sistemas",
+   "nivel": "intermedio",
+   "propuesto": true,
+   "enunciado": "Demanda: p = 100 − 0.5q. Oferta: p = 20 + 1.5q. a) Halla el equilibrio. b) Si se impone al productor un impuesto de 8 € por unidad, halla el nuevo equilibrio. ¿Qué parte del impuesto paga el consumidor?",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "En el equilibrio, el precio de oferta es igual al de demanda."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "a) 100 − 0.5q = 20 + 1.5q. b) Con el impuesto, la oferta sube 8: p = 28 + 1.5q."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Compara el precio de equilibrio antes y después."
+    }
+   ],
+   "planteamiento": "a) 100 − 0.5q = 20 + 1.5q. b) Con el impuesto, la oferta sube 8: p = 28 + 1.5q.",
+   "pasos": [
+    {
+     "expr": "a) 80 = 2q → q = 40, p = 80"
+    },
+    {
+     "expr": "b) 100 − 0.5q = 28 + 1.5q → q = 36, p = 82"
+    },
+    {
+     "expr": "El consumidor paga 82 − 80 = 2 €; el productor absorbe 6 €"
+    }
+   ],
+   "resultado": "a) (40, 80 €)   b) (36, 82 €); el consumidor paga 2 € del impuesto",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 40,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "E2.10a",
+    "E2.10b",
+    "E2.10c",
+    "E2.10d"
+   ],
+   "referencias": {
+    "haeussler": "3.6 Aplicaciones de sistemas (p. 150)"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E2.11",
+   "tema": 2,
+   "leccion": "exponenciales-logaritmos",
+   "nivel": "intermedio",
+   "propuesto": true,
+   "contexto": {
+    "empresa": "BBVA (caso ilustrativo)",
+    "sector": "Banca"
+   },
+   "enunciado": "Inviertes 5 000 € al 4 % anual. a) ¿Cuánto tendrás a los 10 años con capitalización anual? b) ¿Y con capitalización continua? c) ¿Cuántos años tarda en duplicarse con capitalización anual?",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "a) M = C(1 + i)ⁿ. b) M = C·e^{rt}."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "a) 5000·1.04¹⁰. b) 5000·e^{0.04·10}."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "c) 2 = 1.04ᵗ → toma logaritmos: t = ln 2 / ln 1.04."
+    }
+   ],
+   "planteamiento": "a) 5000·1.04¹⁰. b) 5000·e^{0.04·10}.",
+   "pasos": [
+    {
+     "expr": "a) 5000·1.04¹⁰ ≈ 7 401.22 €"
+    },
+    {
+     "expr": "b) 5000·e^{0.4} ≈ 7 459.12 €"
+    },
+    {
+     "expr": "c) t = ln 2 / ln 1.04 ≈ 17.67 años"
+    }
+   ],
+   "resultado": "a) 7 401.22 €   b) 7 459.12 €   c) ≈ 17.67 años",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 7401.22,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "E2.11a",
+    "E2.11b",
+    "E2.11c"
+   ],
+   "referencias": {
+    "haeussler": "4.1–4.4 (pp. 163–190)"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E3.1",
+   "tema": 3,
+   "leccion": "limites",
+   "nivel": "basico",
+   "propuesto": false,
+   "enunciado": "Calcula lím_{x→3} (x² − 2x − 3)/(x − 3).",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Sustituye primero: si sale 0/0, hay que simplificar."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "Factoriza el numerador: busca dos números de producto −3 y suma −2."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "(x − 3)(x + 1)/(x − 3): cancela y sustituye en x + 1."
+    }
+   ],
+   "planteamiento": "Factoriza el numerador: busca dos números de producto −3 y suma −2.",
+   "pasos": [
+    {
+     "expr": "Sustitución: 0/0 (indeterminado)"
+    },
+    {
+     "expr": "x² − 2x − 3 = (x − 3)(x + 1)"
+    },
+    {
+     "expr": "lím (x + 1) = 4"
+    }
+   ],
+   "resultado": "4",
+   "otrasVias": [
+    {
+     "titulo": "Tabla de valores (Bloque 1 del profesor)",
+     "pasos": [
+      {
+       "expr": "x = 2.99 → 3.99; x = 3.01 → 4.01 → el límite es 4"
+      }
+     ]
+    }
+   ],
+   "diagnosticos": [
+    {
+     "valor": 0,
+     "mensaje": "0/0 no vale 0: indica que hay que factorizar y simplificar."
+    }
+   ],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 4,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "E3.1"
+   ],
+   "referencias": {
+    "clase": "T3·S1 · Ejemplo resuelto 5"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E3.2",
+   "tema": 3,
+   "leccion": "limites",
+   "nivel": "intermedio",
+   "propuesto": false,
+   "enunciado": "Calcula lím_{x→−2} (x² + 5x + 6)/(x² − 4).",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Sustituye: (4 − 10 + 6)/(4 − 4) = 0/0."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "Numerador (x + 2)(x + 3); denominador (x − 2)(x + 2)."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Queda (x + 3)/(x − 2); sustituye x = −2."
+    }
+   ],
+   "planteamiento": "Numerador (x + 2)(x + 3); denominador (x − 2)(x + 2).",
+   "pasos": [
+    {
+     "expr": "0/0 → factorizar"
+    },
+    {
+     "expr": "(x + 2)(x + 3)/[(x − 2)(x + 2)] = (x + 3)/(x − 2)"
+    },
+    {
+     "expr": "(−2 + 3)/(−2 − 2) = −1/4"
+    }
+   ],
+   "resultado": "−1/4",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": -0.25,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "E3.2"
+   ],
+   "referencias": {},
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E3.3",
+   "tema": 3,
+   "leccion": "limites",
+   "nivel": "basico",
+   "propuesto": false,
+   "enunciado": "Calcula: a) lím_{x→∞} (5x² − 3x)/(2x² + 7); b) lím_{x→∞} (4x + 1)/(x³ − 2); c) lím_{x→∞} x³/(100x² + 1).",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Regla de los términos dominantes: quédate con la mayor potencia de arriba y la de abajo."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "a) 5x²/2x²; b) 4x/x³; c) x³/100x²."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Mismo grado → cociente de coeficientes; abajo mayor → 0; arriba mayor → ∞."
+    }
+   ],
+   "planteamiento": "a) 5x²/2x²; b) 4x/x³; c) x³/100x².",
+   "pasos": [
+    {
+     "expr": "a) 5/2"
+    },
+    {
+     "expr": "b) 4/x² → 0"
+    },
+    {
+     "expr": "c) x/100 → ∞"
+    }
+   ],
+   "resultado": "a) 5/2   b) 0   c) ∞",
+   "otrasVias": [],
+   "diagnosticos": [
+    {
+     "valor": 0.4,
+     "mensaje": "¿Has dividido al revés? El coeficiente del numerador va arriba: 5/2, no 2/5."
+    }
+   ],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 2.5,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "E3.3a",
+    "E3.3b",
+    "E3.3c"
+   ],
+   "referencias": {
+    "clase": "T3·S1 · Ejemplo resuelto 8"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E3.4",
+   "tema": 3,
+   "leccion": "limites",
+   "nivel": "intermedio",
+   "propuesto": false,
+   "enunciado": "Sea f(x) = 2x + 1 si x < 3 y f(x) = x² − 1 si x ≥ 3. Estudia si existe lím_{x→3} f(x).",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Una función a trozos exige calcular los dos límites laterales."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "Por la izquierda usa 2x + 1; por la derecha, x² − 1."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "El límite existe solo si ambos laterales coinciden."
+    }
+   ],
+   "planteamiento": "Por la izquierda usa 2x + 1; por la derecha, x² − 1.",
+   "pasos": [
+    {
+     "expr": "lím_{x→3⁻} (2x + 1) = 7"
+    },
+    {
+     "expr": "lím_{x→3⁺} (x² − 1) = 8"
+    },
+    {
+     "expr": "7 ≠ 8 → no existe (discontinuidad de salto)"
+    }
+   ],
+   "resultado": "No existe: laterales 7 y 8",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "abierta"
+   },
+   "verify": [
+    "E3.4a",
+    "E3.4b"
+   ],
+   "referencias": {
+    "clase": "T3·S1 · Ejemplo resuelto 9"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E3.5",
+   "tema": 3,
+   "leccion": "limites",
+   "nivel": "basico",
+   "propuesto": false,
+   "enunciado": "Calcula lím_{x→2⁺} 3/(x − 2) y lím_{x→2⁻} 3/(x − 2). ¿Qué recta aparece en la gráfica?",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Al sustituir sale 3/0: es un límite infinito; mira el signo del denominador."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "x = 2.01 → x − 2 = +0.01; x = 1.99 → −0.01."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "3 entre un número positivo muy pequeño es +∞; entre uno negativo, −∞."
+    }
+   ],
+   "planteamiento": "x = 2.01 → x − 2 = +0.01; x = 1.99 → −0.01.",
+   "pasos": [
+    {
+     "expr": "x → 2⁺: +∞"
+    },
+    {
+     "expr": "x → 2⁻: −∞"
+    },
+    {
+     "expr": "Asíntota vertical x = 2"
+    }
+   ],
+   "resultado": "+∞, −∞; asíntota vertical x = 2",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "abierta"
+   },
+   "verify": [
+    "E3.5a",
+    "E3.5b"
+   ],
+   "referencias": {
+    "clase": "T3·S1 · Ejemplo resuelto 7"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E3.6",
+   "tema": 3,
+   "leccion": "continuidad",
+   "nivel": "intermedio",
+   "propuesto": false,
+   "enunciado": "Localiza y clasifica las discontinuidades de f(x) = (x − 1)/(x² − 3x + 2).",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Una racional solo puede ser discontinua donde se anula el denominador."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "x² − 3x + 2 = (x − 1)(x − 2)."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "En x = 1 el factor se cancela (evitable); en x = 2 no (infinita)."
+    }
+   ],
+   "planteamiento": "x² − 3x + 2 = (x − 1)(x − 2).",
+   "pasos": [
+    {
+     "expr": "Denominador = 0 en x = 1 y x = 2"
+    },
+    {
+     "expr": "x = 1: lím = 1/(1 − 2) = −1 → evitable"
+    },
+    {
+     "expr": "x = 2: lím = ±∞ → infinita (asíntota x = 2)"
+    }
+   ],
+   "resultado": "x = 1 evitable (lím = −1); x = 2 infinita",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "abierta"
+   },
+   "verify": [
+    "E3.6"
+   ],
+   "referencias": {
+    "clase": "T3·S2 · Ejemplo resuelto 4"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E3.7",
+   "tema": 3,
+   "leccion": "continuidad",
+   "nivel": "intermedio",
+   "propuesto": false,
+   "contexto": {
+    "empresa": "Eléctrica (caso ilustrativo, estilo Iberdrola)",
+    "sector": "Energía"
+   },
+   "enunciado": "Una tarifa cobra T(x) = 0.12x € si 0 ≤ x ≤ 200 kWh y T(x) = a + 0.09x si x > 200. Halla a para que la tarifa sea continua (sin saltos).",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Continuidad en x = 200: el valor y el límite por la derecha deben coincidir."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "0.12·200 = 24;  a + 0.09·200 = a + 18."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Iguala: 24 = a + 18."
+    }
+   ],
+   "planteamiento": "0.12·200 = 24;  a + 0.09·200 = a + 18.",
+   "pasos": [
+    {
+     "expr": "T(200) = 24"
+    },
+    {
+     "expr": "lím_{x→200⁺} = a + 18"
+    },
+    {
+     "expr": "a + 18 = 24 → a = 6"
+    }
+   ],
+   "resultado": "a = 6 €",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 6,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "E3.7"
+   ],
+   "referencias": {
+    "clase": "T3·S2 · Caso Iberdrola"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E3.8",
+   "tema": 3,
+   "leccion": "continuidad",
+   "nivel": "intermedio",
+   "propuesto": false,
+   "enunciado": "Resuelve a) x² − x − 12 > 0;  b) (x + 1)/(x − 3) ≤ 0.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Método de los puntos de prueba: los ceros y las discontinuidades dividen la recta en intervalos."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "a) (x − 4)(x + 3): ceros −3 y 4; prueba x = −4, 0, 5. b) Puntos clave −1 y 3."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "b) x = 3 nunca entra (anula el denominador); x = −1 sí (≤)."
+    }
+   ],
+   "planteamiento": "a) (x − 4)(x + 3): ceros −3 y 4; prueba x = −4, 0, 5. b) Puntos clave −1 y 3.",
+   "pasos": [
+    {
+     "expr": "a) signos + | − | + → (−∞, −3) ∪ (4, +∞)"
+    },
+    {
+     "expr": "b) signos + | − | + → [−1, 3)"
+    }
+   ],
+   "resultado": "a) (−∞, −3) ∪ (4, +∞)   b) [−1, 3)",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "intervalo",
+    "valor": "(-inf,-3) U (4,inf)"
+   },
+   "verify": [
+    "E3.8a",
+    "E3.8b"
+   ],
+   "referencias": {
+    "clase": "T3·S2 · Ejemplos resueltos 6 y 8"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E3.9",
+   "tema": 3,
+   "leccion": "limites",
+   "nivel": "basico",
+   "propuesto": false,
+   "contexto": {
+    "empresa": "App de streaming (ilustrativa)",
+    "sector": "Tecnología"
+   },
+   "enunciado": "La cuota de mercado (en %) de una app es Q(t) = (60t + 2)/(t + 4), con t en años. ¿Hacia qué valor tiende a largo plazo?",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "«A largo plazo» significa t → ∞."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "Términos dominantes: 60t/t."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Comprueba dividiendo numerador y denominador entre t."
+    }
+   ],
+   "planteamiento": "Términos dominantes: 60t/t.",
+   "pasos": [
+    {
+     "expr": "lím_{t→∞} (60t + 2)/(t + 4) = lím (60 + 2/t)/(1 + 4/t) = 60"
+    }
+   ],
+   "resultado": "60 %",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 60,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "E3.9"
+   ],
+   "referencias": {
+    "clase": "T3·S1 · Ejemplo resuelto 8"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E3.10",
+   "tema": 3,
+   "leccion": "limites",
+   "nivel": "intermedio",
+   "propuesto": false,
+   "enunciado": "Para f(x) = 3x² − x, calcula lím_{h→0} [f(x + h) − f(x)]/h.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Primero calcula el cociente de diferencias (Tema 2) y simplifica."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "f(x + h) − f(x) = 6xh + 3h² − h."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Divide entre h y haz h → 0."
+    }
+   ],
+   "planteamiento": "f(x + h) − f(x) = 6xh + 3h² − h.",
+   "pasos": [
+    {
+     "expr": "[6xh + 3h² − h]/h = 6x + 3h − 1"
+    },
+    {
+     "expr": "h → 0: 6x − 1"
+    }
+   ],
+   "resultado": "6x − 1 (¡es la derivada!)",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "expresion",
+    "valor": "6*x - 1",
+    "variables": [
+     "x"
+    ]
+   },
+   "verify": [
+    "E3.10"
+   ],
+   "referencias": {
+    "clase": "T3·S1 · Ejemplo resuelto 6"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E4.1",
+   "tema": 4,
+   "leccion": "derivada-y-reglas",
+   "nivel": "basico",
+   "propuesto": false,
+   "enunciado": "Deriva y = 4x⁵ − 3x² + 7x − 9 y evalúa la derivada en x = 1.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Reglas 1–4: constante, potencia, factor constante, suma."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "Término a término: 4·5x⁴, −3·2x, 7, 0."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "y′(1) = 20 − 6 + 7."
+    }
+   ],
+   "planteamiento": "Término a término: 4·5x⁴, −3·2x, 7, 0.",
+   "pasos": [
+    {
+     "expr": "y′ = 20x⁴ − 6x + 7"
+    },
+    {
+     "expr": "y′(1) = 21"
+    }
+   ],
+   "resultado": "y′ = 20x⁴ − 6x + 7; y′(1) = 21",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 21,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "E4.1a",
+    "E4.1b"
+   ],
+   "referencias": {
+    "clase": "T4·S1 · Ejemplo resuelto 6"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E4.2",
+   "tema": 4,
+   "leccion": "derivada-y-reglas",
+   "nivel": "basico",
+   "propuesto": false,
+   "enunciado": "Deriva y = 6√x − 4/x².",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Reescribe antes de derivar: raíces y fracciones como potencias."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "y = 6x^{1/2} − 4x^{−2}."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "6·½x^{−1/2} − 4·(−2)x^{−3}."
+    }
+   ],
+   "planteamiento": "y = 6x^{1/2} − 4x^{−2}.",
+   "pasos": [
+    {
+     "expr": "y = 6x^{1/2} − 4x^{−2}"
+    },
+    {
+     "expr": "y′ = 3x^{−1/2} + 8x^{−3} = 3/√x + 8/x³"
+    }
+   ],
+   "resultado": "y′ = 3/√x + 8/x³",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "expresion",
+    "valor": "3/sqrt(x) + 8/x^3",
+    "variables": [
+     "x"
+    ]
+   },
+   "verify": [
+    "E4.2"
+   ],
+   "referencias": {
+    "clase": "T4·S1 · Ejemplo resuelto 5"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E4.3",
+   "tema": 4,
+   "leccion": "derivada-y-reglas",
+   "nivel": "intermedio",
+   "propuesto": false,
+   "enunciado": "Halla la recta tangente a f(x) = x³ − 2x + 1 en x = 2.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Necesitas un punto y una pendiente: (2, f(2)) y m = f′(2)."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "f(2) = 5; f′(x) = 3x² − 2."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "y − 5 = 10(x − 2)."
+    }
+   ],
+   "planteamiento": "f(2) = 5; f′(x) = 3x² − 2.",
+   "pasos": [
+    {
+     "expr": "f(2) = 8 − 4 + 1 = 5"
+    },
+    {
+     "expr": "f′(2) = 12 − 2 = 10"
+    },
+    {
+     "expr": "y − 5 = 10(x − 2) → y = 10x − 15"
+    }
+   ],
+   "resultado": "y = 10x − 15",
+   "otrasVias": [],
+   "diagnosticos": [
+    {
+     "valor": "10*x - 10",
+     "mensaje": "¿Has usado f′(2) = 10 como coordenada del punto? El punto de tangencia es (2, f(2)) = (2, 5)."
+    }
+   ],
+   "respuesta": {
+    "tipo": "expresion",
+    "valor": "10*x - 15",
+    "variables": [
+     "x"
+    ]
+   },
+   "verify": [
+    "E4.3"
+   ],
+   "referencias": {
+    "clase": "T4·S1 · Ejemplo resuelto 3"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E4.4",
+   "tema": 4,
+   "leccion": "razon-de-cambio-producto-cociente",
+   "nivel": "basico",
+   "propuesto": false,
+   "enunciado": "Deriva y = (2x + 1)(x² − 3x) con la regla del producto y comprueba desarrollando antes.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "(f·g)′ = f′g + fg′, nunca f′·g′."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "f = 2x + 1, f′ = 2; g = x² − 3x, g′ = 2x − 3."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "2(x² − 3x) + (2x + 1)(2x − 3); desarrolla y agrupa."
+    }
+   ],
+   "planteamiento": "f = 2x + 1, f′ = 2; g = x² − 3x, g′ = 2x − 3.",
+   "pasos": [
+    {
+     "expr": "y′ = 2(x² − 3x) + (2x + 1)(2x − 3)"
+    },
+    {
+     "expr": "= 2x² − 6x + 4x² − 4x − 3"
+    },
+    {
+     "expr": "= 6x² − 10x − 3"
+    }
+   ],
+   "resultado": "y′ = 6x² − 10x − 3",
+   "otrasVias": [
+    {
+     "titulo": "Desarrollar primero",
+     "pasos": [
+      {
+       "expr": "y = 2x³ − 5x² − 3x"
+      },
+      {
+       "expr": "y′ = 6x² − 10x − 3 ✓"
+      }
+     ]
+    }
+   ],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "expresion",
+    "valor": "6*x^2 - 10*x - 3",
+    "variables": [
+     "x"
+    ]
+   },
+   "verify": [
+    "E4.4"
+   ],
+   "referencias": {
+    "clase": "T4·S2 · Ejemplo resuelto 6"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E4.5",
+   "tema": 4,
+   "leccion": "razon-de-cambio-producto-cociente",
+   "nivel": "basico",
+   "propuesto": false,
+   "enunciado": "Deriva y = (3x − 1)/(x + 2).",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Regla del cociente: (f′g − fg′)/g²."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "f = 3x − 1, f′ = 3; g = x + 2, g′ = 1."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "[3(x + 2) − (3x − 1)]/(x + 2)²: cuidado con el menos delante del paréntesis."
+    }
+   ],
+   "planteamiento": "f = 3x − 1, f′ = 3; g = x + 2, g′ = 1.",
+   "pasos": [
+    {
+     "expr": "y′ = [3(x + 2) − (3x − 1)·1]/(x + 2)²"
+    },
+    {
+     "expr": "= (3x + 6 − 3x + 1)/(x + 2)²"
+    },
+    {
+     "expr": "= 7/(x + 2)²"
+    }
+   ],
+   "resultado": "y′ = 7/(x + 2)²",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "expresion",
+    "valor": "7/(x + 2)^2",
+    "variables": [
+     "x"
+    ]
+   },
+   "verify": [
+    "E4.5"
+   ],
+   "referencias": {
+    "clase": "T4·S2 · Ejemplo resuelto 9"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E4.6",
+   "tema": 4,
+   "leccion": "regla-de-la-cadena",
+   "nivel": "basico",
+   "propuesto": false,
+   "enunciado": "Deriva a) y = (x² + 1)⁵;  b) y = √(3x² + 4).",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Regla de la potencia (cadena): y = fⁿ ⇒ y′ = n·fⁿ⁻¹·f′.  Raíz: y = √f ⇒ y′ = f′/(2√f)."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "a) f = x² + 1, f′ = 2x. b) f = 3x² + 4, f′ = 6x."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "No olvides multiplicar por la derivada de lo de dentro."
+    }
+   ],
+   "planteamiento": "a) f = x² + 1, f′ = 2x. b) f = 3x² + 4, f′ = 6x.",
+   "pasos": [
+    {
+     "expr": "a) y′ = 5(x² + 1)⁴·2x = 10x(x² + 1)⁴"
+    },
+    {
+     "expr": "b) y′ = 6x/(2√(3x² + 4)) = 3x/√(3x² + 4)"
+    }
+   ],
+   "resultado": "a) 10x(x² + 1)⁴   b) 3x/√(3x² + 4)",
+   "otrasVias": [],
+   "diagnosticos": [
+    {
+     "valor": "5*(x^2+1)^4",
+     "mensaje": "Has derivado solo la función externa: falta multiplicar por f′ = 2x."
+    }
+   ],
+   "respuesta": {
+    "tipo": "expresion",
+    "valor": "10*x*(x^2 + 1)^4",
+    "variables": [
+     "x"
+    ]
+   },
+   "verify": [
+    "E4.6a",
+    "E4.6b"
+   ],
+   "referencias": {
+    "clase": "T4·S3 · Ejemplos resueltos 3–4"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E4.7",
+   "tema": 4,
+   "leccion": "razon-de-cambio-producto-cociente",
+   "nivel": "intermedio",
+   "propuesto": false,
+   "contexto": {
+    "empresa": "Fábrica de componentes (ilustrativa)",
+    "sector": "Industria"
+   },
+   "enunciado": "El coste total es c(q) = 0.01q³ − 0.6q² + 25q + 800 (€). Halla el coste marginal y evalúalo en q = 30. Interpreta el resultado.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Coste marginal = c′(q)."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "c′(q) = 0.03q² − 1.2q + 25."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "c′(30) = 27 − 36 + 25."
+    }
+   ],
+   "planteamiento": "c′(q) = 0.03q² − 1.2q + 25.",
+   "pasos": [
+    {
+     "expr": "c′(q) = 0.03q² − 1.2q + 25"
+    },
+    {
+     "expr": "c′(30) = 16"
+    }
+   ],
+   "resultado": "c′(30) = 16 €/unidad",
+   "interpretacion": "Fabricar la unidad número 31 cuesta aproximadamente 16 €.",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 16,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "E4.7"
+   ],
+   "referencias": {
+    "clase": "T4·S1 · Práctica Bloque 2 (variante)"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E4.8",
+   "tema": 4,
+   "leccion": "razon-de-cambio-producto-cociente",
+   "nivel": "intermedio",
+   "propuesto": false,
+   "enunciado": "La demanda es p = 400/(q + 4). Halla el ingreso marginal y evalúalo en q = 16.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Primero el ingreso: r = p·q."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "r = 400q/(q + 4); usa la regla del cociente."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "r′ = [400(q + 4) − 400q]/(q + 4)² = 1600/(q + 4)²."
+    }
+   ],
+   "planteamiento": "r = 400q/(q + 4); usa la regla del cociente.",
+   "pasos": [
+    {
+     "expr": "r(q) = 400q/(q + 4)"
+    },
+    {
+     "expr": "r′(q) = 1600/(q + 4)²"
+    },
+    {
+     "expr": "r′(16) = 1600/400 = 4"
+    }
+   ],
+   "resultado": "r′(16) = 4 €/unidad",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 4,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "E4.8a",
+    "E4.8b"
+   ],
+   "referencias": {
+    "clase": "T4·S2 · Ejemplo resuelto 11"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E4.9",
+   "tema": 4,
+   "leccion": "razon-de-cambio-producto-cociente",
+   "nivel": "intermedio",
+   "propuesto": false,
+   "enunciado": "Con c(q) del ejercicio E4.7, estima con Δc ≈ c′(q)·Δq cuánto aumenta el coste al pasar de 30 a 31 unidades y compáralo con el aumento exacto.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Δq = 1 y c′(30) = 16."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "Estimación: Δc ≈ 16·1."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Exacto: c(31) − c(30)."
+    }
+   ],
+   "planteamiento": "Estimación: Δc ≈ 16·1.",
+   "pasos": [
+    {
+     "expr": "Δc ≈ 16 €"
+    },
+    {
+     "expr": "c(31) = 1296.31; c(30) = 1280 → Δc = 16.31 €"
+    }
+   ],
+   "resultado": "≈ 16 € (exacto 16.31 €)",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 16.31,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "E4.9"
+   ],
+   "referencias": {
+    "clase": "T4·S2 · Ejemplo resuelto 2"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E4.10",
+   "tema": 4,
+   "leccion": "razon-de-cambio-producto-cociente",
+   "nivel": "basico",
+   "propuesto": false,
+   "enunciado": "Calcula la razón de cambio relativa y la porcentual de y = 2x² + 3x en x = 3.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Relativa = f′(x)/f(x); porcentual = relativa·100 %."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "f′(x) = 4x + 3 → f′(3) = 15; f(3) = 27."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "15/27 = 5/9."
+    }
+   ],
+   "planteamiento": "f′(x) = 4x + 3 → f′(3) = 15; f(3) = 27.",
+   "pasos": [
+    {
+     "expr": "f′(3) = 15, f(3) = 27"
+    },
+    {
+     "expr": "Relativa = 15/27 ≈ 0.556"
+    },
+    {
+     "expr": "Porcentual ≈ 55.6 %"
+    }
+   ],
+   "resultado": "0.556 → 55.6 %",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 0.5556,
+    "tolerancia": 0.001
+   },
+   "verify": [
+    "E4.10"
+   ],
+   "referencias": {
+    "clase": "T4·S2 · Ejemplo resuelto 5"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E4.11",
+   "tema": 4,
+   "leccion": "exponenciales-elasticidad",
+   "nivel": "intermedio",
+   "propuesto": true,
+   "enunciado": "Deriva a) y = x²·Ln x;  b) y = e^{3x²};  c) y = Ln[(x² + 1)³].",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Formulario: (Ln f)′ = f′/f, (e^f)′ = e^f·f′; producto para a)."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "a) 2x·Ln x + x²·(1/x). b) f = 3x², f′ = 6x. c) Simplifica antes: Ln(f³) = 3·Ln f."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "c) 3·2x/(x² + 1)."
+    }
+   ],
+   "planteamiento": "a) 2x·Ln x + x²·(1/x). b) f = 3x², f′ = 6x. c) Simplifica antes: Ln(f³) = 3·Ln f.",
+   "pasos": [
+    {
+     "expr": "a) y′ = 2x Ln x + x"
+    },
+    {
+     "expr": "b) y′ = 6x·e^{3x²}"
+    },
+    {
+     "expr": "c) y′ = 6x/(x² + 1)"
+    }
+   ],
+   "resultado": "a) 2x Ln x + x   b) 6x e^{3x²}   c) 6x/(x² + 1)",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "expresion",
+    "valor": "2*x*log(x) + x",
+    "variables": [
+     "x"
+    ]
+   },
+   "verify": [
+    "E4.11a",
+    "E4.11b",
+    "E4.11c"
+   ],
+   "referencias": {
+    "haeussler": "12.1–12.2 (pp. 529–538)"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E4.12",
+   "tema": 4,
+   "leccion": "exponenciales-elasticidad",
+   "nivel": "avanzado",
+   "propuesto": true,
+   "contexto": {
+    "empresa": "Renfe (caso ilustrativo)",
+    "sector": "Transporte"
+   },
+   "enunciado": "La demanda de un billete es q = 500 − 2p. a) Calcula la elasticidad precio en p = 100 e interprétala. b) ¿A qué precio la elasticidad es unitaria? Comprueba que ahí el ingreso es máximo.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "η = (p/q)·(dq/dp)."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "En p = 100: q = 300, dq/dp = −2."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Unitaria: |η| = 1 → 2p/(500 − 2p) = 1."
+    }
+   ],
+   "planteamiento": "En p = 100: q = 300, dq/dp = −2.",
+   "pasos": [
+    {
+     "expr": "a) η = (100/300)(−2) = −2/3 → |η| < 1: inelástica"
+    },
+    {
+     "expr": "b) 2p = 500 − 2p → p = 125"
+    },
+    {
+     "expr": "r(p) = p(500 − 2p) → r′ = 500 − 4p = 0 → p = 125 ✓"
+    }
+   ],
+   "resultado": "a) η = −2/3 (inelástica)   b) p = 125 €, ingreso máximo",
+   "interpretacion": "En p = 100 la demanda es inelástica: subir el precio aumentaría el ingreso hasta llegar a 125 €.",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": -0.6667,
+    "tolerancia": 0.001
+   },
+   "verify": [
+    "E4.12a",
+    "E4.12b",
+    "E4.12c"
+   ],
+   "referencias": {
+    "haeussler": "12.3 Elasticidad de la demanda (p. 539)"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E4.13",
+   "tema": 4,
+   "leccion": "exponenciales-elasticidad",
+   "nivel": "intermedio",
+   "propuesto": true,
+   "enunciado": "Halla dy/dx en x² + y² = 25 y evalúala en el punto (3, 4).",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Derivación implícita: deriva ambos lados respecto a x; y es función de x."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "2x + 2y·y′ = 0."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Despeja y′ y sustituye (3, 4)."
+    }
+   ],
+   "planteamiento": "2x + 2y·y′ = 0.",
+   "pasos": [
+    {
+     "expr": "2x + 2y·y′ = 0 → y′ = −x/y"
+    },
+    {
+     "expr": "y′(3, 4) = −3/4"
+    }
+   ],
+   "resultado": "dy/dx = −3/4",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": -0.75,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "E4.13"
+   ],
+   "referencias": {
+    "haeussler": "12.4 Diferenciación implícita (p. 544)"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E4.14",
+   "tema": 4,
+   "leccion": "exponenciales-elasticidad",
+   "nivel": "basico",
+   "propuesto": true,
+   "enunciado": "Para f(x) = x⁴ − 2x³, calcula f″(x) y f‴(x).",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Deriva una vez, y luego vuelve a derivar el resultado."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "f′ = 4x³ − 6x²."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "f″ = 12x² − 12x; f‴ = 24x − 12."
+    }
+   ],
+   "planteamiento": "f′ = 4x³ − 6x².",
+   "pasos": [
+    {
+     "expr": "f′ = 4x³ − 6x²"
+    },
+    {
+     "expr": "f″ = 12x² − 12x"
+    },
+    {
+     "expr": "f‴ = 24x − 12"
+    }
+   ],
+   "resultado": "f″ = 12x² − 12x;  f‴ = 24x − 12",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "expresion",
+    "valor": "12*x^2 - 12*x",
+    "variables": [
+     "x"
+    ]
+   },
+   "verify": [
+    "E4.14a",
+    "E4.14b"
+   ],
+   "referencias": {
+    "haeussler": "12.7 Derivadas de orden superior (p. 557)"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E5.1",
+   "tema": 5,
+   "leccion": "extremos-concavidad",
+   "nivel": "basico",
+   "propuesto": false,
+   "enunciado": "Determina los intervalos de crecimiento y decrecimiento y los extremos relativos de f(x) = x³ − 6x² + 9x + 1.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Valores críticos: f′(x) = 0. Después, un diagrama de signos de f′."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "f′(x) = 3x² − 12x + 9 = 3(x − 1)(x − 3)."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Prueba x = 0, 2 y 4: los signos son + | − | +."
+    }
+   ],
+   "planteamiento": "f′(x) = 3x² − 12x + 9 = 3(x − 1)(x − 3).",
+   "pasos": [
+    {
+     "expr": "f′ = 3(x − 1)(x − 3) → x = 1, x = 3"
+    },
+    {
+     "expr": "Crece en (−∞, 1) y (3, ∞); decrece en (1, 3)"
+    },
+    {
+     "expr": "f(1) = 5 (máximo relativo); f(3) = 1 (mínimo relativo)"
+    }
+   ],
+   "resultado": "Máximo relativo 5 en x = 1; mínimo relativo 1 en x = 3",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "abierta"
+   },
+   "verify": [
+    "E5.1a",
+    "E5.1b",
+    "E5.1c"
+   ],
+   "referencias": {
+    "clase": "T5·S1 · Práctica Bloque 1 (variante)"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E5.2",
+   "tema": 5,
+   "leccion": "segunda-derivada-optimizacion",
+   "nivel": "basico",
+   "propuesto": false,
+   "enunciado": "Usa la prueba de la segunda derivada para clasificar los extremos relativos de f(x) = 2x³ + 3x² − 12x.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Valores críticos con f′ = 0 y después el signo de f″ en cada uno."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "f′ = 6x² + 6x − 12 = 6(x + 2)(x − 1); f″ = 12x + 6."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "f″(−2) = −18 < 0; f″(1) = 18 > 0."
+    }
+   ],
+   "planteamiento": "f′ = 6x² + 6x − 12 = 6(x + 2)(x − 1); f″ = 12x + 6.",
+   "pasos": [
+    {
+     "expr": "x = −2: f″ = −18 → máximo, f(−2) = 20"
+    },
+    {
+     "expr": "x = 1: f″ = 18 → mínimo, f(1) = −7"
+    }
+   ],
+   "resultado": "Máximo relativo 20 en x = −2; mínimo relativo −7 en x = 1",
+   "otrasVias": [
+    {
+     "titulo": "Prueba de la primera derivada",
+     "pasos": [
+      {
+       "expr": "Signos de f′: + | − | + alrededor de −2 y 1 → mismo veredicto"
+      }
+     ]
+    }
+   ],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "abierta"
+   },
+   "verify": [
+    "E5.2a",
+    "E5.2b",
+    "E5.2c",
+    "E5.2d",
+    "E5.2e"
+   ],
+   "referencias": {
+    "clase": "T5·S2 · Ejemplo resuelto 1"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E5.3",
+   "tema": 5,
+   "leccion": "segunda-derivada-optimizacion",
+   "nivel": "avanzado",
+   "propuesto": false,
+   "enunciado": "Para f(x) = x⁴ − 4x³: a) clasifica los extremos relativos (usa la segunda derivada cuando sea posible); b) halla los puntos de inflexión.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "f′ = 4x²(x − 3) → x = 0 y x = 3. Calcula f″ = 12x² − 24x."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "f″(3) = 36 > 0 → mínimo. f″(0) = 0: la prueba no es aplicable → vuelve a la primera."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "f″ = 12x(x − 2): cambia de signo en 0 y en 2."
+    }
+   ],
+   "planteamiento": "f″(3) = 36 > 0 → mínimo. f″(0) = 0: la prueba no es aplicable → vuelve a la primera.",
+   "pasos": [
+    {
+     "expr": "Mínimo relativo f(3) = −27"
+    },
+    {
+     "expr": "x = 0: f′ < 0 a ambos lados → no hay extremo"
+    },
+    {
+     "expr": "Inflexión en (0, 0) y (2, −16)"
+    }
+   ],
+   "resultado": "Mínimo −27 en x = 3; sin extremo en x = 0; inflexiones (0, 0) y (2, −16)",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "abierta"
+   },
+   "verify": [
+    "E5.3a",
+    "E5.3b",
+    "E5.3c",
+    "E5.3d",
+    "E5.3e",
+    "E5.3f",
+    "E5.3g"
+   ],
+   "referencias": {
+    "clase": "T5·S2 · Ejemplo resuelto 2 (mismo fenómeno)"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E5.4",
+   "tema": 5,
+   "leccion": "extremos-concavidad",
+   "nivel": "basico",
+   "propuesto": false,
+   "enunciado": "Halla los extremos absolutos de f(x) = x³ − 12x en el intervalo cerrado [−3, 5].",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Procedimiento de 3 pasos: valores críticos dentro del intervalo, después evaluar f en ellos y en los extremos."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "f′ = 3x² − 12 = 0 → x = ±2 (los dos están dentro)."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Evalúa f(−3), f(−2), f(2) y f(5)."
+    }
+   ],
+   "planteamiento": "f′ = 3x² − 12 = 0 → x = ±2 (los dos están dentro).",
+   "pasos": [
+    {
+     "expr": "f(−3) = 9; f(−2) = 16; f(2) = −16; f(5) = 65"
+    },
+    {
+     "expr": "Mayor: 65; menor: −16"
+    }
+   ],
+   "resultado": "Máximo absoluto 65 en x = 5; mínimo absoluto −16 en x = 2",
+   "otrasVias": [],
+   "diagnosticos": [
+    {
+     "valor": 16,
+     "mensaje": "16 es un máximo relativo, pero no el absoluto: has olvidado evaluar el extremo x = 5."
+    }
+   ],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 65,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "E5.4a",
+    "E5.4b",
+    "E5.4c",
+    "E5.4d"
+   ],
+   "referencias": {
+    "clase": "T5·S1 · Ejemplo resuelto 7"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E5.5",
+   "tema": 5,
+   "leccion": "extremos-concavidad",
+   "nivel": "basico",
+   "propuesto": false,
+   "enunciado": "Determina la concavidad y el punto de inflexión de y = x³ − 9x² + 24x.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Concavidad: signo de y″."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "y″ = 6x − 18."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Cambia de signo en x = 3; calcula y(3)."
+    }
+   ],
+   "planteamiento": "y″ = 6x − 18.",
+   "pasos": [
+    {
+     "expr": "y″ < 0 en (−∞, 3): cóncava hacia abajo"
+    },
+    {
+     "expr": "y″ > 0 en (3, ∞): cóncava hacia arriba"
+    },
+    {
+     "expr": "y(3) = 27 − 81 + 72 = 18 → inflexión (3, 18)"
+    }
+   ],
+   "resultado": "Inflexión en (3, 18)",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "abierta"
+   },
+   "verify": [
+    "E5.5a",
+    "E5.5b"
+   ],
+   "referencias": {
+    "clase": "T5 · Hoja de ejercicios, ej. 5 (variante)"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E5.6",
+   "tema": 5,
+   "leccion": "segunda-derivada-optimizacion",
+   "nivel": "examen",
+   "propuesto": false,
+   "enunciado": "Un agricultor tiene 600 m de valla para cercar dos corrales rectangulares idénticos y contiguos, separados por una valla interior. Llama x al largo total y y al ancho (hay 3 tramos de longitud y). Halla las dimensiones que maximizan el área total.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Guía de 5 pasos. Paso 1: dibuja los dos corrales y cuenta los tramos de valla."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "Restricción: 2x + 3y = 600 → y = (600 − 2x)/3. Área: A = x·y."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "A(x) = x(600 − 2x)/3 = 200x − (2/3)x²; deriva e iguala a 0."
+    }
+   ],
+   "planteamiento": "Restricción: 2x + 3y = 600 → y = (600 − 2x)/3. Área: A = x·y.",
+   "pasos": [
+    {
+     "expr": "A(x) = 200x − (2/3)x², con 0 < x < 300"
+    },
+    {
+     "expr": "A′(x) = 200 − (4/3)x = 0 → x = 150"
+    },
+    {
+     "expr": "A″ = −4/3 < 0 → máximo"
+    },
+    {
+     "expr": "y = (600 − 300)/3 = 100;  A = 150·100 = 15 000 m²"
+    }
+   ],
+   "resultado": "x = 150 m, y = 100 m, área máxima 15 000 m²",
+   "otrasVias": [],
+   "diagnosticos": [
+    {
+     "valor": 7500,
+     "mensaje": "¿Has calculado el área de un solo corral? Se pide el área total."
+    },
+    {
+     "valor": 22500,
+     "mensaje": "¿Has usado 2x + 2y = 600? La valla interior añade un tercer tramo y."
+    }
+   ],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 15000,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "E5.6a",
+    "E5.6b",
+    "E5.6c"
+   ],
+   "referencias": {
+    "clase": "T5·S2 · Práctica Bloque 2, ej. 1 (variante con 600 m)"
+   },
+   "minutos": 8,
+   "examen": true
+  },
+  {
+   "id": "E5.7",
+   "tema": 5,
+   "leccion": "segunda-derivada-optimizacion",
+   "nivel": "examen",
+   "propuesto": false,
+   "contexto": {
+    "empresa": "Cadena de gimnasios (ilustrativa)",
+    "sector": "Servicios"
+   },
+   "enunciado": "Un gimnasio tiene 800 socios que pagan 50 €/mes. Por cada 2 € de bajada de la cuota se apuntarían 40 socios más. ¿Qué cuota maximiza el ingreso? ¿Cuántos socios habría y cuál sería el ingreso?",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Sea x el número de bajadas de 2 €: cuota 50 − 2x; socios 800 + 40x; dominio 0 ≤ x ≤ 25."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "r(x) = (50 − 2x)(800 + 40x) = 40 000 + 400x − 80x²."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "r′ = 400 − 160x = 0; compara también con r(0) y r(25)."
+    }
+   ],
+   "planteamiento": "r(x) = (50 − 2x)(800 + 40x) = 40 000 + 400x − 80x².",
+   "pasos": [
+    {
+     "expr": "r′(x) = 400 − 160x = 0 → x = 2.5"
+    },
+    {
+     "expr": "r(2.5) = 40 500; r(0) = 40 000; r(25) = 0"
+    },
+    {
+     "expr": "Cuota 50 − 5 = 45 €; socios 800 + 100 = 900"
+    }
+   ],
+   "resultado": "Cuota 45 €, 900 socios, ingreso máximo 40 500 €",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 45,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "E5.7a",
+    "E5.7b",
+    "E5.7c",
+    "E5.7d"
+   ],
+   "referencias": {
+    "clase": "T5·S2 · Ejemplo resuelto 7 (TV por cable)"
+   },
+   "minutos": 8,
+   "examen": true
+  },
+  {
+   "id": "E5.8",
+   "tema": 5,
+   "leccion": "segunda-derivada-optimizacion",
+   "nivel": "examen",
+   "propuesto": false,
+   "enunciado": "El coste total es c(q) = 0.5q² + 20q + 1250. ¿Con qué producción es mínimo el coste promedio y cuánto vale ese mínimo?",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Coste promedio: c̄ = c/q. Divide cada término entre q antes de derivar."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "c̄(q) = 0.5q + 20 + 1250/q."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "c̄′ = 0.5 − 1250/q² = 0 → q² = 2500."
+    }
+   ],
+   "planteamiento": "c̄(q) = 0.5q + 20 + 1250/q.",
+   "pasos": [
+    {
+     "expr": "c̄′(q) = 0.5 − 1250/q² = 0 → q = 50"
+    },
+    {
+     "expr": "c̄″ = 2500/q³ > 0 → mínimo (único crítico ⟹ absoluto)"
+    },
+    {
+     "expr": "c̄(50) = 25 + 20 + 25 = 70"
+    }
+   ],
+   "resultado": "q = 50, coste promedio mínimo 70 €/unidad",
+   "otrasVias": [
+    {
+     "titulo": "Coste marginal = coste promedio en el mínimo",
+     "pasos": [
+      {
+       "expr": "c′(q) = q + 20 → c′(50) = 70 = c̄(50) ✓"
+      }
+     ]
+    }
+   ],
+   "diagnosticos": [
+    {
+     "valor": -20,
+     "mensaje": "Has derivado el coste total en lugar del coste promedio: divide primero entre q."
+    }
+   ],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 70,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "E5.8a",
+    "E5.8b",
+    "E5.8c"
+   ],
+   "referencias": {
+    "clase": "T5·S2 · Ejemplo resuelto 5"
+   },
+   "minutos": 8,
+   "examen": true
+  },
+  {
+   "id": "E5.9",
+   "tema": 5,
+   "leccion": "segunda-derivada-optimizacion",
+   "nivel": "examen",
+   "propuesto": false,
+   "enunciado": "Un monopolista tiene demanda p = 180 − 3q y coste c = q² + 20q + 300. Halla la producción, el precio y el beneficio máximos.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "B = I − C, con I = p·q."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "B(q) = 180q − 3q² − q² − 20q − 300 = 160q − 4q² − 300."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "B′ = 160 − 8q = 0."
+    }
+   ],
+   "planteamiento": "B(q) = 180q − 3q² − q² − 20q − 300 = 160q − 4q² − 300.",
+   "pasos": [
+    {
+     "expr": "q = 20 (B″ = −8 < 0 → máximo)"
+    },
+    {
+     "expr": "p = 180 − 60 = 120"
+    },
+    {
+     "expr": "B(20) = 3200 − 1600 − 300 = 1300"
+    }
+   ],
+   "resultado": "q = 20, p = 120 €, beneficio máximo 1 300 €",
+   "otrasVias": [
+    {
+     "titulo": "IM = CM",
+     "pasos": [
+      {
+       "expr": "IM = 180 − 6q; CM = 2q + 20"
+      },
+      {
+       "expr": "180 − 6q = 2q + 20 → q = 20 ✓"
+      }
+     ]
+    }
+   ],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 1300,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "E5.9a",
+    "E5.9b",
+    "E5.9c",
+    "E5.9d"
+   ],
+   "referencias": {
+    "clase": "T5·S2 · Ejemplo resuelto 8"
+   },
+   "minutos": 8,
+   "examen": true
+  },
+  {
+   "id": "E5.10",
+   "tema": 5,
+   "leccion": "segunda-derivada-optimizacion",
+   "nivel": "avanzado",
+   "propuesto": false,
+   "contexto": {
+    "empresa": "Mercadona (caso ilustrativo)",
+    "sector": "Distribución"
+   },
+   "enunciado": "Una tienda vende 12 000 unidades al año de un producto. Cada pedido cuesta 90 € de gestión. Cada unidad cuesta 40 € y mantener el inventario cuesta el 15 % del valor del inventario promedio. Halla el tamaño económico del pedido, el número de pedidos al año y el coste anual mínimo.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Coste anual = coste de mantener (h·q/2) + coste de pedir (90·12 000/q), con h = 0.15·40."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "C(q) = 3q + 1 080 000/q."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "C′ = 3 − 1 080 000/q² = 0."
+    }
+   ],
+   "planteamiento": "C(q) = 3q + 1 080 000/q.",
+   "pasos": [
+    {
+     "expr": "h = 6 €/unidad·año"
+    },
+    {
+     "expr": "q² = 360 000 → q = 600"
+    },
+    {
+     "expr": "Pedidos: 12 000/600 = 20"
+    },
+    {
+     "expr": "C(600) = 1800 + 1800 = 3 600 €"
+    }
+   ],
+   "resultado": "q* = 600 unidades, 20 pedidos/año, coste mínimo 3 600 €",
+   "interpretacion": "En el óptimo, el coste de mantener (1 800 €) es igual al de pedir (1 800 €).",
+   "otrasVias": [
+    {
+     "titulo": "Fórmula del lote económico",
+     "pasos": [
+      {
+       "expr": "q* = √(2FD/RV) = √(2·90·12 000/6) = 600"
+      }
+     ]
+    }
+   ],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 600,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "E5.10a",
+    "E5.10b",
+    "E5.10c"
+   ],
+   "referencias": {
+    "clase": "T5·S2 · Ejemplo resuelto 6 y caso Mercadona"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E5.11",
+   "tema": 5,
+   "leccion": "asintotas",
+   "nivel": "intermedio",
+   "propuesto": true,
+   "enunciado": "Halla las asíntotas de a) f(x) = (2x² + 1)/(x² − 4); b) g(x) = (x² + 1)/x.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Vertical: el denominador = 0 (y el numerador ≠ 0). Horizontal: términos dominantes. Oblicua: divide."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "a) x² − 4 = 0 → x = ±2; grados iguales → y = 2/1."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "b) (x² + 1)/x = x + 1/x → cuando x → ∞, g(x) − x → 0."
+    }
+   ],
+   "planteamiento": "a) x² − 4 = 0 → x = ±2; grados iguales → y = 2/1.",
+   "pasos": [
+    {
+     "expr": "a) Verticales x = −2 y x = 2; horizontal y = 2"
+    },
+    {
+     "expr": "b) Vertical x = 0; oblicua y = x"
+    }
+   ],
+   "resultado": "a) x = ±2, y = 2   b) x = 0, y = x",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "abierta"
+   },
+   "verify": [
+    "E5.11a",
+    "E5.11b",
+    "E5.11c"
+   ],
+   "referencias": {
+    "haeussler": "13.5 Asíntotas (p. 589)"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E6.1",
+   "tema": 6,
+   "leccion": "diferenciales-integral-indefinida",
+   "nivel": "basico",
+   "propuesto": false,
+   "enunciado": "Calcula ∫(6x² − 4x + 5) dx.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Integra término a término: ∫xⁿ dx = xⁿ⁺¹/(n + 1) y ∫k dx = kx."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "6x³/3 − 4x²/2 + 5x."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "No olvides + C (una sola, al final)."
+    }
+   ],
+   "planteamiento": "6x³/3 − 4x²/2 + 5x.",
+   "pasos": [
+    {
+     "expr": "= 2x³ − 2x² + 5x + C"
+    }
+   ],
+   "resultado": "2x³ − 2x² + 5x + C",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "expresion",
+    "valor": "2*x^3 - 2*x^2 + 5*x",
+    "variables": [
+     "x"
+    ]
+   },
+   "verify": [
+    "E6.1"
+   ],
+   "referencias": {},
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E6.2",
+   "tema": 6,
+   "leccion": "diferenciales-integral-indefinida",
+   "nivel": "basico",
+   "propuesto": false,
+   "enunciado": "Calcula ∫(3/x + 2eˣ − √x) dx.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Cada término usa una fórmula distinta: 1/x → ln|x|, eˣ → eˣ, √x = x^{1/2}."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "∫x^{1/2} dx = x^{3/2}/(3/2)."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Dividir entre 3/2 es multiplicar por 2/3."
+    }
+   ],
+   "planteamiento": "∫x^{1/2} dx = x^{3/2}/(3/2).",
+   "pasos": [
+    {
+     "expr": "= 3 ln|x| + 2eˣ − (2/3)x^{3/2} + C"
+    }
+   ],
+   "resultado": "3 ln|x| + 2eˣ − (2/3)x^{3/2} + C",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "expresion",
+    "valor": "3*log(x) + 2*exp(x) - (2/3)*x^(3/2)",
+    "variables": [
+     "x"
+    ]
+   },
+   "verify": [
+    "E6.2"
+   ],
+   "referencias": {
+    "clase": "T6·S1 · Ejemplo resuelto 4"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E6.3",
+   "tema": 6,
+   "leccion": "diferenciales-integral-indefinida",
+   "nivel": "intermedio",
+   "propuesto": false,
+   "contexto": {
+    "empresa": "Planta industrial (estilo caso ArcelorMittal)",
+    "sector": "Industria"
+   },
+   "enunciado": "El coste marginal es c′(q) = 0.6q + 12 y los costes fijos son 500 €. Halla c(q) y el coste de producir 40 unidades.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Integra el coste marginal; la constante C son los costes fijos (c(0) = C)."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "c(q) = 0.3q² + 12q + C."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "c(0) = 500 → C = 500."
+    }
+   ],
+   "planteamiento": "c(q) = 0.3q² + 12q + C.",
+   "pasos": [
+    {
+     "expr": "c(q) = 0.3q² + 12q + 500"
+    },
+    {
+     "expr": "c(40) = 480 + 480 + 500 = 1 460 €"
+    }
+   ],
+   "resultado": "c(q) = 0.3q² + 12q + 500;  c(40) = 1 460 €",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 1460,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "E6.3a",
+    "E6.3b"
+   ],
+   "referencias": {
+    "clase": "T6·S1 · Ejemplo resuelto 8"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E6.4",
+   "tema": 6,
+   "leccion": "diferenciales-integral-indefinida",
+   "nivel": "intermedio",
+   "propuesto": false,
+   "enunciado": "El ingreso marginal es r′(q) = 300 − 4q. Halla la función de demanda p = f(q).",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Integra para obtener r(q); como r(0) = 0, la constante es 0."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "r(q) = 300q − 2q²."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "p = r/q."
+    }
+   ],
+   "planteamiento": "r(q) = 300q − 2q².",
+   "pasos": [
+    {
+     "expr": "r(q) = 300q − 2q²"
+    },
+    {
+     "expr": "p = r/q = 300 − 2q"
+    }
+   ],
+   "resultado": "p = 300 − 2q",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "expresion",
+    "valor": "300 - 2*q",
+    "variables": [
+     "q"
+    ]
+   },
+   "verify": [
+    "E6.4"
+   ],
+   "referencias": {
+    "clase": "T6·S1 · Ejemplo resuelto 7"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E6.5",
+   "tema": 6,
+   "leccion": "teorema-fundamental",
+   "nivel": "basico",
+   "propuesto": false,
+   "enunciado": "Calcula ∫6x(3x² + 1)⁴ dx.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Cambio de variable: u = lo de dentro del paréntesis."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "u = 3x² + 1 → du = 6x dx: ¡está entero en la integral!"
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "∫u⁴ du = u⁵/5."
+    }
+   ],
+   "planteamiento": "u = 3x² + 1 → du = 6x dx: ¡está entero en la integral!",
+   "pasos": [
+    {
+     "expr": "u = 3x² + 1, du = 6x dx"
+    },
+    {
+     "expr": "∫u⁴ du = u⁵/5 + C"
+    },
+    {
+     "expr": "= (3x² + 1)⁵/5 + C"
+    }
+   ],
+   "resultado": "(3x² + 1)⁵/5 + C",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "expresion",
+    "valor": "(3*x^2 + 1)^5/5",
+    "variables": [
+     "x"
+    ]
+   },
+   "verify": [
+    "E6.5"
+   ],
+   "referencias": {
+    "clase": "T6·S2 · Ejemplos resueltos 1–2"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E6.6",
+   "tema": 6,
+   "leccion": "teorema-fundamental",
+   "nivel": "intermedio",
+   "propuesto": false,
+   "enunciado": "Calcula a) ∫x·e^{x²} dx;  b) ∫(2x + 3)/(x² + 3x + 7) dx.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "a) ∫eᵘ·u′ dx = eᵘ. b) ∫u′/u dx = ln|u|."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "a) u = x², u′ = 2x: falta un 2 (ajusta solo la constante). b) La derivada de x² + 3x + 7 es 2x + 3."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "a) (1/2)∫eᵘ du."
+    }
+   ],
+   "planteamiento": "a) u = x², u′ = 2x: falta un 2 (ajusta solo la constante). b) La derivada de x² + 3x + 7 es 2x + 3.",
+   "pasos": [
+    {
+     "expr": "a) = (1/2)e^{x²} + C"
+    },
+    {
+     "expr": "b) = ln(x² + 3x + 7) + C  (siempre positivo, no hace falta el valor absoluto)"
+    }
+   ],
+   "resultado": "a) (1/2)e^{x²} + C   b) ln(x² + 3x + 7) + C",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "expresion",
+    "valor": "exp(x^2)/2",
+    "variables": [
+     "x"
+    ]
+   },
+   "verify": [
+    "E6.6a",
+    "E6.6b"
+   ],
+   "referencias": {
+    "clase": "T6·S2 · Ejemplo resuelto 3"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E6.7",
+   "tema": 6,
+   "leccion": "teorema-fundamental",
+   "nivel": "intermedio",
+   "propuesto": false,
+   "enunciado": "Calcula ∫(x² + 4x + 5)/(x + 2) dx.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "El grado del numerador ≥ el del denominador: divide antes de integrar."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "Ruffini con a = −2: coeficientes 1, 4, 5."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Cociente x + 2, resto 1 → x + 2 + 1/(x + 2)."
+    }
+   ],
+   "planteamiento": "Ruffini con a = −2: coeficientes 1, 4, 5.",
+   "pasos": [
+    {
+     "expr": "(x² + 4x + 5)/(x + 2) = x + 2 + 1/(x + 2)"
+    },
+    {
+     "expr": "∫ = x²/2 + 2x + ln|x + 2| + C"
+    }
+   ],
+   "resultado": "x²/2 + 2x + ln|x + 2| + C",
+   "otrasVias": [
+    {
+     "titulo": "División larga en lugar de Ruffini",
+     "pasos": [
+      {
+       "expr": "x² ÷ x = x → x(x + 2) = x² + 2x → resta: 2x + 5"
+      },
+      {
+       "expr": "2x ÷ x = 2 → 2(x + 2) = 2x + 4 → resto 1"
+      }
+     ]
+    }
+   ],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "expresion",
+    "valor": "x^2/2 + 2*x + log(x + 2)",
+    "variables": [
+     "x"
+    ]
+   },
+   "verify": [
+    "E6.7a",
+    "E6.7b"
+   ],
+   "referencias": {
+    "clase": "T6·S2 · Ejemplo resuelto 4"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E6.8",
+   "tema": 6,
+   "leccion": "teorema-fundamental",
+   "nivel": "basico",
+   "propuesto": false,
+   "enunciado": "Calcula ∫₁³ (3x² − 2x) dx.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Teorema fundamental: integra y calcula F(b) − F(a); sin + C."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "F(x) = x³ − x²."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "F(3) − F(1) = (27 − 9) − (1 − 1)."
+    }
+   ],
+   "planteamiento": "F(x) = x³ − x².",
+   "pasos": [
+    {
+     "expr": "F(x) = x³ − x²"
+    },
+    {
+     "expr": "F(3) = 18; F(1) = 0"
+    },
+    {
+     "expr": "∫ = 18"
+    }
+   ],
+   "resultado": "18",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 18,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "E6.8"
+   ],
+   "referencias": {
+    "clase": "T6·S2 · Ejemplo resuelto 6"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E6.9",
+   "tema": 6,
+   "leccion": "teorema-fundamental",
+   "nivel": "intermedio",
+   "propuesto": false,
+   "enunciado": "Calcula ∫₀² x/(x² + 1) dx.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "La derivada de x² + 1 es 2x: aparece casi entera (falta un 2)."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "u = x² + 1, du = 2x dx → (1/2)∫du/u."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Cambia los límites: x = 0 → u = 1; x = 2 → u = 5."
+    }
+   ],
+   "planteamiento": "u = x² + 1, du = 2x dx → (1/2)∫du/u.",
+   "pasos": [
+    {
+     "expr": "= (1/2)[ln u]₁⁵ = (1/2)(ln 5 − ln 1)"
+    },
+    {
+     "expr": "= (1/2) ln 5 ≈ 0.8047"
+    }
+   ],
+   "resultado": "(1/2) ln 5 ≈ 0.8047",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 0.8047,
+    "tolerancia": 0.0005
+   },
+   "verify": [
+    "E6.9"
+   ],
+   "referencias": {
+    "clase": "T6·S2 · Ejemplo resuelto 7"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E6.10",
+   "tema": 6,
+   "leccion": "aplicaciones-integral",
+   "nivel": "examen",
+   "propuesto": false,
+   "enunciado": "Halla el área de la región entre y = x² − 4 y el eje x, desde x = 0 hasta x = 3.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Antes de integrar, mira dónde cambia de signo la función: x² − 4 = 0 → x = 2."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "Entre 0 y 2 la curva está bajo el eje (integral negativa); entre 2 y 3, por encima."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Área = |∫₀² (x² − 4)dx| + ∫₂³ (x² − 4)dx."
+    }
+   ],
+   "planteamiento": "Entre 0 y 2 la curva está bajo el eje (integral negativa); entre 2 y 3, por encima.",
+   "pasos": [
+    {
+     "expr": "∫₀² (x² − 4)dx = 8/3 − 8 = −16/3 → área 16/3"
+    },
+    {
+     "expr": "∫₂³ (x² − 4)dx = (9 − 12) − (8/3 − 8) = 7/3"
+    },
+    {
+     "expr": "Área total = 16/3 + 7/3 = 23/3 ≈ 7.67"
+    }
+   ],
+   "resultado": "23/3 ≈ 7.67 unidades cuadradas",
+   "otrasVias": [],
+   "diagnosticos": [
+    {
+     "valor": -3,
+     "mensaje": "Has integrado directamente de 0 a 3: las áreas bajo el eje se restan. Divide en x = 2 y suma valores absolutos."
+    },
+    {
+     "valor": 3,
+     "mensaje": "|−3| tampoco es el área: hay que separar los tramos en x = 2."
+    }
+   ],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 7.6667,
+    "tolerancia": 0.001
+   },
+   "verify": [
+    "E6.10a",
+    "E6.10b"
+   ],
+   "referencias": {
+    "clase": "T6·S3 · Ejemplo resuelto 5"
+   },
+   "minutos": 8,
+   "examen": true
+  },
+  {
+   "id": "E6.11",
+   "tema": 6,
+   "leccion": "aplicaciones-integral",
+   "nivel": "intermedio",
+   "propuesto": false,
+   "enunciado": "Halla el área de la región limitada por y = x² e y = 2x.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Puntos de corte: x² = 2x."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "x = 0 y x = 2; entre ellos, 2x ≥ x² (prueba con x = 1)."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Área = ∫₀² (2x − x²) dx."
+    }
+   ],
+   "planteamiento": "x = 0 y x = 2; entre ellos, 2x ≥ x² (prueba con x = 1).",
+   "pasos": [
+    {
+     "expr": "= [x² − x³/3]₀² = 4 − 8/3"
+    },
+    {
+     "expr": "= 4/3"
+    }
+   ],
+   "resultado": "4/3 unidades cuadradas",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 1.3333,
+    "tolerancia": 0.001
+   },
+   "verify": [
+    "E6.11"
+   ],
+   "referencias": {
+    "clase": "T6·S3 · Ejemplo resuelto 6"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E6.12",
+   "tema": 6,
+   "leccion": "aplicaciones-integral",
+   "nivel": "examen",
+   "propuesto": false,
+   "contexto": {
+    "empresa": "Ikea (caso ilustrativo)",
+    "sector": "Retail"
+   },
+   "enunciado": "Demanda p = 90 − 2q; oferta p = 10 + 3q. Halla el equilibrio y los excedentes del consumidor y del productor. (Ampliación: repite con la demanda p = 100 − q² y la oferta p = 20 + 2q.)",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Equilibrio: igualar precios → q₀ y p₀."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "EC = ∫₀^{q₀} (demanda) dq − p₀q₀;  EP = p₀q₀ − ∫₀^{q₀} (oferta) dq."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "q₀ = 16, p₀ = 58, p₀q₀ = 928."
+    }
+   ],
+   "planteamiento": "EC = ∫₀^{q₀} (demanda) dq − p₀q₀;  EP = p₀q₀ − ∫₀^{q₀} (oferta) dq.",
+   "pasos": [
+    {
+     "expr": "90 − 2q = 10 + 3q → q₀ = 16, p₀ = 58"
+    },
+    {
+     "expr": "EC = [90q − q²]₀¹⁶ − 928 = 1184 − 928 = 256"
+    },
+    {
+     "expr": "EP = 928 − [10q + 1.5q²]₀¹⁶ = 928 − 544 = 384"
+    },
+    {
+     "expr": "Ampliación: q₀ = 8, p₀ = 36; EC = 1024/3 ≈ 341.33; EP = 64"
+    }
+   ],
+   "resultado": "Equilibrio (16, 58 €); EC = 256 €; EP = 384 €",
+   "otrasVias": [
+    {
+     "titulo": "Áreas de triángulos (curvas lineales)",
+     "pasos": [
+      {
+       "expr": "EC = ½·16·(90 − 58) = 256 ✓"
+      },
+      {
+       "expr": "EP = ½·16·(58 − 10) = 384 ✓"
+      }
+     ]
+    }
+   ],
+   "diagnosticos": [
+    {
+     "valor": 1184,
+     "mensaje": "Eso es lo que los consumidores estaban dispuestos a pagar; falta restar el gasto real p₀q₀."
+    }
+   ],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 256,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "E6.12a",
+    "E6.12b",
+    "E6.12c",
+    "E6.12d",
+    "E6.12e",
+    "E6.12f",
+    "E6.12g"
+   ],
+   "referencias": {
+    "clase": "T6·S3 · Excedentes (caso Ikea)"
+   },
+   "minutos": 8,
+   "examen": true
+  },
+  {
+   "id": "E6.13",
+   "tema": 6,
+   "leccion": "teorema-fundamental",
+   "nivel": "intermedio",
+   "propuesto": false,
+   "contexto": {
+    "empresa": "Telepizza (caso ilustrativo)",
+    "sector": "Restauración"
+   },
+   "enunciado": "El ingreso de una cadena crece a una tasa de f(t) = 2000e^{0.05t} €/año. Halla el ingreso total generado entre el año 2 y el año 5.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Ingreso total = ∫₂⁵ f(t) dt."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "∫e^{0.05t} dt = e^{0.05t}/0.05 = 20e^{0.05t}."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "40 000·(e^{0.25} − e^{0.1})."
+    }
+   ],
+   "planteamiento": "∫e^{0.05t} dt = e^{0.05t}/0.05 = 20e^{0.05t}.",
+   "pasos": [
+    {
+     "expr": "∫₂⁵ 2000e^{0.05t} dt = 40 000[e^{0.05t}]₂⁵"
+    },
+    {
+     "expr": "= 40 000(e^{0.25} − e^{0.1}) ≈ 7 154.18 €"
+    }
+   ],
+   "resultado": "≈ 7 154.18 €",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 7154.18,
+    "tolerancia": 0.05
+   },
+   "verify": [
+    "E6.13"
+   ],
+   "referencias": {
+    "clase": "T6·S2 · Ejemplo resuelto 8"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E6.14",
+   "tema": 6,
+   "leccion": "aplicaciones-integral",
+   "nivel": "intermedio",
+   "propuesto": false,
+   "contexto": {
+    "empresa": "Endesa (caso ilustrativo)",
+    "sector": "Energía"
+   },
+   "enunciado": "Las lecturas de potencia (MW) cada hora son f(0) = 2, f(1) = 3, f(2) = 5, f(3) = 4, f(4) = 6. Estima la energía total ∫₀⁴ f(t)dt con la regla del trapecio y con la de Simpson.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "h = 1 y n = 4 (par, así que Simpson se puede aplicar)."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "Trapecio: (h/2)[f₀ + 2(f₁ + f₂ + f₃) + f₄]."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Simpson: (h/3)[f₀ + 4f₁ + 2f₂ + 4f₃ + f₄]."
+    }
+   ],
+   "planteamiento": "Trapecio: (h/2)[f₀ + 2(f₁ + f₂ + f₃) + f₄].",
+   "pasos": [
+    {
+     "expr": "Trapecio: ½(2 + 24 + 6) = 16 MWh"
+    },
+    {
+     "expr": "Simpson: ⅓(2 + 12 + 10 + 16 + 6) = 46/3 ≈ 15.33 MWh"
+    }
+   ],
+   "resultado": "Trapecio 16; Simpson ≈ 15.33",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 16,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "E6.14a",
+    "E6.14b"
+   ],
+   "referencias": {
+    "clase": "T6·S3 · Caso Endesa"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E6.15",
+   "tema": 6,
+   "leccion": "partes-y-racionales",
+   "nivel": "intermedio",
+   "propuesto": true,
+   "enunciado": "Calcula por partes: a) ∫x·eˣ dx;  b) ∫Ln x dx;  c) ∫x·Ln x dx.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "∫u dv = u·v − ∫v du. Elige u = lo que se simplifica al derivar (orden ILATE: inversas, logaritmos, algebraicas, trigonométricas, exponenciales)."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "a) u = x, dv = eˣdx. b) u = Ln x, dv = dx. c) u = Ln x, dv = x dx."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "c) v = x²/2 y du = dx/x → ∫(x²/2)(1/x)dx = ∫x/2 dx."
+    }
+   ],
+   "planteamiento": "a) u = x, dv = eˣdx. b) u = Ln x, dv = dx. c) u = Ln x, dv = x dx.",
+   "pasos": [
+    {
+     "expr": "a) x eˣ − ∫eˣ dx = x eˣ − eˣ + C"
+    },
+    {
+     "expr": "b) x Ln x − ∫x·(1/x) dx = x Ln x − x + C"
+    },
+    {
+     "expr": "c) (x²/2)Ln x − x²/4 + C"
+    }
+   ],
+   "resultado": "a) eˣ(x − 1) + C   b) x Ln x − x + C   c) (x²/2)Ln x − x²/4 + C",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "expresion",
+    "valor": "x*exp(x) - exp(x)",
+    "variables": [
+     "x"
+    ]
+   },
+   "verify": [
+    "E6.15a",
+    "E6.15b",
+    "E6.15c"
+   ],
+   "referencias": {
+    "haeussler": "15.1 Integración por partes (p. 685)"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E6.16",
+   "tema": 6,
+   "leccion": "partes-y-racionales",
+   "nivel": "avanzado",
+   "propuesto": true,
+   "enunciado": "Calcula a) ∫(5x + 1)/[(x − 1)(x + 2)] dx (fracciones simples);  b) ∫(x² + 3x + 5)/(x + 1) dx (divide primero).",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "a) Grado del numerador < grado del denominador, con raíces simples: A/(x − 1) + B/(x + 2). b) Grado ≥: divide."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "a) 5x + 1 = A(x + 2) + B(x − 1); da a x los valores 1 y −2."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "b) Ruffini con a = −1 → cociente x + 2, resto 3."
+    }
+   ],
+   "planteamiento": "a) 5x + 1 = A(x + 2) + B(x − 1); da a x los valores 1 y −2.",
+   "pasos": [
+    {
+     "expr": "a) x = 1: 6 = 3A → A = 2; x = −2: −9 = −3B → B = 3"
+    },
+    {
+     "expr": "a) ∫ = 2 ln|x − 1| + 3 ln|x + 2| + C"
+    },
+    {
+     "expr": "b) x + 2 + 3/(x + 1) → x²/2 + 2x + 3 ln|x + 1| + C"
+    }
+   ],
+   "resultado": "a) 2 ln|x − 1| + 3 ln|x + 2| + C   b) x²/2 + 2x + 3 ln|x + 1| + C",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "expresion",
+    "valor": "2*log(x - 1) + 3*log(x + 2)",
+    "variables": [
+     "x"
+    ]
+   },
+   "verify": [
+    "E6.16a",
+    "E6.16b"
+   ],
+   "referencias": {
+    "haeussler": "15.2 Fracciones parciales (p. 689)"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "E6.17",
+   "tema": 6,
+   "leccion": "teorema-fundamental",
+   "nivel": "intermedio",
+   "propuesto": false,
+   "enunciado": "Calcula ∫₀^√3 x/√(1 + x²) dx y comprueba el resultado con la calculadora.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "La derivada de 1 + x² es 2x: tienes x arriba → cambio de variable."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "u = 1 + x², du = 2x dx → x dx = du/2; límites u: 1 → 4."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "(1/2)∫₁⁴ u^{−1/2} du = (1/2)[2√u]₁⁴."
+    }
+   ],
+   "planteamiento": "u = 1 + x², du = 2x dx → x dx = du/2; límites u: 1 → 4.",
+   "pasos": [
+    {
+     "expr": "= [√u]₁⁴ = √4 − √1"
+    },
+    {
+     "expr": "= 1"
+    }
+   ],
+   "resultado": "1",
+   "otrasVias": [
+    {
+     "titulo": "Sin cambiar los límites",
+     "pasos": [
+      {
+       "expr": "Primitiva √(1 + x²) → √4 − √1 = 1 ✓"
+      }
+     ]
+    }
+   ],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 1,
+    "tolerancia": 0.0005
+   },
+   "verify": [
+    "E6.17"
+   ],
+   "referencias": {
+    "clase": "T6·S2 · cambio de variable con límites (variante)"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "P7.1",
+   "tema": 7,
+   "leccion": "varias-variables-parciales",
+   "nivel": "basico",
+   "propuesto": true,
+   "enunciado": "Si f(x, y) = 3x²y − 2xy³ + 5, halla f_x y f_y, y evalúalas en (1, −1).",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Para f_x, trata y como un número; para f_y, trata x como un número."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "f_x = 6xy − 2y³;  f_y = 3x² − 6xy²."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Sustituye x = 1, y = −1 con paréntesis: (−1)³ = −1."
+    }
+   ],
+   "planteamiento": "f_x = 6xy − 2y³;  f_y = 3x² − 6xy².",
+   "pasos": [
+    {
+     "expr": "f_x(1, −1) = −6 + 2 = −4"
+    },
+    {
+     "expr": "f_y(1, −1) = 3 − 6 = −3"
+    }
+   ],
+   "resultado": "f_x(1, −1) = −4;  f_y(1, −1) = −3",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": -4,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "P7.1a",
+    "P7.1b"
+   ],
+   "referencias": {
+    "haeussler": "17.2 (p. 750)"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "P7.2",
+   "tema": 7,
+   "leccion": "varias-variables-parciales",
+   "nivel": "basico",
+   "propuesto": true,
+   "contexto": {
+    "empresa": "Inditex (caso ilustrativo)",
+    "sector": "Moda"
+   },
+   "enunciado": "El coste conjunto de dos líneas es c(x, y) = 1500 + 30x + 45y + 0.02xy. Calcula los costes marginales ∂c/∂x y ∂c/∂y en (200, 300).",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Cada parcial es el coste de una unidad más de esa línea, con la otra fija."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "∂c/∂x = 30 + 0.02y;  ∂c/∂y = 45 + 0.02x."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Sustituye x = 200, y = 300."
+    }
+   ],
+   "planteamiento": "∂c/∂x = 30 + 0.02y;  ∂c/∂y = 45 + 0.02x.",
+   "pasos": [
+    {
+     "expr": "∂c/∂x = 30 + 6 = 36 €"
+    },
+    {
+     "expr": "∂c/∂y = 45 + 4 = 49 €"
+    }
+   ],
+   "resultado": "36 € y 49 €",
+   "interpretacion": "El término cruzado 0.02xy hace que cada línea encarezca a la otra: comparten recursos.",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 36,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "P7.2a",
+    "P7.2b"
+   ],
+   "referencias": {
+    "haeussler": "17.3 (p. 755)"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "P7.3",
+   "tema": 7,
+   "leccion": "varias-variables-parciales",
+   "nivel": "intermedio",
+   "propuesto": true,
+   "enunciado": "La producción es P = 10L^{0.75}K^{0.25}. Con L = 16 y K = 81, halla P y las productividades marginales P_L y P_K.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "16^{0.25} = 2 y 81^{0.25} = 3: úsalo para calcular las potencias exactas."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "P_L = 7.5L^{−0.25}K^{0.25};  P_K = 2.5L^{0.75}K^{−0.75}."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "16^{0.75} = 8;  81^{0.75} = 27."
+    }
+   ],
+   "planteamiento": "P_L = 7.5L^{−0.25}K^{0.25};  P_K = 2.5L^{0.75}K^{−0.75}.",
+   "pasos": [
+    {
+     "expr": "P = 10·8·3 = 240"
+    },
+    {
+     "expr": "P_L = 7.5·(1/2)·3 = 11.25"
+    },
+    {
+     "expr": "P_K = 2.5·8/27 = 20/27 ≈ 0.741"
+    }
+   ],
+   "resultado": "P = 240; P_L = 11.25; P_K ≈ 0.741",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 11.25,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "P7.3a",
+    "P7.3b",
+    "P7.3c"
+   ],
+   "referencias": {},
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "P7.4",
+   "tema": 7,
+   "leccion": "extremos-dos-variables",
+   "nivel": "basico",
+   "propuesto": true,
+   "enunciado": "Halla y clasifica los puntos críticos de f(x, y) = x² + y² − xy − 3x.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Resuelve f_x = 0 y f_y = 0 a la vez."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "f_x = 2x − y − 3; f_y = 2y − x → x = 2y."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "D = f_xx·f_yy − f_xy² = 2·2 − (−1)²."
+    }
+   ],
+   "planteamiento": "f_x = 2x − y − 3; f_y = 2y − x → x = 2y.",
+   "pasos": [
+    {
+     "expr": "4y − y − 3 = 0 → y = 1, x = 2"
+    },
+    {
+     "expr": "D = 3 > 0 y f_xx = 2 > 0 → mínimo"
+    },
+    {
+     "expr": "f(2, 1) = 4 + 1 − 2 − 6 = −3"
+    }
+   ],
+   "resultado": "Mínimo relativo −3 en (2, 1)",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": -3,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "P7.4a",
+    "P7.4b",
+    "P7.4c"
+   ],
+   "referencias": {},
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "P7.5",
+   "tema": 7,
+   "leccion": "extremos-dos-variables",
+   "nivel": "avanzado",
+   "propuesto": true,
+   "enunciado": "Halla y clasifica todos los puntos críticos de f(x, y) = x³ − 12x + y³ − 3y.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "f_x = 3x² − 12 = 0 y f_y = 3y² − 3 = 0 por separado: x = ±2, y = ±1."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "Combínalos: hay 4 puntos críticos."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "D = (6x)(6y) − 0 = 36xy: el signo de xy decide."
+    }
+   ],
+   "planteamiento": "Combínalos: hay 4 puntos críticos.",
+   "pasos": [
+    {
+     "expr": "(2, 1): D > 0, f_xx > 0 → mínimo, f = −18"
+    },
+    {
+     "expr": "(−2, −1): D > 0, f_xx < 0 → máximo, f = 18"
+    },
+    {
+     "expr": "(2, −1) y (−2, 1): D < 0 → puntos de silla"
+    }
+   ],
+   "resultado": "Mín −18 en (2, 1); máx 18 en (−2, −1); sillas en (2, −1) y (−2, 1)",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "abierta"
+   },
+   "verify": [
+    "P7.5a",
+    "P7.5b",
+    "P7.5c",
+    "P7.5d"
+   ],
+   "referencias": {},
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "P7.6",
+   "tema": 7,
+   "leccion": "extremos-dos-variables",
+   "nivel": "examen",
+   "propuesto": true,
+   "enunciado": "Una empresa vende el producto A a 30 € y el B a 36 €. Su coste es c = x² + xy + 2y². ¿Cuánto debe producir de cada uno para maximizar el beneficio?",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "B(x, y) = 30x + 36y − x² − xy − 2y²."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "B_x = 30 − 2x − y = 0; B_y = 36 − x − 4y = 0."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Comprueba D = (−2)(−4) − 1 = 7 > 0 y B_xx < 0."
+    }
+   ],
+   "planteamiento": "B_x = 30 − 2x − y = 0; B_y = 36 − x − 4y = 0.",
+   "pasos": [
+    {
+     "expr": "y = 30 − 2x → 36 − x − 120 + 8x = 0 → x = 12, y = 6"
+    },
+    {
+     "expr": "D = 7 > 0, B_xx = −2 < 0 → máximo"
+    },
+    {
+     "expr": "B(12, 6) = 288"
+    }
+   ],
+   "resultado": "x = 12, y = 6; beneficio máximo 288 €",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 288,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "P7.6a",
+    "P7.6b",
+    "P7.6c"
+   ],
+   "referencias": {},
+   "minutos": 8,
+   "examen": true
+  },
+  {
+   "id": "P7.7",
+   "tema": 7,
+   "leccion": "lagrange",
+   "nivel": "basico",
+   "propuesto": true,
+   "enunciado": "Maximiza f(x, y) = xy sujeto a 2x + 3y = 120 con multiplicadores de Lagrange.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "L = xy − λ(2x + 3y − 120)."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "L_x = y − 2λ = 0;  L_y = x − 3λ = 0;  L_λ: 2x + 3y = 120."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "y = 2λ, x = 3λ → 6λ + 6λ = 120."
+    }
+   ],
+   "planteamiento": "L_x = y − 2λ = 0;  L_y = x − 3λ = 0;  L_λ: 2x + 3y = 120.",
+   "pasos": [
+    {
+     "expr": "λ = 10 → x = 30, y = 20"
+    },
+    {
+     "expr": "f = 600"
+    }
+   ],
+   "resultado": "Máximo 600 en (30, 20); λ = 10",
+   "otrasVias": [
+    {
+     "titulo": "Sustituir la restricción",
+     "pasos": [
+      {
+       "expr": "y = (120 − 2x)/3 → f(x) = 40x − (2/3)x² → f′ = 0 → x = 30 ✓"
+      }
+     ]
+    }
+   ],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 600,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "P7.7a",
+    "P7.7b",
+    "P7.7c",
+    "P7.7d"
+   ],
+   "referencias": {},
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "P7.8",
+   "tema": 7,
+   "leccion": "lagrange",
+   "nivel": "intermedio",
+   "propuesto": true,
+   "contexto": {
+    "empresa": "Repsol (caso ilustrativo)",
+    "sector": "Energía"
+   },
+   "enunciado": "Hay que producir 90 unidades entre dos refinerías, con coste c = 2x² + y². ¿Cómo se reparte la producción para minimizar el coste? Interpreta λ.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "L = 2x² + y² − λ(x + y − 90)."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "4x = λ y 2y = λ → y = 2x."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "x + 2x = 90."
+    }
+   ],
+   "planteamiento": "4x = λ y 2y = λ → y = 2x.",
+   "pasos": [
+    {
+     "expr": "x = 30, y = 60, λ = 120"
+    },
+    {
+     "expr": "c = 1800 + 3600 = 5 400"
+    }
+   ],
+   "resultado": "30 y 60 unidades; coste mínimo 5 400; λ = 120",
+   "interpretacion": "Una unidad más de pedido costaría unos 120 €. En el óptimo, los costes marginales de las dos refinerías son iguales.",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 5400,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "P7.8a",
+    "P7.8b",
+    "P7.8c",
+    "P7.8d"
+   ],
+   "referencias": {},
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "P7.9",
+   "tema": 7,
+   "leccion": "lagrange",
+   "nivel": "avanzado",
+   "propuesto": true,
+   "enunciado": "Un consumidor maximiza U = x^{0.3}y^{0.7} con un presupuesto de 3x + 7y = 1000. Halla la cesta óptima y λ.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Cobb–Douglas: en el óptimo se gasta en cada bien la fracción de su exponente."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "Gasto en x = 0.3·1000 = 300 € → x = 100; gasto en y = 700 € → y = 100."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "λ = U_x/3 en el óptimo."
+    }
+   ],
+   "planteamiento": "Gasto en x = 0.3·1000 = 300 € → x = 100; gasto en y = 700 € → y = 100.",
+   "pasos": [
+    {
+     "expr": "x = 100, y = 100"
+    },
+    {
+     "expr": "U_x = 0.3·(y/x)^{0.7} = 0.3 → λ = 0.3/3 = 0.1"
+    }
+   ],
+   "resultado": "(x, y) = (100, 100); λ = 0.1",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 100,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "P7.9a",
+    "P7.9b",
+    "P7.9c"
+   ],
+   "referencias": {},
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "P7.10",
+   "tema": 7,
+   "leccion": "lagrange",
+   "nivel": "intermedio",
+   "propuesto": true,
+   "enunciado": "(Opcional) Ajusta la recta de regresión y = a + bx a los datos (2, 4), (4, 7), (6, 8), (8, 11).",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "b = (nΣxy − ΣxΣy)/(nΣx² − (Σx)²);  a = ȳ − b·x̄."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "Σx = 20, Σy = 30, Σxy = 172, Σx² = 120, n = 4."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "b = (688 − 600)/(480 − 400)."
+    }
+   ],
+   "planteamiento": "Σx = 20, Σy = 30, Σxy = 172, Σx² = 120, n = 4.",
+   "pasos": [
+    {
+     "expr": "b = 88/80 = 1.1"
+    },
+    {
+     "expr": "a = 7.5 − 1.1·5 = 2"
+    },
+    {
+     "expr": "y = 2 + 1.1x"
+    }
+   ],
+   "resultado": "y = 2 + 1.1x",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "expresion",
+    "valor": "2 + 1.1*x",
+    "variables": [
+     "x"
+    ]
+   },
+   "verify": [
+    "P7.10a",
+    "P7.10b"
+   ],
+   "referencias": {
+    "haeussler": "17.9 (p. 785)"
+   },
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "P8.1",
+   "tema": 8,
+   "leccion": "matrices-operaciones",
+   "nivel": "basico",
+   "propuesto": true,
+   "enunciado": "Con A = [[1, −2], [3, 0]] y B = [[4, 1], [−1, 2]], calcula 2A − B y AB.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "2A − B: elemento a elemento. AB: fila de A × columna de B."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "(AB)₁₁ = 1·4 + (−2)(−1)."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Repite con cada fila y cada columna."
+    }
+   ],
+   "planteamiento": "(AB)₁₁ = 1·4 + (−2)(−1).",
+   "pasos": [
+    {
+     "expr": "2A − B = [[−2, −5], [7, −2]]"
+    },
+    {
+     "expr": "AB = [[6, −3], [12, 3]]"
+    }
+   ],
+   "resultado": "2A − B = [[−2, −5], [7, −2]];  AB = [[6, −3], [12, 3]]",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "matriz",
+    "valor": [
+     [
+      6,
+      -3
+     ],
+     [
+      12,
+      3
+     ]
+    ],
+    "tolerancia": 0.000001
+   },
+   "verify": [
+    "P8.1a",
+    "P8.1b"
+   ],
+   "referencias": {},
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "P8.2",
+   "tema": 8,
+   "leccion": "matrices-operaciones",
+   "nivel": "basico",
+   "propuesto": true,
+   "enunciado": "Con A y B de P8.1, comprueba que (AB)ᵀ = BᵀAᵀ y que, en general, (AB)ᵀ ≠ AᵀBᵀ.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "La traspuesta cambia filas por columnas."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "(AB)ᵀ = [[6, 12], [−3, 3]]."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Calcula BᵀAᵀ y AᵀBᵀ y compara."
+    }
+   ],
+   "planteamiento": "(AB)ᵀ = [[6, 12], [−3, 3]].",
+   "pasos": [
+    {
+     "expr": "BᵀAᵀ = [[6, 12], [−3, 3]] = (AB)ᵀ ✓"
+    },
+    {
+     "expr": "AᵀBᵀ es distinta (el orden importa)"
+    }
+   ],
+   "resultado": "(AB)ᵀ = BᵀAᵀ",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "abierta"
+   },
+   "verify": [
+    "P8.2"
+   ],
+   "referencias": {},
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "P8.3",
+   "tema": 8,
+   "leccion": "sistemas-gauss",
+   "nivel": "intermedio",
+   "propuesto": true,
+   "enunciado": "Resuelve por Gauss: 2x + y − z = 3;  x − y + 2z = 5;  3x + 2y + z = 10.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Escribe la matriz ampliada y pon un 1 arriba a la izquierda (intercambia F₁ ↔ F₂)."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "Haz ceros bajo el pivote: F₂ ← F₂ − 2F₁, F₃ ← F₃ − 3F₁."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Continúa hasta la forma escalonada y sustituye hacia atrás."
+    }
+   ],
+   "planteamiento": "Haz ceros bajo el pivote: F₂ ← F₂ − 2F₁, F₃ ← F₃ − 3F₁.",
+   "pasos": [
+    {
+     "expr": "Forma escalonada → z = 2"
+    },
+    {
+     "expr": "y = 1"
+    },
+    {
+     "expr": "x = 2"
+    }
+   ],
+   "resultado": "(x, y, z) = (2, 1, 2)",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "matriz",
+    "valor": [
+     [
+      2
+     ],
+     [
+      1
+     ],
+     [
+      2
+     ]
+    ],
+    "tolerancia": 0.000001
+   },
+   "verify": [
+    "P8.3a",
+    "P8.3b"
+   ],
+   "referencias": {},
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "P8.4",
+   "tema": 8,
+   "leccion": "sistemas-gauss",
+   "nivel": "avanzado",
+   "propuesto": true,
+   "enunciado": "Clasifica y resuelve: x + 2y − z = 4;  2x + 4y − 2z = 8;  x − y + z = 1.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "La segunda ecuación es el doble de la primera: el rango no puede ser 3."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "rang A = rang(A|B) = 2 < 3 incógnitas → SCI (1 parámetro)."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Resta las ecuaciones 1 y 3: 3y − 2z = 3; toma z = 3t."
+    }
+   ],
+   "planteamiento": "rang A = rang(A|B) = 2 < 3 incógnitas → SCI (1 parámetro).",
+   "pasos": [
+    {
+     "expr": "SCI"
+    },
+    {
+     "expr": "z = 3t, y = 1 + 2t, x = 2 − t"
+    }
+   ],
+   "resultado": "SCI: (2 − t, 1 + 2t, 3t), t ∈ ℝ",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "abierta"
+   },
+   "verify": [
+    "P8.4a",
+    "P8.4b",
+    "P8.4c"
+   ],
+   "referencias": {},
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "P8.5",
+   "tema": 8,
+   "leccion": "sistemas-gauss",
+   "nivel": "basico",
+   "propuesto": true,
+   "enunciado": "Clasifica: x + y = 3;  2x + 2y = 7.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Compara los rangos de A y de (A|B)."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "F₂ − 2F₁ → 0 = 1."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Una contradicción significa que el sistema es incompatible."
+    }
+   ],
+   "planteamiento": "F₂ − 2F₁ → 0 = 1.",
+   "pasos": [
+    {
+     "expr": "rang A = 1, rang(A|B) = 2 → SI"
+    }
+   ],
+   "resultado": "Sistema incompatible (rectas paralelas)",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "opcion",
+    "opciones": [
+     "SCD",
+     "SCI",
+     "SI"
+    ],
+    "correcta": 2
+   },
+   "verify": [
+    "P8.5"
+   ],
+   "referencias": {},
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "P8.6",
+   "tema": 8,
+   "leccion": "determinantes-inversa-leontief",
+   "nivel": "basico",
+   "propuesto": true,
+   "enunciado": "Calcula det [[1, 2, 1], [2, 1, 0], [1, −1, 2]]. ¿Es invertible la matriz?",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "Sarrus o desarrollo por la primera fila."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "1·(1·2 − 0·(−1)) − 2·(2·2 − 0·1) + 1·(2·(−1) − 1·1)."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "2 − 8 − 3."
+    }
+   ],
+   "planteamiento": "1·(1·2 − 0·(−1)) − 2·(2·2 − 0·1) + 1·(2·(−1) − 1·1).",
+   "pasos": [
+    {
+     "expr": "det = −9"
+    },
+    {
+     "expr": "det ≠ 0 → invertible"
+    }
+   ],
+   "resultado": "det = −9; sí es invertible",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": -9,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "P8.6"
+   ],
+   "referencias": {},
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "P8.7",
+   "tema": 8,
+   "leccion": "determinantes-inversa-leontief",
+   "nivel": "basico",
+   "propuesto": true,
+   "enunciado": "Halla la inversa de A = [[4, 7], [2, 6]].",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "A⁻¹ = (1/|A|)·[[d, −b], [−c, a]]."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "|A| = 24 − 14 = 10."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Intercambia la diagonal principal y cambia el signo de la secundaria."
+    }
+   ],
+   "planteamiento": "|A| = 24 − 14 = 10.",
+   "pasos": [
+    {
+     "expr": "A⁻¹ = (1/10)[[6, −7], [−2, 4]] = [[0.6, −0.7], [−0.2, 0.4]]"
+    }
+   ],
+   "resultado": "[[0.6, −0.7], [−0.2, 0.4]]",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "matriz",
+    "valor": [
+     [
+      0.6,
+      -0.7
+     ],
+     [
+      -0.2,
+      0.4
+     ]
+    ],
+    "tolerancia": 0.000001
+   },
+   "verify": [
+    "P8.7"
+   ],
+   "referencias": {},
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "P8.8",
+   "tema": 8,
+   "leccion": "determinantes-inversa-leontief",
+   "nivel": "intermedio",
+   "propuesto": true,
+   "enunciado": "Resuelve el sistema de P8.3 por la regla de Cramer (calcula al menos x).",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "x = Δx/Δ, donde Δx sustituye la columna de x por los términos independientes."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "Δ = det [[2, 1, −1], [1, −1, 2], [3, 2, 1]] = −10."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Δx = det [[3, 1, −1], [5, −1, 2], [10, 2, 1]] = −20."
+    }
+   ],
+   "planteamiento": "Δ = det [[2, 1, −1], [1, −1, 2], [3, 2, 1]] = −10.",
+   "pasos": [
+    {
+     "expr": "x = −20/−10 = 2 (y del mismo modo y = 1, z = 2)"
+    }
+   ],
+   "resultado": "x = 2",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "numero",
+    "valor": 2,
+    "tolerancia": 0.01
+   },
+   "verify": [
+    "P8.8",
+    "P8.3a"
+   ],
+   "referencias": {},
+   "minutos": 8,
+   "examen": false
+  },
+  {
+   "id": "P8.9",
+   "tema": 8,
+   "leccion": "determinantes-inversa-leontief",
+   "nivel": "examen",
+   "propuesto": true,
+   "contexto": {
+    "empresa": "INE · tablas input-output (cifras ilustrativas)",
+    "sector": "Economía"
+   },
+   "enunciado": "Una economía tiene dos sectores con matriz de coeficientes técnicos A = [[0.1, 0.4], [0.3, 0.2]] y demanda final D = (60, 30). Halla la producción total X.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "X = AX + D → X = (I − A)⁻¹D."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "I − A = [[0.9, −0.4], [−0.3, 0.8]]; |I − A| = 0.72 − 0.12 = 0.6."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "(I − A)⁻¹ = (1/0.6)[[0.8, 0.4], [0.3, 0.9]]."
+    }
+   ],
+   "planteamiento": "I − A = [[0.9, −0.4], [−0.3, 0.8]]; |I − A| = 0.72 − 0.12 = 0.6.",
+   "pasos": [
+    {
+     "expr": "X = (1/0.6)(0.8·60 + 0.4·30, 0.3·60 + 0.9·30) = (1/0.6)(60, 45)"
+    },
+    {
+     "expr": "X = (100, 75)"
+    }
+   ],
+   "resultado": "X = (100, 75)",
+   "otrasVias": [
+    {
+     "titulo": "Resolver (I − A)X = D por Gauss",
+     "pasos": [
+      {
+       "expr": "0.9x − 0.4y = 60; −0.3x + 0.8y = 30 → x = 100, y = 75 ✓"
+      }
+     ]
+    }
+   ],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "matriz",
+    "valor": [
+     [
+      100
+     ],
+     [
+      75
+     ]
+    ],
+    "tolerancia": 0.000001
+   },
+   "verify": [
+    "P8.9"
+   ],
+   "referencias": {},
+   "minutos": 8,
+   "examen": true
+  },
+  {
+   "id": "P8.10",
+   "tema": 8,
+   "leccion": "sistemas-gauss",
+   "nivel": "avanzado",
+   "propuesto": true,
+   "enunciado": "Discute según k el sistema kx + y = 2;  x + ky = 2.",
+   "pistas": [
+    {
+     "titulo": "Qué herramienta",
+     "texto": "El sistema tiene solución única si |A| ≠ 0."
+    },
+    {
+     "titulo": "Planteamiento",
+     "texto": "|A| = k² − 1 = 0 → k = ±1."
+    },
+    {
+     "titulo": "El paso clave",
+     "texto": "Estudia por separado k = 1 y k = −1 sustituyendo."
+    }
+   ],
+   "planteamiento": "|A| = k² − 1 = 0 → k = ±1.",
+   "pasos": [
+    {
+     "expr": "k ≠ ±1 → SCD"
+    },
+    {
+     "expr": "k = 1: x + y = 2 dos veces → SCI"
+    },
+    {
+     "expr": "k = −1: −x + y = 2 y x − y = 2 → SI"
+    }
+   ],
+   "resultado": "k ≠ ±1 SCD; k = 1 SCI; k = −1 SI",
+   "otrasVias": [],
+   "diagnosticos": [],
+   "respuesta": {
+    "tipo": "abierta"
+   },
+   "verify": [
+    "P8.10"
+   ],
+   "referencias": {},
+   "minutos": 8,
+   "examen": false
+  }
+ ]
+}

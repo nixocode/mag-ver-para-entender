@@ -8,3 +8,8 @@ src/content/ejercicios/t*/
 __pycache__/
 .DS_Store
 content-src/slides/
+.env
+.env.*
+*.pem
+*.key
+.claude/settings.local.json
