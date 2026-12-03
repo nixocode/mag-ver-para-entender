@@ -1,0 +1,33 @@
+---
+import Base from '@/layouts/Base.astro';
+import { temas } from '@/config/course';
+import { leccionesDe, leccionHref } from '@/lessons';
+---
+<Base title="Temas" description="Los 8 temas de Matemáticas Aplicadas a la Gestión, sesión a sesión.">
+  <div class="container idx">
+    <p class="eyebrow">Índice</p>
+    <h1>Temas</h1>
+    <p>Ocho temas, {temas.reduce((s, t) => s + leccionesDe(t.n).length, 0)} sesiones. Los temas y apartados marcados como <em>propuesto</em> no tienen material publicado por el profesor y están pendientes de su validación.</p>
+    <ol class="idx__list">
+      {temas.map((t) => (
+        <li style={`--c: var(--t${t.n}); --tx: var(--t${t.n}-text)`}>
+          <a class="idx__head" href={`/temas/${t.n}/`}><span class="idx__n">{t.n}</span><span><span class="idx__t">{t.titulo}</span>{t.propuesto && <span class="chip">Propuesto</span>}<span class="idx__p">{t.promesa}</span></span></a>
+          <ol class="idx__ls">{leccionesDe(t.n).map((l) => <li><a href={leccionHref(l)}>{l.sesion}. {l.titulo}</a>{l.propuesto && !t.propuesto && <span class="chip">Propuesto</span>}</li>)}</ol>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Base>
+<style>
+  .idx { padding-block: var(--s6); }
+  .idx__list { list-style: none; padding: 0; display: grid; gap: var(--s5); }
+  .idx__list > li { border-left: 4px solid var(--c); padding-left: var(--s4); }
+  .idx__head { display: flex; gap: var(--s4); align-items: baseline; text-decoration: none; color: var(--ink); }
+  .idx__n { font-family: var(--font-serif); font-size: 44px; font-weight: 600; color: var(--tx); line-height: 1; }
+  .idx__t { font-family: var(--font-serif); font-size: 1.4em; font-weight: 600; margin-right: var(--s2); }
+  .idx__p { display: block; color: var(--ink-2); font-style: italic; }
+  .idx__head:hover .idx__t { text-decoration: underline; }
+  .idx__ls { margin: var(--s2) 0 0; padding-left: calc(44px + var(--s4)); list-style: none; }
+  .idx__ls li { min-height: 36px; display: flex; gap: var(--s2); align-items: center; flex-wrap: wrap; }
+  .chip { font-size: 12px; }
+</style>

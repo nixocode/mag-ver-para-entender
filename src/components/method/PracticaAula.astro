@@ -1,0 +1,41 @@
+---
+import { mathHtml } from '@/lib/math';
+interface Props { minutos?: number; ejercicios: { enunciado: string; correccion?: string }[]; instruccion?: string }
+const { minutos = 6, ejercicios, instruccion = 'Resolvedlos en este orden.' } = Astro.props;
+---
+<section class="practica cuadricula" data-practica data-min={minutos}>
+  <p class="eyebrow">Práctica en el aula</p>
+  <p class="practica__instr">{instruccion} <strong>Tenéis {minutos} minutos.</strong></p>
+  <div class="practica__timer no-print">
+    <button class="btn" type="button" data-timer-btn>Iniciar cronómetro</button>
+    <span class="practica__time readout" data-timer-out role="timer" aria-live="off">{String(minutos).padStart(2, '0')}:00</span>
+  </div>
+  <ol class="practica__list">
+    {ejercicios.map((e) => (
+      <li>
+        <p set:html={mathHtml(e.enunciado)} />
+        {e.correccion && <details class="practica__corr"><summary>Ver corrección</summary><p set:html={mathHtml(e.correccion)} /></details>}
+      </li>
+    ))}
+  </ol>
+</section>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-practica]').forEach((root) => {
+    const btn = root.querySelector<HTMLButtonElement>('[data-timer-btn]')!; const out = root.querySelector<HTMLElement>('[data-timer-out]')!;
+    const total = Number(root.dataset.min) * 60; let left = total; let id: number | undefined;
+    const fmt = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    btn.addEventListener('click', () => {
+      if (id) { clearInterval(id); id = undefined; btn.textContent = 'Reanudar'; return; }
+      if (left <= 0) left = total;
+      btn.textContent = 'Pausar';
+      id = window.setInterval(() => { left--; out.textContent = fmt(left); if (left <= 0) { clearInterval(id); id = undefined; btn.textContent = 'Reiniciar'; out.textContent = '¡Tiempo!'; out.setAttribute('aria-live', 'assertive'); } }, 1000);
+    });
+  });
+</script>
+<style>
+  .practica { border: 1px solid var(--rule); padding: var(--s5); margin-block: var(--s6); }
+  .practica__timer { display: flex; gap: var(--s4); align-items: center; margin-bottom: var(--s4); }
+  .practica__time { font-family: var(--font-mono); font-size: 24px; font-weight: 600; }
+  .practica__list li { margin-bottom: var(--s4); }
+  .practica__corr summary { cursor: pointer; font-family: var(--font-sans); font-size: 14px; font-weight: 600; color: var(--accent-text); min-height: 44px; display: flex; align-items: center; }
+</style>

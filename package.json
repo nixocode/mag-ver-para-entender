@@ -1,0 +1,44 @@
+{
+  "name": "mag-ver-para-entender",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "npm run import:seed && astro build",
+    "screenshots": "node scripts/screenshots.ts",
+    "preview": "astro preview",
+    "check": "astro check",
+    "import:seed": "node scripts/import_seed.ts",
+    "contrast": "node scripts/check-contrast.ts",
+    "verify": "python3 verify/verify_all.py",
+    "test": "vitest run",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "7.3.10",
+    "@astrojs/mdx": "8.1.6",
+    "@astrojs/react": "7.1.9",
+    "astro": "7.4.14",
+    "katex": "0.19.1",
+    "mathjs": "15.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "rehype-katex": "7.0.1",
+    "remark-math": "6.0.0",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.63.0",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  }
+}

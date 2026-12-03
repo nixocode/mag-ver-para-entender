@@ -1,0 +1,80 @@
+---
+import Base from '@/layouts/Base.astro';
+import Viz from '@/components/viz/Viz.astro';
+import '@/viz/core/explorable.css';
+import katex from 'katex';
+import { mathHtml } from '@/lib/math';
+import { derivadas, reglas, integrales, metodos } from '@/data/formulario';
+import { lecciones, leccionHref } from '@/lessons';
+const K = (s?: string) => (s ? katex.renderToString(s, { throwOnError: false, output: 'htmlAndMathml' }) : '');
+const donde = (slugs?: string[]) => (slugs ?? []).map((s) => lecciones.find((l) => l.slug === s)).filter(Boolean).map((l) => ({ h: leccionHref(l!), t: `T${l!.tema} · ${l!.titulo}` }));
+---
+<Base title="Formulario" description="El formulario oficial del examen, en la misma notación, con ejemplos y enlaces a las lecciones.">
+  <div class="container form">
+    <p class="eyebrow">Notación del examen</p>
+    <h1>Formulario</h1>
+    <p class="lead">Transcripción de las dos páginas del formulario que se entrega en el examen, en su misma notación (Ln, sen, tg). Pulsa una fila para ver un ejemplo y dónde se usa. <button class="btn btn--ghost no-embed" type="button" data-print>Imprimir una copia A4</button></p>
+    <p class="ui aviso">Transcrito a partir del PDF del curso; si ves una diferencia con el original, manda una errata.</p>
+
+    <h2>Página 1 · Tabla de derivadas</h2>
+    <div class="tw"><table class="ft">
+      <thead><tr><th scope="col">Función simple</th><th scope="col">Derivada</th><th scope="col">Función compuesta (regla de la cadena)</th><th scope="col">Derivada</th></tr></thead>
+      <tbody>
+        {derivadas.map((d) => (
+          <>
+            <tr><td set:html={K(d.simple)} /><td set:html={K(d.simpleD)} /><td set:html={K(d.comp)} /><td set:html={K(d.compD)} /></tr>
+            {(d.ej || d.donde) && <tr class="ft__extra"><td colspan="4"><details><summary>Ejemplo y dónde se usa</summary>{d.ej && <p><span class="ui">Ejemplo:</span> <span set:html={K(d.ej)} /></p>}<p class="ui">{donde(d.donde).map((x, i) => <>{i ? ' · ' : ''}<a href={x.h}>{x.t}</a></>)}</p></details></td></tr>}
+          </>
+        ))}
+      </tbody>
+    </table></div>
+    <h3>Reglas de derivación</h3>
+    <ul class="reglas">{reglas.map((r) => <li><strong>{r.nombre}:</strong> <span set:html={K(r.f)} /> <span class="ui">{donde(r.donde).map((x) => <a href={x.h}>{x.t.split(' · ')[0]}</a>)}</span></li>)}</ul>
+    <details class="vis no-embed"><summary>Visual · la regla de la cadena como engranajes</summary><Viz id="cadena-engranajes" tema={4} /></details>
+
+    <h2 class="p2">Página 2 · Tabla de integrales inmediatas</h2>
+    <div class="tw"><table class="ft">
+      <thead><tr><th scope="col">Funciones simples</th><th scope="col">Funciones compuestas</th></tr></thead>
+      <tbody>
+        {integrales.map((d) => (
+          <>
+            <tr><td set:html={K(d.simple)} /><td set:html={K(d.comp)} /></tr>
+            {d.ej && <tr class="ft__extra"><td colspan="2"><details><summary>Ejemplo y dónde se usa</summary><p><span class="ui">Ejemplo:</span> <span set:html={K(d.ej)} /></p><p class="ui">{donde(d.donde).map((x, i) => <>{i ? ' · ' : ''}<a href={x.h}>{x.t}</a></>)}</p></details></td></tr>}
+          </>
+        ))}
+      </tbody>
+    </table></div>
+    <details class="vis no-embed"><summary>Visual · reconocer el patrón ∫ f(u)·u′ dx</summary><Viz id="sustitucion-patron" tema={6} /></details>
+    <h3>Métodos</h3>
+    <dl class="metodos">{metodos.map((m) => <><dt set:html={mathHtml(m.nombre)} /><dd>{m.t.map((x) => <p set:html={mathHtml(x)} />)}{m.donde && <p class="ui">{donde(m.donde).map((x) => <a href={x.h}>{x.t}</a>)}</p>}</dd></>)}</dl>
+  </div>
+</Base>
+<script is:inline>
+  if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed');
+  document.querySelector('[data-print]')?.addEventListener('click', function () { document.querySelectorAll('.ft details').forEach(function (d) { d.open = false; }); window.print(); });
+</script>
+<style>
+  .form { padding-block: var(--s6); }
+  .lead { max-width: 70ch; }
+  .aviso { color: var(--ink-2); font-size: 13px; }
+  .tw { overflow-x: auto; }
+  .ft { border-collapse: collapse; width: 100%; min-width: 640px; }
+  .ft th, .ft td { border: 1px solid var(--rule); padding: var(--s2) var(--s3); text-align: left; vertical-align: middle; }
+  .ft thead th { background: var(--paper-2); font-size: 14px; }
+  .ft__extra td { border-top: 0; padding-block: 0; background: var(--paper-2); }
+  .ft__extra summary { font-size: 13px; color: var(--accent-text); cursor: pointer; min-height: 32px; display: flex; align-items: center; }
+  .reglas { padding-left: 1.2em; }
+  .reglas li { margin-bottom: var(--s2); }
+  .reglas .ui a { margin-left: var(--s2); font-size: 13px; }
+  .vis summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+  .metodos dt { font-weight: 600; margin-top: var(--s4); }
+  .metodos dd { margin-left: 0; }
+  .metodos dd p { margin: var(--s1) 0; }
+  .metodos .ui a { margin-right: var(--s3); font-size: 13px; }
+  :global(html.embed .site-header), :global(html.embed .site-footer), :global(html.embed .skip-link), :global(html.embed) .no-embed { display: none !important; }
+  @media print {
+    .ft__extra, .vis, .no-embed, .aviso { display: none !important; }
+    .p2 { break-before: page; }
+    .ft { min-width: 0; font-size: 11pt; }
+  }
+</style>

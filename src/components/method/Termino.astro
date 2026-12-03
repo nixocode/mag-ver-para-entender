@@ -1,0 +1,15 @@
+---
+// Glossary term: dotted underline; tooltip (and focusable popover) with the English equivalent and a definition.
+interface Props { en: string; def: string }
+const { en, def } = Astro.props;
+const id = `term-${Math.random().toString(36).slice(2, 8)}`;
+---
+<span class="termino"><button type="button" class="termino__btn" aria-describedby={id}><slot /></button><span role="tooltip" id={id} class="termino__tip"><span lang="en">{en}</span> · {def}</span></span>
+<style>
+  .termino { position: relative; }
+  .termino__btn { font: inherit; color: inherit; background: none; border: 0; padding: 0; border-bottom: 2px dotted var(--ink-2); cursor: help; }
+  .termino__tip { position: absolute; left: 0; visibility: hidden; bottom: calc(100% + 6px); z-index: 30; width: max-content; max-width: 260px; background: var(--ink); color: var(--paper); font-family: var(--font-sans); font-size: 13px; line-height: 1.4; padding: var(--s2) var(--s3); border-radius: var(--radius-s); opacity: 0; pointer-events: none; transition: opacity 150ms; }
+  .termino:hover .termino__tip, .termino__btn:focus-visible + .termino__tip { opacity: 1; visibility: visible; }
+  @media (max-width: 600px) { .termino__tip { position: fixed; left: var(--s4); right: var(--s4); bottom: var(--s4); width: auto; max-width: none; } }
+  .termino__tip span { font-weight: 600; }
+</style>

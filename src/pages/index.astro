@@ -1,0 +1,191 @@
+---
+import Base from '@/layouts/Base.astro';
+import SecanteTangente from '@/viz/t4/SecanteTangente.tsx';
+import '@/viz/core/explorable.css';
+import { course, temas } from '@/config/course';
+import { leccionesDe, leccionHref, lecciones } from '@/lessons';
+import { ejercicios, gradable } from '@/lib/site';
+const ejs = await ejercicios();
+const idsDe = (n: number) => ejs.filter((e) => e.tema === n && gradable(e)).map((e) => e.id).join(' ');
+const mini: Record<number, string> = {
+  1: '<line x1="8" y1="34" x2="112" y2="34"/><g class="mv-a mv-zoom">' + [16, 32, 48, 64, 80, 96].map((x) => `<line x1="${x}" y1="28" x2="${x}" y2="40"/>`).join('') + '<circle cx="56" cy="34" r="4" class="mv-f"/></g>',
+  2: '<rect x="42" y="16" width="36" height="28" rx="4"/><path d="M8 30h28M84 30h28" /><circle class="mv-a mv-slide mv-f" cx="14" cy="30" r="4"/>',
+  3: '<path d="M8 50 Q 40 46 56 30 T 112 10"/><circle cx="56" cy="30" r="4.5" class="mv-hole"/>',
+  4: '<path d="M8 52 Q 60 52 112 8"/><g class="mv-a mv-rot"><line x1="28" y1="44" x2="96" y2="24"/></g><circle cx="62" cy="34" r="3.5" class="mv-f"/>',
+  5: '<path d="M10 10 Q 60 90 110 10"/><circle class="mv-a mv-roll mv-f" cx="22" cy="22" r="5"/>',
+  6: '<path d="M8 50 Q 60 0 112 30"/><g class="mv-a mv-fill">' + [14, 30, 46, 62, 78, 94].map((x, i) => `<rect x="${x}" y="${[40, 28, 20, 18, 20, 26][i]}" width="14" height="${50 - [40, 28, 20, 18, 20, 26][i]}" class="mv-r"/>`).join('') + '</g><line x1="8" y1="50" x2="112" y2="50"/>',
+  7: '<g class="mv-a mv-spin"><ellipse cx="60" cy="30" rx="44" ry="18"/><ellipse cx="60" cy="30" rx="28" ry="11"/><ellipse cx="60" cy="30" rx="12" ry="5"/></g>',
+  8: '<g class="mv-a mv-reduce"><rect x="20" y="10" width="80" height="9" class="mv-r"/><rect x="20" y="25" width="80" height="9" class="mv-r mv-r2"/><rect x="20" y="40" width="80" height="9" class="mv-r mv-r3"/></g>',
+};
+const nodos = [
+  { n: 1, x: 70, y: 50, t: 'Álgebra' }, { n: 2, x: 210, y: 50, t: 'Funciones' }, { n: 3, x: 350, y: 50, t: 'Límites' }, { n: 4, x: 490, y: 50, t: 'Derivada' },
+  { n: 5, x: 630, y: 50, t: 'Optimización' }, { n: 8, x: 210, y: 180, t: 'Matrices' }, { n: 7, x: 420, y: 180, t: 'Lagrange' }, { n: 6, x: 630, y: 180, t: 'Integral' },
+];
+const aristas: [number, number, string?][] = [[1, 2], [2, 3], [3, 4], [4, 5], [4, 6, 'TFC'], [4, 7], [2, 8, 'sistemas'], [8, 7]];
+const pos = (n: number) => nodos.find((d) => d.n === n)!;
+---
+<Base title="Inicio">
+  <section class="container hero">
+    <p class="eyebrow">{course.nombre}</p>
+    <h1>Ver para entender. Arrastra Q hasta P… <span class="hero__end">y eso es una derivada.</span></h1>
+    <SecanteTangente client:visible titulo="f(x) = x², P = (1, 1)" />
+    <p class="hero__lead">Una web para estudiar MAG viendo cada idea y llevándola después al papel, como en el examen: {lecciones.length} sesiones, 58 explorables y {ejs.length} ejercicios con pistas.</p>
+    <div class="hero__cta"><a class="btn btn--primary" href="/temas/1/">Empezar por el Tema 1</a><a class="btn" href="/temas/">Ir a mi tema</a></div>
+  </section>
+
+  <section class="container" aria-labelledby="h-temas">
+    <h2 id="h-temas">Los 8 temas</h2>
+    <ol class="tiles">
+      {temas.map((t) => (
+        <li class="tile" style={`--c: var(--t${t.n}); --tx: var(--t${t.n}-text)`} data-ids={idsDe(t.n)}>
+          <div class="tile__top">
+            <span class="tile__n">{t.n}</span>
+            <svg class="tile__mv" viewBox="0 0 120 60" aria-hidden="true" set:html={mini[t.n]} />
+            <svg class="ring" viewBox="0 0 36 36" role="img" aria-label="Progreso del tema"><circle cx="18" cy="18" r="15" class="ring__bg" /><circle cx="18" cy="18" r="15" class="ring__fg" pathLength="100" stroke-dasharray="0 100" /><text x="18" y="22" text-anchor="middle" class="ring__t">0%</text></svg>
+          </div>
+          <a class="tile__t" href={`/temas/${t.n}/`}>{t.titulo}</a>
+          <span class="tile__p">{t.promesa}</span>
+          {t.propuesto && <span class="chip">Propuesto</span>}
+          <ul class="tile__links ui">{leccionesDe(t.n).slice(0, 3).map((l) => <li><a href={leccionHref(l)}>{l.titulo}</a></li>)}</ul>
+        </li>
+      ))}
+    </ol>
+    <p class="ui note">El anillo cuenta los ejercicios que has resuelto con como mucho una pista (se guarda solo en este navegador).</p>
+  </section>
+
+  <section class="container" aria-labelledby="h-mapa">
+    <h2 id="h-mapa">Mapa del curso</h2>
+    <p>Cómo se apoyan unos temas en otros. Pulsa un tema para abrirlo.</p>
+    <div class="mapa-wrap">
+      <svg class="mapa" viewBox="0 0 700 230" role="group" aria-label="Mapa de dependencias entre temas">
+        <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="mapa__head" /></marker></defs>
+        {aristas.map(([a, b, lab]) => { const A = pos(a), B = pos(b); const dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy); const k1 = (A.y === B.y ? 58 : 30) / d, k2 = (A.y === B.y ? 58 : 30) / d; return <g><line x1={A.x + dx * k1} y1={A.y + dy * k1} x2={B.x - dx * k2} y2={B.y - dy * k2} class="mapa__e" marker-end="url(#arr)" marker-start={lab === 'TFC' || (a === 8 && b === 7) ? 'url(#arr)' : undefined} />{lab && <text x={(A.x + B.x) / 2 + 8} y={(A.y + B.y) / 2} class="mapa__lab">{lab}</text>}</g>; })}
+        {nodos.map((d) => <a href={`/temas/${d.n}/`}><g class="mapa__n" style={`--c: var(--t${d.n})`}><rect x={d.x - 58} y={d.y - 24} width="116" height="48" rx="8" /><text x={d.x} y={d.y - 3} text-anchor="middle" class="mapa__num">Tema {d.n}</text><text x={d.x} y={d.y + 15} text-anchor="middle" class="mapa__t">{d.t}</text></g></a>)}
+      </svg>
+    </div>
+  </section>
+
+  <section class="container cuenta" aria-labelledby="h-cuenta" data-fecha={course.examenFinal.fecha} data-lecciones={JSON.stringify(lecciones.map((l) => ({ t: l.tema, s: l.titulo, h: leccionHref(l) })))}>
+    <h2 id="h-cuenta">Cuenta atrás</h2>
+    <p class="cuenta__big"><span data-dias>—</span> <span class="cuenta__u">días</span></p>
+    <p class="ui">{course.examenFinal.etiqueta}</p>
+    <details class="plan">
+      <summary>Plan de estudio hasta el examen</summary>
+      <p>Reparte las sesiones que te quedan entre los días disponibles y deja los últimos días para simulacros. Marca tu punto de partida:</p>
+      <label class="ui">Empiezo por el tema <select data-desde>{temas.map((t) => <option value={t.n}>{t.n}</option>)}</select></label>
+      <ol class="plan__list" data-plan></ol>
+    </details>
+  </section>
+
+  <section class="container" aria-labelledby="h-como">
+    <h2 id="h-como">Cómo estudiar con esta web</h2>
+    <ol class="pasos">
+      <li><span class="pasos__n">1</span><strong>Ver.</strong> Juega con el explorable hasta que la idea «se vea». Cada uno dice qué probar.</li>
+      <li><span class="pasos__n">2</span><strong>Hacer en papel.</strong> Los ejercicios con el icono de papel se resuelven a mano, como en el examen.</li>
+      <li><span class="pasos__n">3</span><strong>Comprobar.</strong> Pide pistas solo si las necesitas, comprueba el resultado y mira la otra vía.</li>
+    </ol>
+  </section>
+</Base>
+<script>
+  import { leerTodo } from '@/lib/progress';
+  import { link } from '@/lib/link';
+  const prog = leerTodo();
+  document.querySelectorAll<HTMLElement>('.tile').forEach((t) => {
+    const ids = (t.dataset.ids || '').split(' ').filter(Boolean);
+    const ok = ids.filter((id) => { const r = prog[id]; return r && (r.estado === 'comprobado' || r.estado === 'resuelto-sin-pistas') && r.pistasUsadas <= 1; }).length;
+    const pct = ids.length ? Math.round((100 * ok) / ids.length) : 0;
+    t.querySelector('.ring__fg')?.setAttribute('stroke-dasharray', `${pct} 100`);
+    const tx = t.querySelector('.ring__t'); if (tx) tx.textContent = `${pct}%`;
+    t.querySelector('.ring')?.setAttribute('aria-label', `Progreso: ${ok} de ${ids.length} ejercicios`);
+  });
+  const c = document.querySelector<HTMLElement>('.cuenta');
+  if (c) {
+    const fecha = new Date(c.dataset.fecha!);
+    const dias = Math.max(0, Math.ceil((fecha.getTime() - Date.now()) / 86400000));
+    c.querySelector('[data-dias]')!.textContent = String(dias);
+    const ls = JSON.parse(c.dataset.lecciones!) as { t: number; s: string; h: string }[];
+    const sel = c.querySelector<HTMLSelectElement>('[data-desde]')!;
+    const ol = c.querySelector<HTMLOListElement>('[data-plan]')!;
+    const fmt = new Intl.DateTimeFormat('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+    const render = () => {
+      const pend = ls.filter((l) => l.t >= Number(sel.value));
+      const repaso = Math.min(3, Math.max(1, Math.floor(dias / 10)));
+      const huecos = Math.max(1, dias - repaso);
+      const porDia = Math.ceil(pend.length / huecos);
+      ol.innerHTML = '';
+      const d0 = new Date(); let i = 0, dia = 0;
+      while (i < pend.length) {
+        const f = new Date(d0.getTime() + dia * 86400000);
+        const li = document.createElement('li');
+        const grupo = pend.slice(i, i + porDia);
+        li.innerHTML = `<span class="ui">${fmt.format(f)}</span> ` + grupo.map((l) => `<a href="${link(l.h)}">T${l.t} · ${l.s}</a>`).join(' · ');
+        ol.appendChild(li); i += porDia; dia += Math.max(1, Math.floor(huecos / Math.ceil(pend.length / porDia)));
+      }
+      const li = document.createElement('li');
+      li.innerHTML = `<span class="ui">Últimos ${repaso} días</span> <a href="${link('/examen/')}">Simulacros de examen</a> y repaso del <a href="${link('/formulario/')}">formulario</a>`;
+      ol.appendChild(li);
+    };
+    sel.addEventListener('change', render); render();
+  }
+</script>
+<style>
+  .hero { padding-block: var(--s7) var(--s5); }
+  .hero h1 { max-width: 22ch; }
+  .hero__end { color: var(--accent-text); }
+  .hero__lead { max-width: 60ch; }
+  .hero__cta { display: flex; flex-wrap: wrap; gap: var(--s3); }
+  .tiles { list-style: none; padding: 0; display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+  .tile { border-top: 4px solid var(--c); padding: var(--s4); background: var(--paper-2); display: grid; gap: var(--s1); align-content: start; }
+  .tile__top { display: flex; align-items: center; gap: var(--s3); }
+  .tile__n { font-family: var(--font-serif); font-size: 40px; font-weight: 600; color: var(--tx); line-height: 1; }
+  .tile__mv { width: 84px; height: 42px; flex: 1; fill: none; stroke: var(--c); stroke-width: 2.2; stroke-linecap: round; }
+  .tile__mv :global(.mv-f) { fill: var(--c); }
+  .tile__mv :global(.mv-hole) { fill: var(--paper-2); }
+  .tile__mv :global(.mv-r) { fill: color-mix(in srgb, var(--c) 35%, transparent); stroke-width: 1.2; }
+  .ring { width: 40px; height: 40px; transform: rotate(-90deg); flex: none; }
+  .ring__bg { fill: none; stroke: var(--rule); stroke-width: 4; }
+  .ring__fg { fill: none; stroke: var(--c); stroke-width: 4; stroke-linecap: round; }
+  .ring__t { transform: rotate(90deg); transform-origin: 18px 18px; font: 600 9px var(--font-sans); fill: var(--ink-2); }
+  .tile__t { font-weight: 600; font-size: 1.1em; color: var(--ink); }
+  .tile__p { color: var(--ink-2); font-size: 0.9em; }
+  .tile .chip { justify-self: start; }
+  .tile__links { list-style: none; padding: 0; margin: var(--s2) 0 0; font-size: 14px; border-top: 1px solid var(--rule); }
+  .tile__links li { padding-top: var(--s1); }
+  .note { color: var(--ink-2); font-size: 13px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .tile:hover :global(.mv-a), .tile:focus-within :global(.mv-a) { animation: 2.4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+    .tile:hover :global(.mv-zoom), .tile:focus-within :global(.mv-zoom) { animation-name: mvzoom; }
+    .tile:hover :global(.mv-slide), .tile:focus-within :global(.mv-slide) { animation-name: mvslide; }
+    .tile:hover :global(.mv-rot), .tile:focus-within :global(.mv-rot) { animation-name: mvrot; }
+    .tile:hover :global(.mv-roll), .tile:focus-within :global(.mv-roll) { animation-name: mvroll; }
+    .tile:hover :global(.mv-fill), .tile:focus-within :global(.mv-fill) { animation-name: mvfill; transform-origin: bottom; }
+    .tile:hover :global(.mv-spin), .tile:focus-within :global(.mv-spin) { animation-name: mvspin; animation-timing-function: linear; }
+    .tile:hover :global(.mv-reduce) :global(.mv-r2), .tile:focus-within :global(.mv-reduce) :global(.mv-r2) { animation: mvred 2.4s ease-in-out infinite alternate; }
+    .tile:hover :global(.mv-reduce) :global(.mv-r3), .tile:focus-within :global(.mv-reduce) :global(.mv-r3) { animation: mvred2 2.4s ease-in-out infinite alternate; }
+  }
+  @keyframes mvzoom { to { transform: scale(1.6); } }
+  @keyframes mvslide { to { transform: translateX(92px); } }
+  @keyframes mvrot { from { transform: rotate(-25deg); } to { transform: rotate(20deg); } }
+  @keyframes mvroll { 0% { transform: translate(0, 0); } 100% { transform: translate(38px, 26px); } }
+  @keyframes mvfill { from { transform: scaleY(0.2); } to { transform: scaleY(1); } }
+  @keyframes mvspin { to { transform: rotate(360deg); } }
+  @keyframes mvred { to { transform: translateX(26px) scaleX(0.66); } }
+  @keyframes mvred2 { to { transform: translateX(52px) scaleX(0.33); } }
+  .mapa-wrap { overflow-x: auto; }
+  .mapa { min-width: 560px; width: 100%; max-width: 900px; height: auto; }
+  .mapa__e { stroke: var(--ink-2); stroke-width: 1.6; }
+  .mapa__head { fill: var(--ink-2); }
+  .mapa__lab { font: 600 12px var(--font-sans); fill: var(--ink-2); }
+  .mapa__n rect { fill: var(--paper); stroke: var(--c); stroke-width: 2.5; }
+  .mapa__num { font: 600 11px var(--font-sans); fill: var(--ink-2); letter-spacing: 0.04em; text-transform: uppercase; }
+  .mapa__t { font: 600 14px var(--font-sans); fill: var(--ink); }
+  .mapa a:hover rect, .mapa a:focus rect { fill: var(--paper-2); stroke-width: 4; }
+  .cuenta__big { font-family: var(--font-serif); font-size: 64px; font-weight: 600; line-height: 1; margin: 0; color: var(--accent-text); }
+  .cuenta__u { font-size: 24px; color: var(--ink-2); }
+  .plan summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+  .plan__list li { margin-bottom: var(--s2); }
+  .plan select { font: inherit; min-height: 36px; }
+  .pasos { list-style: none; padding: 0; display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+  .pasos li { background: var(--paper-2); padding: var(--s4); }
+  .pasos__n { display: block; font-family: var(--font-serif); font-size: 36px; font-weight: 600; color: var(--accent-text); line-height: 1; margin-bottom: var(--s2); }
+</style>

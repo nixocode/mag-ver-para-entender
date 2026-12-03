@@ -1,0 +1,92 @@
+---
+import Base from '@/layouts/Base.astro';
+import { temas } from '@/config/course';
+import { ejercicios } from '@/lib/site';
+const ejs = await ejercicios();
+const porTema = temas.map((t) => ({ n: t.n, titulo: t.titulo, ids: ejs.filter((e) => e.tema === t.n).map((e) => e.id) }));
+---
+<Base title="Tu progreso" description="Resumen de tu progreso y copia de seguridad (exportar e importar).">
+  <div class="container prog" data-temas={JSON.stringify(porTema)}>
+    <p class="eyebrow">Solo en este navegador</p>
+    <h1>Tu progreso</h1>
+    <p>La web guarda tu progreso en este navegador, sin cuentas ni servidores. Para pasarlo a otro dispositivo, exporta un archivo y luego impórtalo allí.</p>
+    <div class="tw"><table class="prog__t">
+      <thead><tr><th scope="col">Tema</th><th scope="col">Empezados</th><th scope="col">Comprobados</th><th scope="col">Sin pistas</th><th scope="col">Total</th></tr></thead>
+      <tbody data-body></tbody>
+    </table></div>
+    <div class="acc">
+      <button class="btn btn--primary" type="button" data-export>Exportar progreso (.json)</button>
+      <label class="btn">Importar progreso<input type="file" accept="application/json,.json" data-import class="sr-only" /></label>
+      <button class="btn btn--ghost" type="button" data-reset>Borrar mi progreso</button>
+    </div>
+    <p class="ui" role="status" data-msg></p>
+    <details class="manual"><summary>Si la descarga no funciona: copiar y pegar</summary>
+      <p class="ui">Este cuadro contiene tu progreso. Cópialo y pégalo en el mismo cuadro en el otro dispositivo, y pulsa «Importar texto».</p>
+      <label for="pj" class="sr-only">Progreso en texto</label>
+      <textarea id="pj" rows="5" data-txt></textarea>
+      <button class="btn" type="button" data-imptxt>Importar texto</button>
+    </details>
+  </div>
+</Base>
+<script>
+  import { KEY, leerTodo, type Registro } from '@/lib/progress';
+  const root = document.querySelector<HTMLElement>('.prog')!;
+  const temas = JSON.parse(root.dataset.temas!) as { n: number; titulo: string; ids: string[] }[];
+  const msg = root.querySelector<HTMLElement>('[data-msg]')!;
+  const render = () => {
+    const p = leerTodo();
+    root.querySelector('[data-body]')!.innerHTML = temas.map((t) => {
+      const rs = t.ids.map((id) => p[id]).filter(Boolean) as Registro[];
+      const emp = rs.filter((r) => r.estado !== 'sin-empezar').length;
+      const comp = rs.filter((r) => r.estado === 'comprobado' || r.estado === 'resuelto-sin-pistas').length;
+      const sin = rs.filter((r) => r.estado === 'resuelto-sin-pistas').length;
+      return `<tr><th scope="row">${t.n} · ${t.titulo}</th><td>${emp}</td><td>${comp}</td><td>${sin}</td><td>${t.ids.length}</td></tr>`;
+    }).join('');
+  };
+  render();
+  const txt = root.querySelector<HTMLTextAreaElement>('[data-txt]')!;
+  const exportar = () => {
+    const data: Record<string, string> = {};
+    try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; if (k.startsWith('mag:')) data[k] = localStorage.getItem(k)!; } } catch { /* blocked */ }
+    return JSON.stringify({ app: 'ver-para-entender', v: 1, fecha: new Date().toISOString(), data });
+  };
+  txt.value = exportar();
+  root.querySelector('[data-export]')!.addEventListener('click', () => {
+    const blob = new Blob([exportar()], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `mag-progreso-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+    msg.textContent = 'Archivo exportado.';
+  });
+  const importar = (raw: string) => {
+    try {
+      const j = JSON.parse(raw);
+      if (j.app !== 'ver-para-entender' || typeof j.data !== 'object') throw new Error('formato');
+      const actual = leerTodo();
+      const nuevo = JSON.parse(j.data[KEY] || '{}') as Record<string, Registro>;
+      for (const [id, r] of Object.entries(nuevo)) if (!actual[id] || (actual[id].ts ?? 0) < (r.ts ?? 0)) actual[id] = r;
+      localStorage.setItem(KEY, JSON.stringify(actual));
+      for (const [k, v] of Object.entries(j.data as Record<string, string>)) if (k !== KEY && k.startsWith('mag:')) localStorage.setItem(k, v);
+      msg.textContent = `Importado: ${Object.keys(nuevo).length} ejercicios (se conserva el registro más reciente de cada uno).`;
+      render();
+    } catch { msg.textContent = 'No se pudo importar: no es una exportación válida de esta web.'; }
+  };
+  root.querySelector<HTMLInputElement>('[data-import]')!.addEventListener('change', async (ev) => { const f = (ev.target as HTMLInputElement).files?.[0]; if (f) importar(await f.text()); });
+  root.querySelector('[data-imptxt]')!.addEventListener('click', () => importar(txt.value));
+  root.querySelector('[data-reset]')!.addEventListener('click', () => {
+    const b = root.querySelector<HTMLButtonElement>('[data-reset]')!;
+    if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = 'Pulsa otra vez para confirmar'; return; }
+    try { localStorage.removeItem(KEY); } catch { /* */ }
+    b.dataset.confirm = ''; b.textContent = 'Borrar mi progreso'; msg.textContent = 'Progreso borrado.'; render();
+  });
+</script>
+<style>
+  .prog { padding-block: var(--s6); max-width: 860px; }
+  .tw { overflow-x: auto; }
+  .prog__t { border-collapse: collapse; width: 100%; margin-block: var(--s4); }
+  .prog__t th, .prog__t td { text-align: left; padding: var(--s2) var(--s3) var(--s2) 0; border-bottom: 1px solid var(--rule); }
+  .acc { display: flex; flex-wrap: wrap; gap: var(--s3); }
+  .acc label { cursor: pointer; }
+  .manual { margin-top: var(--s5); }
+  .manual summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+  .manual textarea { width: 100%; font-family: var(--font-mono); font-size: 13px; background: var(--paper); color: var(--ink); border: 1px solid var(--rule); }
+  .acc label:focus-within { outline: 3px solid var(--focus, var(--accent)); outline-offset: 2px; }
+</style>

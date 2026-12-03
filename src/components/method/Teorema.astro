@@ -1,0 +1,6 @@
+---
+import Definicion from './Definicion.astro';
+interface Props { n?: number | string; titulo?: string }
+const { n, titulo } = Astro.props;
+---
+<Definicion etiqueta={n !== undefined ? `Teorema ${n}` : 'Teorema'} titulo={titulo}><slot /></Definicion>

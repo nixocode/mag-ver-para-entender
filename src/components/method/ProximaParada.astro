@@ -1,0 +1,20 @@
+---
+interface Props { cierre: string; titulo: string; href: string; descripcion?: string }
+const { cierre, titulo, href, descripcion } = Astro.props;
+---
+<section class="proxima">
+  <p class="proxima__gracias">{cierre}</p>
+  <a class="proxima__card" href={href}>
+    <span class="eyebrow">Próxima parada</span>
+    <span class="proxima__t">{titulo} →</span>
+    {descripcion && <span class="proxima__d">{descripcion}</span>}
+  </a>
+</section>
+<style>
+  .proxima { margin-block: var(--s7); }
+  .proxima__gracias { font-size: 1.3em; font-weight: 600; }
+  .proxima__card { display: grid; gap: var(--s1); border: 2px solid var(--ink); padding: var(--s5); text-decoration: none; color: var(--ink); max-width: var(--narrative); }
+  .proxima__card:hover { border-color: var(--accent); }
+  .proxima__t { font-size: 1.3em; font-weight: 600; }
+  .proxima__d { color: var(--ink-2); }
+</style>

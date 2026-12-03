@@ -1,0 +1,16 @@
+---
+// Red-filled method box. `etiqueta` = DEFINICIÓN | REGLA 2 | TEOREMA | PROPIEDAD | PRINCIPIO ECONÓMICO …
+interface Props { etiqueta?: string; titulo?: string }
+const { etiqueta = 'Definición', titulo } = Astro.props;
+---
+<div class="definicion" role="note" aria-label={etiqueta}>
+  <p class="definicion__label">{etiqueta}{titulo && <> · <span class="definicion__title">{titulo}</span></>}</p>
+  <div class="definicion__body"><slot /></div>
+</div>
+<style>
+  .definicion { background: var(--accent-fill); color: var(--on-accent); padding: var(--s5); border-radius: var(--radius-s); margin-block: var(--s5); max-width: var(--narrative); }
+  .definicion__label { font-family: var(--font-sans); font-weight: 600; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 var(--s3); }
+  .definicion__title { text-transform: none; letter-spacing: 0; font-size: 14px; }
+  .definicion__body :global(p) { margin-bottom: var(--s2); }
+  .definicion__body :global(p:last-child) { margin-bottom: 0; }
+</style>

@@ -1,0 +1,11 @@
+---
+---
+<aside class="advertencia" role="note" aria-label="Advertencia">
+  <p class="eyebrow">Advertencia</p>
+  <div class="advertencia__body"><slot /></div>
+</aside>
+<style>
+  .advertencia { background: var(--paper-2); border-left: 4px solid var(--accent); padding: var(--s4) var(--s5); max-width: var(--narrative); margin-block: var(--s5); }
+  .advertencia__body { font-style: italic; }
+  .advertencia__body :global(p:last-child) { margin-bottom: 0; }
+</style>

@@ -1,0 +1,45 @@
+---
+import Base from '@/layouts/Base.astro';
+import { temas } from '@/config/course';
+import { mathHtml } from '@/lib/math';
+import { ejercicios } from '@/lib/site';
+export function getStaticPaths() { return temas.map((t) => ({ params: { t: String(t.n) }, props: { n: t.n } })); }
+const { n } = Astro.props as { n: number };
+const tema = temas.find((t) => t.n === n)!;
+const ejs = (await ejercicios()).filter((e) => e.tema === n);
+---
+<Base title={`Hoja de ejercicios · Tema ${n}`} description={`Ejercicios del Tema ${n} para imprimir en A4.`} noindex>
+  <div class="container hoja">
+    <div class="no-print">
+      <p class="ui"><a href={`/temas/${n}/`}>← Tema {n}</a></p>
+      <h1>Hoja de ejercicios · Tema {n}</h1>
+      <p>{ejs.length} ejercicios, dos por página, con cuadrícula para escribir. Las pistas y la resolución de cada uno están en la web (el código del ejercicio está en su esquina).</p>
+      <button class="btn btn--primary" type="button" onclick="window.print()">Imprimir (A4)</button>
+    </div>
+    <header class="hoja__h print-only"><strong>Tema {n} · {tema.titulo}</strong> · Matemáticas Aplicadas a la Gestión · Nombre: ______________________</header>
+    {ejs.map((e) => (
+      <article class="hoja__ej">
+        <p class="hoja__id"><span class="mono">{e.id}</span> · {e.nivel === 'examen' ? 'Tipo examen' : e.nivel}{e.propuesto ? ' · Propuesto' : ''} · pistas: /ejercicios/{e.id}/</p>
+        <p set:html={mathHtml(e.enunciado)} />
+        <div class="hoja__grid" aria-hidden="true"></div>
+      </article>
+    ))}
+  </div>
+</Base>
+<style>
+  .hoja { padding-block: var(--s6); }
+  .print-only { display: none; }
+  .hoja__ej { border-top: 1px solid var(--rule); padding-top: var(--s3); margin-top: var(--s5); }
+  .hoja__id { font-size: 13px; color: var(--ink-2); }
+  .mono { font-family: var(--font-mono); font-weight: 600; color: var(--accent-text); }
+  .hoja__grid { height: 220px; border: 1px solid var(--rule); background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px); background-size: 5mm 5mm; }
+  @media print {
+    @page { size: A4; margin: 14mm; }
+    :global(.site-header), :global(.site-footer), :global(.skip-link), .no-print { display: none !important; }
+    .print-only { display: block; margin-bottom: 4mm; font-size: 10pt; }
+    .hoja { padding: 0; max-width: none; }
+    .hoja__ej { height: 128mm; break-inside: avoid; margin: 0; display: flex; flex-direction: column; }
+    .hoja__ej:nth-of-type(2n) { break-after: page; }
+    .hoja__grid { flex: 1; height: auto; -webkit-print-color-adjust: exact; print-color-adjust: exact; background-image: linear-gradient(#ccc 0.5px, transparent 0.5px), linear-gradient(90deg, #ccc 0.5px, transparent 0.5px); }
+  }
+</style>

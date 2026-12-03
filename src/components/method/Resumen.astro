@@ -1,0 +1,14 @@
+---
+interface Props { items: string[] }
+const { items } = Astro.props;
+---
+<section class="resumen">
+  <p class="eyebrow">Cierre</p>
+  <h2>Resumen de la sesión</h2>
+  <ul>{items.map((t) => <li><span aria-hidden="true">✓</span> {t}</li>)}</ul>
+</section>
+<style>
+  .resumen ul { list-style: none; padding: 0; margin: 0; max-width: var(--narrative); }
+  .resumen li { padding: var(--s2) 0; border-bottom: 1px solid var(--rule); }
+  .resumen li span { color: var(--good); font-weight: 700; margin-right: var(--s2); }
+</style>

@@ -1,0 +1,192 @@
+---
+// /kit — every component from §6.5 with sample content. Review in light and dark before writing lessons.
+// Sample content is our own (T7 propuesto lesson, §8.8) so nothing here depends on the teacher's permission flag.
+import Base from '@/layouts/Base.astro';
+import LessonHero from '@/components/method/LessonHero.astro';
+import Objectives from '@/components/method/Objectives.astro';
+import SessionIndex from '@/components/method/SessionIndex.astro';
+import ParaEmpezar from '@/components/method/ParaEmpezar.astro';
+import PreguntaDeHoy from '@/components/method/PreguntaDeHoy.astro';
+import Bloque from '@/components/method/Bloque.astro';
+import Definicion from '@/components/method/Definicion.astro';
+import Regla from '@/components/method/Regla.astro';
+import Teorema from '@/components/method/Teorema.astro';
+import Propiedad from '@/components/method/Propiedad.astro';
+import PrincipioEconomico from '@/components/method/PrincipioEconomico.astro';
+import EnLaPractica from '@/components/method/EnLaPractica.astro';
+import Advertencia from '@/components/method/Advertencia.astro';
+import EjemploResuelto from '@/components/method/EjemploResuelto.astro';
+import Resultado from '@/components/method/Resultado.astro';
+import PracticaAula from '@/components/method/PracticaAula.astro';
+import CasoPractico from '@/components/method/CasoPractico.astro';
+import AplicacionPractica from '@/components/method/AplicacionPractica.astro';
+import Curiosidad from '@/components/method/Curiosidad.astro';
+import ErroresFrecuentes from '@/components/method/ErroresFrecuentes.astro';
+import EncuentraElError from '@/components/method/EncuentraElError.tsx';
+import MapaSesion from '@/components/method/MapaSesion.astro';
+import Resumen from '@/components/method/Resumen.astro';
+import Bibliografia from '@/components/method/Bibliografia.astro';
+import ProximaParada from '@/components/method/ProximaParada.astro';
+import PropuestoBadge from '@/components/method/PropuestoBadge.astro';
+import CasioTip from '@/components/method/CasioTip.astro';
+import Termino from '@/components/method/Termino.astro';
+import Ejercicio from '@/components/exercise/Ejercicio.tsx';
+import AIPromptButton from '@/components/exercise/AIPromptButton.tsx';
+import SecanteTangente from '@/viz/t4/SecanteTangente.tsx';
+import SecanteScrolly from '@/viz/t4/SecanteScrolly.tsx';
+import StepReveal from '@/components/method/StepReveal.tsx';
+import '@/components/method/step-reveal.css';
+import '@/components/exercise/ejercicio.css';
+import '@/viz/core/explorable.css';
+import { getEntry } from 'astro:content';
+import { promptSocratico } from '@/lib/prompt';
+import M from '@/components/ui/M.astro';
+
+const e56 = (await getEntry('ejercicios', 'E5.6'))!.data;
+const e64 = (await getEntry('ejercicios', 'E6.5'))!.data;
+const sections = [
+  ['hero', 'LessonHero'], ['objetivos', 'Objectives · SessionIndex'], ['empezar', 'ParaEmpezar · PreguntaDeHoy'], ['bloque', 'Bloque y cajas de método'],
+  ['explorable', 'Explorable · Lectura'], ['scrolly', 'Scrolly'], ['ejemplo', 'EjemploResuelto · StepReveal · Resultado'], ['practica', 'PracticaAula'],
+  ['caso', 'CasoPractico · AplicacionPractica'], ['curiosidad', 'Curiosidad · ErroresFrecuentes · EncuentraElError'], ['mapa', 'MapaSesion · Resumen'],
+  ['ejercicio', 'Ejercicio (flujo completo)'], ['biblio', 'Bibliografia · ProximaParada'], ['misc', 'PropuestoBadge · CasioTip · AIPromptButton · Término'],
+];
+---
+<Base title="Kit de componentes" description="Todos los componentes del sistema visual, en claro y oscuro.">
+  <div class="container kit-intro">
+    <p class="eyebrow">Fase 0 · Revisión</p>
+    <h1>Kit de componentes</h1>
+    <p>Cada pieza de la anatomía de sesión del profesor (§3.1), con contenido de ejemplo. Cambia el tema con el botón de la cabecera para revisarlo en claro y oscuro.</p>
+    <nav aria-label="Secciones del kit" class="kit-toc ui"><ol>{sections.map(([id, t]) => <li><a href={`#${id}`}>{t}</a></li>)}</ol></nav>
+  </div>
+
+  <section id="hero" class="kit-section">
+    <h2 class="container kit-h">LessonHero</h2>
+    <LessonHero titulo="Funciones de varias variables y derivadas parciales" subtitulo="Cuando el coste no depende de una sola cosa: cómo medir el efecto de cada variable manteniendo las demás fijas." tema={7} sesion={1} minutos={90} explorables={3} ejercicios={10} propuesto />
+  </section>
+
+  <div class="container">
+    <section id="objetivos" class="kit-section kit-two">
+      <Objectives items={['Evaluar una función de dos o más variables e interpretar su dominio en un contexto empresarial.', 'Representar z = f(x, y) mediante su superficie y sus curvas de nivel.', 'Calcular derivadas parciales tratando las demás variables como constantes.', 'Interpretar ∂c/∂x y ∂c/∂y como costes marginales conjuntos.', 'Trabajar con la función Cobb–Douglas y sus rendimientos a escala.', 'Clasificar dos productos como competitivos o complementarios.']} />
+      <SessionIndex items={[{ id: 'empezar', titulo: 'Para empezar' }, { id: 'bloque', titulo: 'Bloque 1 · Funciones de varias variables' }, { id: 'ejemplo', titulo: 'Ejemplos resueltos' }, { id: 'practica', titulo: 'Práctica en el aula' }, { id: 'caso', titulo: 'Casos prácticos' }, { id: 'curiosidad', titulo: 'Curiosidad y errores frecuentes' }, { id: 'ejercicio', titulo: 'Ejercicios propuestos' }, { id: 'biblio', titulo: 'Bibliografía' }]} />
+    </section>
+
+    <section id="empezar" class="kit-section">
+      <ParaEmpezar>Si mañana la fábrica hace una bici eléctrica más, ¿cuánto sube el coste?</ParaEmpezar>
+      <PreguntaDeHoy>¿Cómo se mide el efecto de una sola variable cuando la función depende de varias?</PreguntaDeHoy>
+    </section>
+
+    <section id="bloque" class="kit-section">
+      <Bloque n={1} titulo="Funciones de varias variables" promesa="Una superficie que se lee como un mapa topográfico." id="kit-bloque-1">
+        <Definicion titulo="Función de dos variables"><M t="Asigna a cada par $(x, y)$ de su dominio un único número $z = f(x, y)$. Sus curvas de nivel $f(x,y) = k$ son las isocuantas de la economía." /></Definicion>
+        <EnLaPractica items={['Coste conjunto c(x, y) de dos líneas de producción.', 'Producción P(L, K) con trabajo y capital.', 'Curvas de nivel juntas significan “pendiente fuerte”.']} />
+        <Advertencia><p>El dominio también tiene sentido económico: cantidades y precios no negativos.</p></Advertencia>
+        <Regla n={2} titulo="Regla de la potencia"><M t={'$\\dfrac{d}{dx}\\,x^n = n\\,x^{n-1}$'} /></Regla>
+        <Teorema titulo="Único extremo ⟹ absoluto"><p>Si f es continua y tiene un único extremo relativo en el intervalo, también es absoluto.</p></Teorema>
+        <Propiedad><M t={'$f_{xy} = f_{yx}$ para las funciones del curso.'} /></Propiedad>
+        <PrincipioEconomico><p>En el beneficio máximo, ingreso marginal = coste marginal.</p></PrincipioEconomico>
+      </Bloque>
+    </section>
+
+    <section id="explorable" class="kit-section">
+      <h2 class="kit-h">Explorable · secante → tangente (spike)</h2>
+      <SecanteTangente client:visible />
+    </section>
+  </div>
+
+  <section id="scrolly" class="kit-section container">
+    <h2 class="kit-h">Scrolly (estados dirigidos por el scroll)</h2>
+    <SecanteScrolly client:visible />
+  </section>
+
+  <div class="container">
+    <section id="ejemplo" class="kit-section">
+      <EjemploResuelto n={2} titulo="Derivadas parciales de un polinomio" economica={false}
+        enunciado="Si $f(x, y) = x^3y^2 - 4xy + 2y^3$, encuentra $f_x$ y $f_y$, y evalúalas en $(1, 2)$."
+        planteamiento="Para $f_x$ se deriva tratando $y$ como constante; para $f_y$, tratando $x$ como constante."
+        pasos={[
+          { expr: '$f_x = 3x^2y^2 - 4y$', why: 'Con y constante, $y^2$ y $2y^3$ se tratan como números.' },
+          { expr: '$f_y = 2x^3y - 4x + 6y^2$', why: 'Ahora la constante es x.' },
+          { expr: '$f_x(1, 2) = 3(1)(4) - 8 = 4$' },
+          { expr: '$f_y(1, 2) = 2(1)(2) - 4 + 6(4) = 24$' },
+        ]}
+        resultado="$f_x(1,2) = 4$; $f_y(1,2) = 24$"
+        interpretacion="Cerca de (1, 2), f es mucho más sensible a y que a x."
+        otrasVias={[{ titulo: 'Definición por límite', pasos: [{ expr: '$f_x(1,2) = \\lim_{h\\to0} \\frac{f(1+h,2)-f(1,2)}{h}$' }, { expr: '$f(1+h,2) = 4(1+h)^3 - 8(1+h) + 16$' }, { expr: '$= \\lim_{h\\to0} (4 + 12h + 4h^2) = 4$ ✓' }] }]}
+        fuente="Contenido propuesto (Tema 7, §8.8). Comprobado en verify_all.py: T7.EJ2a, T7.EJ2b." />
+      <div class="kit-row"><div style="flex:1"><Resultado><M as="span" t="$r(150) = 4500$ € · precio $p = 30$ €" /></Resultado></div></div>
+    </section>
+
+    <section id="practica" class="kit-section">
+      <PracticaAula minutos={8} ejercicios={[
+        { enunciado: 'Calcula $f_x$ y $f_y$ de $f(x,y) = 5x^2 - 3xy + y^4$.', correccion: '$f_x = 10x - 3y$; $f_y = -3x + 4y^3$.' },
+        { enunciado: 'Las demandas son $q_A = 50 - 2p_A + p_B$ y $q_B = 80 + 3p_A - p_B$. ¿Competitivos o complementarios?', correccion: '$\\partial q_A/\\partial p_B = 1 > 0$ y $\\partial q_B/\\partial p_A = 3 > 0$ → competitivos.' },
+      ]} />
+    </section>
+
+    <section id="caso" class="kit-section">
+      <CasoPractico empresa="Inditex" titulo="Coste conjunto de dos líneas en una planta de confección" modelo="$c(x, y) = 0.04x^2 + 0.02xy + 0.03y^2 + 15x + 18y + 2000$" decision="Qué línea ampliar si la otra ya va al límite de capacidad." pregunta="¿Qué significa económicamente que ∂c/∂x dependa de y?">
+        <M t="Las dos líneas comparten maquinaria, así que fabricar más de una encarece la otra: el término cruzado $0.02xy$ lo recoge." />
+      </CasoPractico>
+      <AplicacionPractica items={[
+        { pregunta: '¿Para qué sirven las derivadas parciales en la gestión?', respuesta: 'Para aislar el efecto de una decisión cuando el resultado depende de varias.' },
+        { pregunta: '¿Para qué sirve una isocuanta?', respuesta: 'Para ver qué combinaciones de trabajo y capital dan la misma producción.' },
+        { pregunta: '¿Para qué sirve el signo de las parciales cruzadas?', respuesta: 'Para saber si dos productos compiten o se complementan.' },
+      ]} />
+    </section>
+
+    <section id="curiosidad" class="kit-section">
+      <Curiosidad titulo="Cobb, Douglas y una función de 1928"><M t="El economista Paul Douglas y el matemático Charles Cobb ajustaron a datos de la industria estadounidense una función $P = A L^a K^b$. Casi un siglo después sigue siendo la primera función de producción que se enseña." /></Curiosidad>
+      <ErroresFrecuentes items={[
+        { error: 'Derivar respecto a x tratando y como variable.', porque: 'Hábito del Tema 4.', evitar: 'Tacha mentalmente la otra variable: “y es un número”.' },
+        { error: 'Olvidar que un término que solo contiene y desaparece en $f_x$.', porque: 'Se deriva término a término sin mirar qué variable contiene.', evitar: 'Revisa término a término.' },
+        { error: 'Confundir productividad marginal con productividad media.', porque: 'Ambas se escriben con P y L.', evitar: 'Pregúntate si se pide una tasa de cambio o un cociente.' },
+        { error: 'Clasificar competitivos mirando $\\partial q_A/\\partial p_A$.', porque: 'Es la derivada que más se usa.', evitar: 'Deciden las derivadas cruzadas.' },
+      ]}>
+        <EncuentraElError client:visible enunciado="Calcula $f_x$ para $f(x,y) = x^2y + y^3$." lineas={['$f_x = \\frac{\\partial}{\\partial x}(x^2y) + \\frac{\\partial}{\\partial x}(y^3)$', '$= 2xy + 3y^2$', '$f_x = 2xy + 3y^2$']} errorEn={1} explicacion="$y^3$ no contiene x: su derivada parcial respecto a x es 0, así que $f_x = 2xy$." />
+      </ErroresFrecuentes>
+    </section>
+
+    <section id="mapa" class="kit-section">
+      <MapaSesion items={[{ concepto: 'Derivada parcial', formula: '$f_x = \\lim_{h\\to0}\\frac{f(x+h,y)-f(x,y)}{h}$' }, { concepto: 'Curva de nivel', formula: '$f(x, y) = k$' }, { concepto: 'Cobb–Douglas', formula: '$P_L = aP/L,\\; P_K = bP/K$' }, { concepto: 'Competitivos', formula: '$\\partial q_A/\\partial p_B > 0$' }]} />
+      <Resumen items={['Una función de varias variables se ve como superficie o como curvas de nivel.', '$f_x$ es la pendiente al cortar con y fija.', 'Las reglas de derivación no cambian.']} />
+    </section>
+
+    <section id="ejercicio" class="kit-section">
+      <h2 class="kit-h">Ejercicio de papel y lápiz (semilla)</h2>
+      <p>E5.6 tiene diagnósticos: prueba con 7500 o 22500 para ver el mensaje. E6.5 comprueba una primitiva (acepta cualquier constante y avisa si falta «+ C»).</p>
+      <Ejercicio client:visible e={e56} />
+      <Ejercicio client:visible e={e64} />
+    </section>
+
+    <section id="biblio" class="kit-section">
+      <Bibliografia libroBase='Haeussler, E. F., Paul, R. S. y Wood, R. J. (2008). Matemáticas para administración y economía (12.ª ed.). Pearson. Cap. 17, secciones 17.1–17.3, pp. 745–760.' />
+      <ProximaParada cierre="Gracias. Hemos completado la sesión 1 del tema 7." titulo="Extremos de funciones de dos variables" href="#kit-bloque-1" descripcion="Del punto más alto de una colina al mix de producción que maximiza el beneficio." />
+    </section>
+
+    <section id="misc" class="kit-section">
+      <PropuestoBadge />
+      <CasioTip ruta="HOME → Ecuación → Polinómica"><M t="Comprueba las raíces de $x^2 - 3x - 4 = 0$: deben salir 4 y −1." /></CasioTip>
+      <AIPromptButton client:visible label="Pregúntale a tu IA sobre este ejemplo" prompt={promptSocratico({ tema: 7, leccion: 'varias-variables-parciales', enunciado: 'Si f(x, y) = x³y² − 4xy + 2y³, encuentra f_x y f_y, y evalúalas en (1, 2).', pistasUsadas: [] })} />
+      <p>El <Termino en="marginal cost" def="coste de producir una unidad más; c′(q).">coste marginal</Termino> y la <Termino en="shadow price" def="cuánto mejora el óptimo por unidad extra de recurso (λ).">precio sombra</Termino> llevan glosario.</p>
+      <h3>Paleta de temas</h3>
+      <ul class="kit-swatches">{[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <li style={`--c: var(--t${n}); --ct: var(--t${n}-tint); --tx: var(--t${n}-text)`}><span class="sw"></span><span>Tema {n}</span></li>)}</ul>
+      <h3>Botones</h3>
+      <div class="kit-row"><button class="btn btn--primary">Primario</button><button class="btn">Secundario</button><button class="btn btn--ghost">Fantasma</button><span class="chip">Chip</span></div>
+      <h3>StepReveal suelto</h3>
+      <StepReveal client:visible pasos={[{ expr: '$r(q) = 60q - q^2/5$' }, { expr: "$r'(q) = 60 - 2q/5 = 0 \\Rightarrow q = 150$", why: 'Se iguala la derivada a cero.' }]} />
+    </section>
+  </div>
+</Base>
+<style>
+  .kit-intro { padding-block: var(--s7) var(--s4); }
+  .kit-toc ol { columns: 2 220px; padding-left: 1.4em; font-size: 15px; }
+  .kit-toc a { display: inline-block; min-height: 32px; }
+  .kit-section { padding-block: var(--s6); border-bottom: 1px dashed var(--rule); }
+  .kit-h { font-size: 22px; font-family: var(--font-sans); color: var(--ink-2); }
+  .kit-two { display: grid; gap: var(--s6); }
+  @media (min-width: 900px) { .kit-two { grid-template-columns: 1.3fr 1fr; } }
+  .kit-row { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; }
+  .kit-swatches { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--s3); }
+  .kit-swatches li { display: grid; gap: var(--s1); font-family: var(--font-sans); font-size: 14px; color: var(--tx); background: var(--ct); padding: var(--s3); border-radius: var(--radius-s); }
+  .sw { height: 32px; background: var(--c); border-radius: var(--radius-s); }
+</style>

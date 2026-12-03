@@ -1,0 +1,22 @@
+---
+import { mathHtml } from '@/lib/math';
+interface Props { items: { concepto: string; formula: string; href?: string }[]; titulo?: string }
+const { items, titulo = 'Mapa de la sesión' } = Astro.props;
+---
+<section class="mapa">
+  <p class="eyebrow">Síntesis</p>
+  <h2>{titulo}</h2>
+  <ul class="mapa__grid">
+    {items.map((it) => {
+      const inner = <><span class="mapa__c">{it.concepto}</span><span class="mapa__f" set:html={mathHtml(it.formula)} /></>;
+      return <li class="mapa__card">{it.href ? <a href={it.href}>{inner}</a> : inner}</li>;
+    })}
+  </ul>
+</section>
+<style>
+  .mapa__grid { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+  .mapa__card, .mapa__card a { display: grid; gap: var(--s2); }
+  .mapa__card { border: 1px solid var(--rule); border-left: 4px solid var(--accent); padding: var(--s4); }
+  .mapa__card a { color: inherit; text-decoration: none; }
+  .mapa__c { font-family: var(--font-sans); font-size: 13px; font-weight: 600; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.04em; }
+</style>

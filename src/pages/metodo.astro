@@ -1,0 +1,118 @@
+---
+import Base from '@/layouts/Base.astro';
+import StepReveal from '@/components/method/StepReveal.tsx';
+import Viz from '@/components/viz/Viz.astro';
+import '@/components/method/step-reveal.css';
+import '@/viz/core/explorable.css';
+import { mathHtml } from '@/lib/math';
+import { ejercicios } from '@/lib/site';
+import { lecciones, leccionHref } from '@/lessons';
+type Paso = { expr: string; why?: string };
+type Proc = { id: string; nombre: string; tema: number; fuente: string; pasos: string[]; ej: { enunciado: string; pasos: Paso[]; resultado: string }; lecciones: string[]; viz?: string };
+// Every number in these canonical examples is checked in verify_all.py (ids L*.*, T8.EJ3).
+const procs: Proc[] = [
+  { id: 'guia-5-pasos', nombre: 'Guía de 5 pasos (máximos y mínimos aplicados)', tema: 5, fuente: 'T5 · Sesión 2', viz: 'guia-5-pasos',
+    pasos: ['**Paso 1.** Dibuje un diagrama si aplica.', '**Paso 2.** Formule la función a optimizar.', '**Paso 3.** Redúzcala a una sola variable y señale el dominio.', '**Paso 4.** Halle los valores críticos y clasifíquelos, sin olvidar los extremos del dominio.', '**Paso 5.** Responda la pregunta del enunciado.'],
+    ej: { enunciado: 'Con 400 m de valla se cerca un terreno rectangular junto a un muro (ese lado no se valla). ¿Qué dimensiones dan el área máxima?', pasos: [{ expr: 'Diagrama: dos lados $x$ perpendiculares al muro y un lado $y$ paralelo.' }, { expr: '$A = xy$' }, { expr: '$2x + y = 400 \\Rightarrow A(x) = x(400 - 2x)$, $0 < x < 200$' }, { expr: '$A\'(x) = 400 - 4x = 0 \\Rightarrow x = 100$; $A\'\' = -4 < 0$: máximo' }, { expr: '$x = 100$ m, $y = 200$ m, área 20 000 m²' }], resultado: '100 m × 200 m; 20 000 m²' },
+    lecciones: ['segunda-derivada-optimizacion'] },
+  { id: 'absolutos', nombre: 'Extremos absolutos en [a, b] (3 pasos)', tema: 5, fuente: 'T5 · Sesión 1', viz: 'absolutos-intervalo',
+    pasos: ['Halle los valores críticos de $f$ en $(a, b)$.', 'Evalúe $f$ en esos valores y en los extremos $a$ y $b$.', 'El mayor valor es el máximo absoluto; el menor, el mínimo absoluto.'],
+    ej: { enunciado: '$f(x) = x^2 - 8x + 10$ en $[0, 6]$.', pasos: [{ expr: '$f\'(x) = 2x - 8 = 0 \\Rightarrow x = 4$' }, { expr: '$f(4) = -6$, $f(0) = 10$, $f(6) = -2$' }, { expr: 'Máximo absoluto 10 en $x = 0$; mínimo absoluto −6 en $x = 4$' }], resultado: 'máx. 10 en x = 0; mín. −6 en x = 4' },
+    lecciones: ['extremos-concavidad'] },
+  { id: 'primera-derivada', nombre: 'Prueba de la primera derivada', tema: 5, fuente: 'T5 · Sesión 1', viz: 'prueba-primera-vs-segunda',
+    pasos: ['Halle los valores críticos ($f\' = 0$ o no existe).', 'Haga el diagrama de signos de $f\'$ con puntos de prueba («prueba $x = -4$»).', 'Si $f\'$ cambia de − a +, mínimo relativo; de + a −, máximo relativo.'],
+    ej: { enunciado: '$f(x) = x^3 - 12x + 1$.', pasos: [{ expr: '$f\'(x) = 3x^2 - 12 = 0 \\Rightarrow x = \\pm 2$' }, { expr: 'Prueba $x = -3$: $f\' = 15 > 0$; $x = 0$: $-12 < 0$; $x = 3$: $15 > 0$' }, { expr: 'Máximo relativo $f(-2) = 17$; mínimo relativo $f(2) = -15$' }], resultado: 'máx. rel. 17 en x = −2; mín. rel. −15 en x = 2' },
+    lecciones: ['extremos-concavidad'] },
+  { id: 'segunda-derivada', nombre: 'Prueba de la segunda derivada', tema: 5, fuente: 'T5 · Sesión 2',
+    pasos: ['Si $f\'(a) = 0$ y $f\'\'(a) < 0$: máximo relativo.', 'Si $f\'(a) = 0$ y $f\'\'(a) > 0$: mínimo relativo.', '**No aplicable si $f\'\'(a) = 0$**: vuelva a la primera derivada.'],
+    ej: { enunciado: '$y = x^3 - 27x + 4$.', pasos: [{ expr: '$y\' = 3x^2 - 27 = 0 \\Rightarrow x = \\pm 3$' }, { expr: '$y\'\' = 6x$: $y\'\'(3) = 18 > 0$, $y\'\'(-3) = -18 < 0$' }, { expr: 'Mínimo $y(3) = -50$; máximo $y(-3) = 58$' }], resultado: 'mín. −50 en x = 3; máx. 58 en x = −3' },
+    lecciones: ['segunda-derivada-optimizacion'] },
+  { id: 'unico-extremo', nombre: 'Único extremo ⟹ absoluto', tema: 5, fuente: 'T5 · Sesión 2',
+    pasos: ['Si $f$ es continua en un intervalo y tiene un único extremo relativo, ese extremo es también absoluto.'],
+    ej: { enunciado: 'Minimiza $\\bar c(q) = q/2 + 8 + 200/q$, $q > 0$.', pasos: [{ expr: '$\\bar c\'(q) = 1/2 - 200/q^2 = 0 \\Rightarrow q = 20$' }, { expr: '$\\bar c\'\'(q) = 400/q^3 > 0$: mínimo relativo, y es el único en $q > 0$' }, { expr: 'Mínimo absoluto $\\bar c(20) = 28$' }], resultado: 'q = 20; 28 €/unidad' },
+    lecciones: ['segunda-derivada-optimizacion'] },
+  { id: 'trazado', nombre: 'Trazado de curvas (mapa de fórmulas)', tema: 5, fuente: 'T5 · Sesión 1', viz: 'trazado-curvas',
+    pasos: ['Crecimiento: signo de $f\'$.', 'Valores críticos y prueba de la primera derivada.', 'Extremos absolutos si hay intervalo.', 'Concavidad: signo de $f\'\'$.', 'Inflexión: $f\'\' = 0$ **y** cambio de signo.'],
+    ej: { enunciado: 'Puntos de inflexión de $y = x^4 - 24x^2$.', pasos: [{ expr: '$y\'\' = 12x^2 - 48 = 0 \\Rightarrow x = \\pm 2$' }, { expr: '$y\'\'$ cambia de signo en ambos' }, { expr: 'Inflexión en $(-2, -80)$ y $(2, -80)$' }], resultado: '(−2, −80) y (2, −80)' },
+    lecciones: ['extremos-concavidad'] },
+  { id: 'continuidad', nombre: 'Continuidad en a (3 condiciones)', tema: 3, fuente: 'T3 · Sesión 2', viz: 'continuidad-3-condiciones',
+    pasos: ['$f(a)$ existe.', '$\\lim_{x\\to a} f(x)$ existe.', 'Son iguales.'],
+    ej: { enunciado: 'Halla $k$ para que $f(x) = x + k$ si $x < 2$, $f(x) = 3x$ si $x \\geq 2$ sea continua.', pasos: [{ expr: '$f(2) = 6$' }, { expr: 'Límites laterales: $2 + k$ por la izquierda, 6 por la derecha' }, { expr: '$2 + k = 6 \\Rightarrow k = 4$' }], resultado: 'k = 4' },
+    lecciones: ['continuidad'] },
+  { id: 'puntos-prueba', nombre: 'Desigualdades no lineales: puntos de prueba', tema: 3, fuente: 'T3 · Sesión 2', viz: 'puntos-de-prueba',
+    pasos: ['Pase todo a un lado: $f(x) < 0$.', 'Halle ceros y discontinuidades: dividen la recta en intervalos.', 'Pruebe un punto de cada intervalo y quédese con los que cumplen.'],
+    ej: { enunciado: 'Resuelve $x^2 - 5x + 6 < 0$.', pasos: [{ expr: 'Ceros: $x = 2$ y $x = 3$' }, { expr: 'Prueba $x = 0$: +; $x = 2.5$: −; $x = 4$: +' }, { expr: 'Solución $(2, 3)$' }], resultado: '(2, 3)' },
+    lecciones: ['continuidad'] },
+  { id: 'limites', nombre: 'Cálculo de límites', tema: 3, fuente: 'T3 · Sesión 1', viz: 'cero-entre-cero',
+    pasos: ['Sustituir.', 'Si sale 0/0: factorizar y simplificar.', 'Si sale k/0: límites laterales (asíntota vertical).', 'Si $x \\to \\infty$: regla de los términos dominantes (comprobar dividiendo entre la mayor potencia).'],
+    ej: { enunciado: '$\\lim_{x \\to 4} \\dfrac{x^2 - 16}{x - 4}$ y $\\lim_{x \\to \\infty} \\dfrac{7x^2 + 1}{2x^2 - x}$.', pasos: [{ expr: 'Sustituir da 0/0' }, { expr: '$\\dfrac{(x - 4)(x + 4)}{x - 4} = x + 4 \\to 8$' }, { expr: 'Términos dominantes: $7x^2 / 2x^2 = 7/2$' }], resultado: '8 y 7/2' },
+    lecciones: ['limites'] },
+  { id: 'reglas', nombre: 'Reglas de diferenciación', tema: 4, fuente: 'T4 · Sesiones 1–3', viz: 'derivada-como-funcion',
+    pasos: ['Regla 1: constante. Regla 2: potencia. Regla 3: factor constante. Regla 4: suma y diferencia.', 'Después: producto, cociente, cadena y potencia generalizada.'],
+    ej: { enunciado: 'Deriva $y = 3x^4 - 5x + 2$ y evalúa en $x = 1$.', pasos: [{ expr: '$y\' = 12x^3 - 5$', why: 'Reglas 2, 3 y 4.' }, { expr: '$y\'(1) = 7$' }], resultado: "y'(1) = 7" },
+    lecciones: ['derivada-y-reglas', 'razon-de-cambio-producto-cociente', 'regla-de-la-cadena'] },
+  { id: 'reescribir', nombre: 'Reescribir antes de derivar', tema: 4, fuente: 'T4',
+    pasos: ['Raíces y fracciones → potencias de $x$.', '«Regla de la potencia en vez de la regla del cociente».'],
+    ej: { enunciado: 'Deriva $y = \\dfrac{1}{x^2 + 2}$.', pasos: [{ expr: '$y = (x^2 + 2)^{-1}$' }, { expr: '$y\' = -(x^2 + 2)^{-2} \\cdot 2x = \\dfrac{-2x}{(x^2 + 2)^2}$' }], resultado: "y' = −2x/(x² + 2)²" },
+    lecciones: ['regla-de-la-cadena'] },
+  { id: 'integracion', nombre: 'Integración: manipulación previa y condición inicial', tema: 6, fuente: 'T6 · Sesiones 1–2', viz: 'familia-antiderivadas',
+    pasos: ['Manipulación previa: dividir, expandir o factorizar antes de integrar.', 'Ajustar solo factores constantes, nunca variables.', 'Condición inicial: integrar y después sustituir $(x, y)$ para hallar $C$.'],
+    ej: { enunciado: 'Halla $y$ si $y\' = 3x^2$ e $y(1) = 5$.', pasos: [{ expr: '$y = x^3 + C$' }, { expr: '$1 + C = 5 \\Rightarrow C = 4$' }, { expr: '$y = x^3 + 4$' }], resultado: 'y = x³ + 4' },
+    lecciones: ['diferenciales-integral-indefinida', 'teorema-fundamental'] },
+  { id: 'areas', nombre: 'Áreas', tema: 6, fuente: 'T6 · Sesión 3', viz: 'area-entre-curvas',
+    pasos: ['Revise el signo de $f$ (o qué curva va arriba).', 'Divida en tramos en los cortes.', 'Sume los valores absolutos de cada tramo.'],
+    ej: { enunciado: 'Área entre $y = x$ e $y = x^2$.', pasos: [{ expr: 'Cortes: $x = x^2 \\Rightarrow x = 0, 1$' }, { expr: 'En $(0, 1)$ va arriba $y = x$' }, { expr: '$\\int_0^1 (x - x^2)\\,dx = 1/2 - 1/3 = 1/6$' }], resultado: '1/6' },
+    lecciones: ['aplicaciones-integral'] },
+  { id: 'economia', nombre: 'Economía: IM = CM, marginal ≠ promedio, EC/EP', tema: 6, fuente: 'T4–T6', viz: 'excedentes',
+    pasos: ['Beneficio máximo donde ingreso marginal = coste marginal.', 'El coste marginal no es el coste promedio.', 'Excedentes en el equilibrio: área entre la curva y el precio.'],
+    ej: { enunciado: 'Demanda $p = 50 - q$ y precio de mercado 30 €. Excedente del consumidor.', pasos: [{ expr: '$q_0 = 20$' }, { expr: '$EC = \\int_0^{20} (50 - q)\\,dq - 30 \\cdot 20 = 800 - 600$' }], resultado: 'EC = 200 €' },
+    lecciones: ['aplicaciones-integral', 'segunda-derivada-optimizacion'] },
+  { id: 'gauss', nombre: 'Gauss-Jordan y Rouché–Frobenius (propuesto)', tema: 8, fuente: 'Propuesto · Haeussler 6.4–6.5', viz: 'gauss-jordan',
+    pasos: ['Escriba la matriz ampliada $(A|B)$.', 'Haga ceros bajo cada pivote con $F_i \\leftarrow F_i + kF_j$.', 'Clasifique comparando rangos (SCD, SCI, SI).', 'Sustitución hacia atrás (o siga hasta la identidad).'],
+    ej: { enunciado: '$x + y + z = 6$; $2x - y + z = 3$; $x + 2y - z = 2$.', pasos: [{ expr: '$F_2 \\leftarrow F_2 - 2F_1$, $F_3 \\leftarrow F_3 - F_1$' }, { expr: '$F_2 \\leftrightarrow F_3$, $F_3 \\leftarrow F_3 + 3F_2$: $-7z = -21$' }, { expr: '$z = 3$, $y = 2$, $x = 1$' }], resultado: '(1, 2, 3)' },
+    lecciones: ['sistemas-gauss'] },
+];
+const ejs = await ejercicios();
+const H = mathHtml;
+---
+<Base title="Método" description="Resolver como en clase: los procedimientos del profesor, paso a paso.">
+  <div class="container metodo">
+    <p class="eyebrow">Resolver como en clase</p>
+    <h1>Método</h1>
+    <p class="lead">Los procedimientos que se usan en clase, con sus nombres y su orden. Cada ficha tiene los pasos, un ejemplo que se reproduce paso a paso y los ejercicios donde practicarlo.</p>
+    <nav class="toc ui" aria-label="Procedimientos"><ul>{procs.map((p) => <li><a href={`#${p.id}`}>{p.nombre}</a></li>)}</ul></nav>
+    {procs.map((p) => {
+      const rel = ejs.filter((e) => p.lecciones.includes(e.leccion)).slice(0, 6);
+      const ls = lecciones.filter((l) => p.lecciones.includes(l.slug));
+      return (
+        <section class="ficha" id={p.id} aria-labelledby={`${p.id}-h`} style={`--tema: var(--t${p.tema}); --tema-tint: var(--t${p.tema}-tint)`}>
+          <p class="eyebrow">Tema {p.tema} · {p.fuente}</p>
+          <h2 id={`${p.id}-h`}>{p.nombre}</h2>
+          <div class="ficha__grid">
+            <ol class="ficha__pasos">{p.pasos.map((s) => <li set:html={H(s)} />)}</ol>
+            <div class="ficha__ej">
+              <p><strong>Ejemplo.</strong> <span set:html={H(p.ej.enunciado)} /></p>
+              <StepReveal client:visible pasos={p.ej.pasos} />
+              <p class="ui"><strong>Resultado:</strong> {p.ej.resultado}</p>
+            </div>
+          </div>
+          {p.viz && <details class="ficha__viz"><summary>Verlo en un explorable</summary><Viz id={p.viz} tema={p.tema} /></details>}
+          <p class="ui ficha__links">Lección: {ls.map((l, i) => <>{i ? ' · ' : ''}<a href={leccionHref(l)}>{l.titulo}</a></>)}{rel.length > 0 && <> · Practica: {rel.map((e, i) => <>{i ? ', ' : ''}<a href={`/ejercicios/${e.id}/`}>{e.id}</a></>)}</>}</p>
+        </section>
+      );
+    })}
+  </div>
+</Base>
+<style>
+  .metodo { padding-block: var(--s6); }
+  .lead { max-width: 62ch; font-size: 1.1em; }
+  .toc ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 0 var(--s5); padding-left: 1.2em; }
+  .toc li { margin-bottom: var(--s1); }
+  .ficha { border-top: 4px solid var(--tema); padding-top: var(--s4); margin-top: var(--s7); scroll-margin-top: 80px; }
+  .ficha__grid { display: grid; gap: var(--s5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: start; }
+  .ficha__pasos { background: var(--tema-tint); padding: var(--s4) var(--s4) var(--s4) calc(var(--s4) + 1.4em); margin: 0; }
+  .ficha__pasos li { margin-bottom: var(--s2); }
+  .ficha__viz { margin-top: var(--s4); }
+  .ficha__viz summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+  .ficha__links { color: var(--ink-2); }
+</style>

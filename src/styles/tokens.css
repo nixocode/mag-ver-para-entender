@@ -1,0 +1,81 @@
+/* Design tokens.
+   Light values are the defaults; dark values apply under prefers-color-scheme (unless the user forced light)
+   and under [data-theme="dark"] (manual toggle). scripts/check-contrast.ts parses this file. */
+:root {
+  /* Neutrals (from the slides) */
+  --paper: #FFFFFF;
+  --paper-2: #F0F0EF;
+  --ink: #25282A;
+  --ink-2: #55595C;
+  --muted: #87898B;   /* tuned from #97999B for 3:1 (graphics only) */
+  --rule: #E3E4E2;
+  --grid-paper: #E9EEF5;
+
+  /* Method accent */
+  --accent: #EE2737;
+  --accent-text: #C8102E;
+  --accent-tint: #FFD9DC;
+  --accent-fill: #E31F2E;   /* filled surfaces carrying small white text (RESULTADO, DEFINICIÓN, hero): tuned from #EE2737 for 4.5:1 */
+  --on-accent: #FFFFFF;
+
+  /* Semantic */
+  --good: #1A7540; --good-tint: #E3F3E9;   /* tuned for 4.5:1 on --paper-2 */
+  --warn: #8F5D00; --warn-tint: #FFF2D6;
+  --bad: #C8102E;  --bad-tint: #FFE3E6;
+
+  /* Tema palette */
+  --t1: #3D4DB7; --t1-text: #33419E; --t1-tint: #E8EBFA;
+  --t2: #0F8C7E; --t2-text: #0B6E63; --t2-tint: #E0F4F1;
+  --t3: #7A3FB8; --t3-text: #6A33A3; --t3-tint: #F0E8FA;
+  --t4: #D9730D; --t4-text: #A6560A; --t4-tint: #FDEEDD;
+  --t5: #2E8540; --t5-text: #23683B; --t5-tint: #E4F3E7;
+  --t6: #1F6FD1; --t6-text: #1A5BAD; --t6-tint: #E3EEFC;
+  --t7: #A62D8F; --t7-text: #8C2578; --t7-tint: #F8E6F4;
+  --t8: #8C6D00; --t8-text: #6E5600; --t8-tint: #F6EFD6;
+
+  /* Type */
+  --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-sans: "IBM Plex Sans", Tahoma, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "Courier New", ui-monospace, monospace;
+
+  /* Shape & space (4-pt base) */
+  --radius-s: 4px; --radius-m: 8px;
+  --shadow-card: 0 1px 0 var(--rule);
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px;
+  --content: 1200px; --narrative: 38rem;
+  --gutter: max(16px, env(safe-area-inset-left));
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #121314; --paper-2: #1C1E20; --ink: #ECEDEE; --ink-2: #B6BABD; --muted: #7D8185; --rule: #2B2E31; --grid-paper: #1E242D;
+    --accent: #FF4D5A; --accent-text: #FF7A84; --accent-tint: #3A1418; --accent-fill: #FF4D5A; --on-accent: #121314;
+    --good: #5FD08A; --good-tint: #12291B; --warn: #F2B54A; --warn-tint: #2E230C; --bad: #FF7A84; --bad-tint: #3A1418;
+    --t1: #8C9BFF; --t1-text: #AAB5FF; --t1-tint: #1C2140;
+    --t2: #4FD1C0; --t2-text: #7EE0D3; --t2-tint: #0E2A27;
+    --t3: #C59BF2; --t3-text: #D6B8F6; --t3-tint: #251A36;
+    --t4: #FFA94D; --t4-text: #FFC283; --t4-tint: #33210B;
+    --t5: #6FD487; --t5-text: #97E2A9; --t5-tint: #132A19;
+    --t6: #7DB4FF; --t6-text: #A6CBFF; --t6-tint: #14233A;
+    --t7: #F27FD9; --t7-text: #F6A6E5; --t7-tint: #33152D;
+    --t8: #E2C04A; --t8-text: #EBD27F; --t8-tint: #2E2610;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: #121314; --paper-2: #1C1E20; --ink: #ECEDEE; --ink-2: #B6BABD; --muted: #7D8185; --rule: #2B2E31; --grid-paper: #1E242D;
+  --accent: #FF4D5A; --accent-text: #FF7A84; --accent-tint: #3A1418; --accent-fill: #FF4D5A; --on-accent: #121314;
+  --good: #5FD08A; --good-tint: #12291B; --warn: #F2B54A; --warn-tint: #2E230C; --bad: #FF7A84; --bad-tint: #3A1418;
+  --t1: #8C9BFF; --t1-text: #AAB5FF; --t1-tint: #1C2140;
+  --t2: #4FD1C0; --t2-text: #7EE0D3; --t2-tint: #0E2A27;
+  --t3: #C59BF2; --t3-text: #D6B8F6; --t3-tint: #251A36;
+  --t4: #FFA94D; --t4-text: #FFC283; --t4-tint: #33210B;
+  --t5: #6FD487; --t5-text: #97E2A9; --t5-tint: #132A19;
+  --t6: #7DB4FF; --t6-text: #A6CBFF; --t6-tint: #14233A;
+  --t7: #F27FD9; --t7-text: #F6A6E5; --t7-tint: #33152D;
+  --t8: #E2C04A; --t8-text: #EBD27F; --t8-tint: #2E2610;
+  color-scheme: dark;
+}

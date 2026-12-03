@@ -1,0 +1,37 @@
+---
+import Base from '@/layouts/Base.astro';
+import { glosario } from '@/data/glosario';
+const items = [...glosario].sort((a, b) => a.es.localeCompare(b.es, 'es'));
+---
+<Base title="Glosario" description="Glosario español ↔ inglés de Matemáticas Aplicadas a la Gestión.">
+  <div class="container glo">
+    <p class="eyebrow">Español ↔ English</p>
+    <h1>Glosario</h1>
+    <p>{items.length} términos del curso con su traducción, útil para leer bibliografía en inglés o usar herramientas como Wolfram Alpha.</p>
+    <label class="ui glo__f">Filtrar <input type="search" data-f placeholder="p. ej. marginal" /></label>
+    <div class="tw"><table class="glo__t">
+      <thead><tr><th scope="col">Español</th><th scope="col">English</th><th scope="col">Nota</th></tr></thead>
+      <tbody>{items.map((g) => <tr><td>{g.es}</td><td lang="en">{g.en}</td><td class="mono">{g.nota}</td></tr>)}</tbody>
+    </table></div>
+    <p class="ui" data-vacio hidden>Ningún término coincide.</p>
+  </div>
+</Base>
+<script>
+  const inp = document.querySelector<HTMLInputElement>('[data-f]')!;
+  const norm = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const go = () => {
+    const q = norm(inp.value.trim()); let n = 0;
+    document.querySelectorAll<HTMLTableRowElement>('.glo__t tbody tr').forEach((tr) => { const ok = !q || norm(tr.textContent || '').includes(q); tr.hidden = !ok; if (ok) n++; });
+    document.querySelector<HTMLElement>('[data-vacio]')!.hidden = n > 0;
+  };
+  inp.addEventListener('input', go);
+  const q0 = new URLSearchParams(location.search).get('q'); if (q0) { inp.value = q0; go(); }
+</script>
+<style>
+  .glo { padding-block: var(--s6); }
+  .glo__f input { font: inherit; min-height: 44px; padding: 0 var(--s3); margin-left: var(--s2); border: 1px solid var(--rule); background: var(--paper); color: var(--ink); }
+  .tw { overflow-x: auto; margin-top: var(--s4); }
+  .glo__t { border-collapse: collapse; width: 100%; }
+  .glo__t th, .glo__t td { text-align: left; padding: var(--s2) var(--s3) var(--s2) 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  .mono { font-family: var(--font-mono); font-size: 14px; color: var(--ink-2); }
+</style>

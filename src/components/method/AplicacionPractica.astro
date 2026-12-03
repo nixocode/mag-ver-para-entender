@@ -1,0 +1,15 @@
+---
+interface Props { items: { pregunta: string; respuesta: string }[] }
+const { items } = Astro.props;
+---
+<section class="aplicacion">
+  <p class="eyebrow">Aplicación práctica</p>
+  <ol class="aplicacion__grid">{items.map((it, i) => <li class="aplicacion__card"><span class="aplicacion__n">{String(i + 1).padStart(2, '0')}</span><p class="aplicacion__q">{it.pregunta}</p><p>{it.respuesta}</p></li>)}</ol>
+</section>
+<style>
+  .aplicacion__grid { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s4); }
+  @media (min-width: 760px) { .aplicacion__grid { grid-template-columns: repeat(2, 1fr); } }
+  .aplicacion__card { border-top: 3px solid var(--accent); padding-top: var(--s3); }
+  .aplicacion__n { font-family: var(--font-mono); color: var(--accent-text); font-weight: 600; }
+  .aplicacion__q { font-weight: 600; margin: var(--s1) 0 var(--s2); }
+</style>

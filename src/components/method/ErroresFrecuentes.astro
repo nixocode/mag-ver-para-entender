@@ -1,0 +1,27 @@
+---
+import { mathHtml } from '@/lib/math';
+interface Props { items: { error: string; porque: string; evitar: string }[] }
+const { items } = Astro.props;
+---
+<section class="errores">
+  <p class="eyebrow">Antes de seguir</p>
+  <h2>Errores frecuentes</h2>
+  <ol class="errores__grid">
+    {items.map((e) => (
+      <li class="errores__card">
+        <p class="errores__err"><span aria-hidden="true">✕</span><span class="sr-only">Error:</span> <span set:html={mathHtml(e.error)} /></p>
+        <p><em>Por qué ocurre.</em> <span set:html={mathHtml(e.porque)} /></p>
+        <p><em>Cómo evitarlo.</em> <span set:html={mathHtml(e.evitar)} /></p>
+      </li>
+    ))}
+  </ol>
+  <slot />
+</section>
+<style>
+  .errores__grid { list-style: none; padding: 0; margin: 0 0 var(--s5); display: grid; gap: var(--s4); }
+  @media (min-width: 760px) { .errores__grid { grid-template-columns: repeat(2, 1fr); } }
+  .errores__card { background: var(--paper-2); padding: var(--s4); border-radius: var(--radius-s); }
+  .errores__card p { font-size: 0.95em; margin-bottom: var(--s2); }
+  .errores__err { font-weight: 600; color: var(--ink); }
+  .errores__err > span:first-child { color: var(--bad); font-family: var(--font-sans); }
+</style>

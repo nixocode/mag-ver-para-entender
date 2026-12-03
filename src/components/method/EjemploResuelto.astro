@@ -1,0 +1,51 @@
+---
+import StepReveal, { type Paso } from './StepReveal.tsx';
+import Resultado from './Resultado.astro';
+import Tabs from '../ui/Tabs.astro';
+import './step-reveal.css';
+import { mathHtml } from '@/lib/math';
+interface Props {
+  n: number | string; titulo: string; enunciado: string; planteamiento?: string; pasos: Paso[]; resultado: string;
+  interpretacion?: string; economica?: boolean; otrasVias?: { titulo: string; pasos: Paso[] }[]; id?: string; fuente?: string;
+}
+const { n, titulo, enunciado, planteamiento, pasos, resultado, interpretacion, economica = true, otrasVias = [], id = `ejemplo-${n}`, fuente } = Astro.props;
+const tabs = [{ id: `${id}-principal`, label: 'Resolución' }, ...otrasVias.map((o, i) => ({ id: `${id}-via-${i}`, label: `Otra vía · ${o.titulo}` }))];
+---
+<article class="ejemplo slide-card" id={id} aria-labelledby={`${id}-h`}>
+  <header class="ejemplo__head">
+    <p class="eyebrow">Ejemplo resuelto {n}</p>
+    <h3 id={`${id}-h`}>{titulo}</h3>
+  </header>
+  <div class="ejemplo__grid">
+    <div class="ejemplo__main">
+      <p><strong>Enunciado.</strong> <span set:html={mathHtml(enunciado)} /></p>
+      {planteamiento && <p><strong>Planteamiento.</strong> <span set:html={mathHtml(planteamiento)} /></p>}
+      {otrasVias.length === 0 ? (
+        <StepReveal client:visible pasos={pasos} />
+      ) : (
+        <Tabs tabs={tabs}>
+          <div slot={tabs[0].id}><StepReveal client:visible pasos={pasos} /></div>
+          {otrasVias.map((o, i) => <div slot={tabs[i + 1].id}><StepReveal client:visible pasos={o.pasos} titulo={`Otra vía · ${o.titulo}`} /></div>)}
+        </Tabs>
+      )}
+    </div>
+    <div class="ejemplo__side">
+      <Resultado><span set:html={mathHtml(resultado)} /></Resultado>
+      {interpretacion && (
+        <div class="ejemplo__interp">
+          <p class="eyebrow">{economica ? 'Interpretación económica' : 'Interpretación'}</p>
+          <p set:html={mathHtml(interpretacion)} />
+        </div>
+      )}
+    </div>
+  </div>
+  {fuente && <p class="ejemplo__fuente ui">{fuente}</p>}
+</article>
+<style>
+  .slide-card { border: 1px solid var(--rule); border-bottom: 3px solid var(--accent); background: var(--paper); padding: var(--s5); margin-block: var(--s6); }
+  .ejemplo__grid { display: grid; gap: var(--s5); }
+  @media (min-width: 900px) { .ejemplo__grid { grid-template-columns: 62fr 38fr; align-items: start; } }
+  .ejemplo__interp { margin-top: var(--s4); }
+  .ejemplo__interp p:last-child { font-size: 0.95em; }
+  .ejemplo__fuente { color: var(--ink-2); font-size: 13px; margin: var(--s4) 0 0; }
+</style>

@@ -1,0 +1,17 @@
+---
+import Base from '@/layouts/Base.astro';
+import Quiz from '@/components/quiz/Quiz.tsx';
+import '@/components/quiz/quiz.css';
+import { course } from '@/config/course';
+import { ejercicios, aQuiz, gradable } from '@/lib/site';
+const pool = (await ejercicios()).filter(gradable).map(aQuiz);
+---
+<Base title="Simulacro de examen" description="Simulacros de 10 preguntas de todos los temas con cronómetro y formulario.">
+  <div class="container ex">
+    <p class="eyebrow">{course.examenFinal.etiqueta}</p>
+    <h1>Simulacro de examen</h1>
+    <p class="lead">Cada simulacro sortea 10 preguntas de un banco de {pool.length}: al menos una de cada tema, con preferencia por las de tipo examen. Tienes 60 minutos (puedes pausar) y el formulario a mano. No hay pistas; la corrección, con el diagnóstico de cada fallo, llega al final.</p>
+    <Quiz client:load preguntas={pool} modo="examen" minutos={60} n={10} formularioHref="/formulario/" />
+  </div>
+</Base>
+<style>.ex { padding-block: var(--s6); max-width: 900px; } .lead { max-width: 68ch; }</style>

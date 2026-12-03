@@ -1,0 +1,19 @@
+---
+interface Props { libroBase: string; complementaria?: string[]; recursos?: { nombre: string; href: string }[] }
+const { libroBase, complementaria = ['Budnick, F. S. (2007). Matemáticas aplicadas para administración, economía y ciencias sociales. McGraw-Hill.', 'Tan, S. T. (2018). Matemáticas aplicadas a los negocios, las ciencias sociales y de la vida. Cengage.', 'Stewart, J. (2018). Cálculo de una variable: trascendentes tempranas. Cengage.'], recursos = [{ nombre: 'Desmos', href: 'https://www.desmos.com/calculator' }, { nombre: 'Khan Academy', href: 'https://es.khanacademy.org/math' }, { nombre: 'GeoGebra', href: 'https://www.geogebra.org/' }] } = Astro.props;
+---
+<section class="biblio">
+  <p class="eyebrow">Para saber más · Bibliografía</p>
+  <dl>
+    <dt>Libro base</dt><dd>{libroBase}</dd>
+    <dt>Bibliografía complementaria</dt><dd><ul>{complementaria.map((c) => <li>{c}</li>)}</ul></dd>
+    <dt>Recursos recomendados</dt><dd><ul class="biblio__res">{recursos.map((r) => <li><a href={r.href} rel="noopener" target="_blank">{r.nombre}<span class="sr-only"> (abre en una pestaña nueva)</span></a></li>)}</ul></dd>
+  </dl>
+</section>
+<style>
+  .biblio dt { font-family: var(--font-sans); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-text); margin-top: var(--s4); }
+  .biblio dd { margin: var(--s1) 0 0; max-width: 70ch; }
+  .biblio ul { margin: 0; padding-left: 1.2em; }
+  .biblio__res { display: flex; flex-wrap: wrap; gap: var(--s4); list-style: none; padding: 0 !important; }
+  .biblio__res a { min-height: 44px; display: inline-flex; align-items: center; }
+</style>

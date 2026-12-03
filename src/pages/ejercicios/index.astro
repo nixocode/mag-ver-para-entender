@@ -1,0 +1,80 @@
+---
+import Base from '@/layouts/Base.astro';
+import { temas } from '@/config/course';
+import { lecciones } from '@/lessons';
+import { mathHtml } from '@/lib/math';
+import { ejercicios } from '@/lib/site';
+const all = await ejercicios();
+const NIVEL = { basico: 'Básico', intermedio: 'Intermedio', avanzado: 'Avanzado', examen: 'Tipo examen' } as const;
+const TIPO: Record<string, string> = { numero: 'Número', expresion: 'Expresión', intervalo: 'Intervalo', conjunto: 'Conjunto', matriz: 'Matriz', opcion: 'Opción', abierta: 'Abierta (autoevaluada)' };
+const empresas = [...new Set(all.map((e) => e.contexto?.empresa).filter(Boolean))].sort() as string[];
+const tituloL = (t: number, s: string) => lecciones.find((l) => l.tema === t && l.slug === s)?.titulo ?? s;
+---
+<Base title="Ejercicios" description="Banco de ejercicios de papel y lápiz con pistas graduadas.">
+  <div class="container">
+    <p class="eyebrow">Banco de ejercicios</p>
+    <h1>Ejercicios</h1>
+    <p>{all.length} ejercicios de papel y lápiz, cada uno con tres pistas, comprobación y resolución paso a paso.</p>
+    <form class="filtros ui" aria-label="Filtros" data-f onsubmit="return false">
+      <label>Tema <select name="tema"><option value="">Todos</option>{temas.map((t) => <option value={t.n}>{t.n} · {t.titulo}</option>)}</select></label>
+      <label>Lección <select name="leccion"><option value="">Todas</option>{lecciones.map((l) => <option value={l.slug} data-tema={l.tema}>T{l.tema} · {l.titulo}</option>)}</select></label>
+      <label>Nivel <select name="nivel"><option value="">Todos</option>{Object.entries(NIVEL).map(([k, v]) => <option value={k}>{v}</option>)}</select></label>
+      <label>Respuesta <select name="tipo"><option value="">Todas</option>{Object.entries(TIPO).map(([k, v]) => <option value={k}>{v}</option>)}</select></label>
+      {empresas.length > 0 && <label>Empresa <select name="empresa"><option value="">Todas</option>{empresas.map((e) => <option value={e}>{e}</option>)}</select></label>}
+      <label class="chk"><input type="checkbox" name="pendientes" /> Solo los que no he resuelto sin pistas</label>
+      <button type="reset" class="btn btn--ghost">Quitar filtros</button>
+    </form>
+    <p class="ui" role="status" data-n></p>
+    {temas.map((t) => (
+      <section class="banco" data-tema-sec={t.n}>
+        <h2>Tema {t.n} · {t.titulo}</h2>
+        <ul>{all.filter((e) => e.tema === t.n).map((e) => (
+          <li data-tema={e.tema} data-leccion={e.leccion} data-nivel={e.nivel} data-tipo={e.respuesta.tipo} data-empresa={e.contexto?.empresa ?? ''} data-id={e.id}>
+            <a href={`/ejercicios/${e.id}/`}><span class="banco__id">{e.id}</span><span class="banco__t" set:html={mathHtml(e.enunciado.length > 150 ? e.enunciado.slice(0, 150) + '…' : e.enunciado)} /></a>
+            <span class="banco__m">{NIVEL[e.nivel]} · {tituloL(e.tema, e.leccion)}{e.propuesto ? ' · Propuesto' : ''}<span class="banco__ok" hidden> · ✓ sin pistas</span></span>
+          </li>
+        ))}</ul>
+      </section>
+    ))}
+  </div>
+</Base>
+<script>
+  import { leerTodo } from '@/lib/progress';
+  const f = document.querySelector<HTMLFormElement>('[data-f]')!;
+  const prog = leerTodo();
+  const items = [...document.querySelectorAll<HTMLLIElement>('.banco li')];
+  items.forEach((li) => { if (prog[li.dataset.id!]?.estado === 'resuelto-sin-pistas') li.querySelector<HTMLElement>('.banco__ok')!.hidden = false; });
+  const apply = () => {
+    const v = Object.fromEntries(new FormData(f)) as Record<string, string>;
+    const lecSel = f.elements.namedItem('leccion') as HTMLSelectElement;
+    [...lecSel.options].forEach((o) => { if (o.value) o.hidden = !!v.tema && o.dataset.tema !== v.tema; });
+    let n = 0;
+    items.forEach((li) => {
+      const d = li.dataset;
+      const ok = (!v.tema || d.tema === v.tema) && (!v.leccion || d.leccion === v.leccion) && (!v.nivel || d.nivel === v.nivel) && (!v.tipo || d.tipo === v.tipo) && (!v.empresa || d.empresa === v.empresa) && (!v.pendientes || prog[d.id!]?.estado !== 'resuelto-sin-pistas');
+      li.hidden = !ok; if (ok) n++;
+    });
+    document.querySelectorAll<HTMLElement>('[data-tema-sec]').forEach((s) => { s.hidden = !s.querySelector('li:not([hidden])'); });
+    document.querySelector('[data-n]')!.textContent = `${n} ejercicios`;
+    const qs = new URLSearchParams(Object.entries(v).filter(([, x]) => x)).toString();
+    try { history.replaceState(null, '', qs ? `?${qs}` : location.pathname); } catch { /* sandboxed */ }
+  };
+  const q = new URLSearchParams(location.search);
+  q.forEach((val, key) => { const el = f.elements.namedItem(key) as HTMLInputElement | HTMLSelectElement | null; if (!el) return; if (el instanceof HTMLInputElement && el.type === 'checkbox') el.checked = true; else el.value = val; });
+  f.addEventListener('change', apply);
+  f.addEventListener('reset', () => setTimeout(apply));
+  apply();
+</script>
+<style>
+  .filtros { display: flex; flex-wrap: wrap; gap: var(--s3) var(--s4); align-items: end; background: var(--paper-2); padding: var(--s4); margin-block: var(--s4); }
+  .filtros label { display: grid; gap: var(--s1); font-size: 14px; }
+  .filtros select { font: inherit; min-height: 40px; max-width: 240px; background: var(--paper); color: var(--ink); border: 1px solid var(--rule); }
+  .filtros .chk { display: flex; align-items: center; gap: var(--s2); min-height: 40px; }
+  .banco ul { list-style: none; padding: 0; }
+  .banco li { border-bottom: 1px solid var(--rule); padding: var(--s2) 0; }
+  .banco a { display: flex; gap: var(--s2); min-height: 32px; color: var(--ink); text-decoration: none; }
+  .banco a:hover .banco__t { color: var(--accent-text); text-decoration: underline; }
+  .banco__id { font-family: var(--font-mono); color: var(--accent-text); font-weight: 600; flex: none; }
+  .banco__m { display: block; font-size: 13px; color: var(--ink-2); }
+  .banco__ok { color: var(--good); }
+</style>

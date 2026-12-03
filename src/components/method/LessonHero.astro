@@ -1,0 +1,25 @@
+---
+import PropuestoBadge from './PropuestoBadge.astro';
+interface Props { titulo: string; subtitulo: string; tema: number; sesion: number; minutos?: number; explorables?: number; ejercicios?: number; propuesto?: boolean }
+const { titulo, subtitulo, tema, sesion, minutos, explorables, ejercicios, propuesto = false } = Astro.props;
+---
+<header class="lesson-hero">
+  <div class="container lesson-hero__inner">
+    <p class="lesson-hero__eyebrow">Matemáticas aplicadas a la gestión · Tema {tema} · Sesión {sesion}</p>
+    <h1 class="lesson-hero__title">{titulo}</h1>
+    <p class="lesson-hero__sub">{subtitulo}</p>
+    <ul class="lesson-hero__meta ui" aria-label="Datos de la sesión">
+      {minutos && <li>≈ {minutos} min</li>}
+      {explorables !== undefined && <li>{explorables} explorables</li>}
+      {ejercicios !== undefined && <li>{ejercicios} ejercicios</li>}
+    </ul>
+    {propuesto && <PropuestoBadge onAccent />}
+  </div>
+</header>
+<style>
+  .lesson-hero { background: var(--accent-fill); color: var(--on-accent); padding-block: var(--s7) var(--s6); }
+  .lesson-hero__eyebrow { font-family: var(--font-sans); font-weight: 600; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 var(--s4); }
+  .lesson-hero__title { color: var(--on-accent); max-width: 20ch; font-variation-settings: "opsz" 60; }
+  .lesson-hero__sub { font-style: italic; font-size: 1.1em; max-width: 52ch; }
+  .lesson-hero__meta { display: flex; flex-wrap: wrap; gap: var(--s4); list-style: none; padding: 0; margin: var(--s5) 0 0; border-top: 1px solid currentColor; padding-top: var(--s3); }
+</style>

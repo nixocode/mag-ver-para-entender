@@ -1,0 +1,14 @@
+---
+interface Props { items?: string[] }
+const { items } = Astro.props;
+---
+<div class="en-la-practica">
+  <p class="en-la-practica__h">¿Qué significa en la práctica?</p>
+  {items ? <ul>{items.map((t) => <li>{t}</li>)}</ul> : <slot />}
+</div>
+<style>
+  .en-la-practica { max-width: var(--narrative); margin-block: var(--s5); }
+  .en-la-practica__h { font-weight: 600; font-style: italic; margin-bottom: var(--s2); }
+  .en-la-practica ul { margin: 0; padding-left: 1.2em; }
+  .en-la-practica li { margin-bottom: var(--s2); }
+</style>

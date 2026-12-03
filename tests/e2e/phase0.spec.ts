@@ -1,0 +1,137 @@
+import { test, expect, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+const pages = ['/', '/kit/', '/ejercicios/', '/ejercicios/E5.6/', '/temas/', '/temas/5/', '/temas/5/segunda-derivada-optimizacion/', '/temas/8/sistemas-gauss/', '/metodo/', '/formulario/', '/examen/', '/glosario/', '/buscar/', '/acerca/', '/progreso/', '/imprimir/5/'];
+
+async function axe(page: Page) {
+  const r = await new AxeBuilder({ page: page as never }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+  return r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+}
+
+for (const theme of ['light', 'dark'] as const) {
+  for (const path of pages) {
+    test(`axe: ${path} (${theme}) has no serious/critical violations`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: theme });
+      await page.goto(path);
+      await page.waitForLoadState('networkidle');
+      const v = await axe(page);
+      expect(v.map((x) => `${x.id}: ${x.nodes.length} nodes · ${x.nodes[0]?.target}`)).toEqual([]);
+    });
+  }
+}
+
+test('no horizontal scroll at 390px', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of pages) {
+    await page.goto(path);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, path).toBeLessThanOrEqual(0);
+  }
+});
+
+test('seed exercise E5.6: full hint flow, diagnostic and correct answer', async ({ page }) => {
+  await page.goto('/ejercicios/E5.6/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.waitForSelector('astro-island:not([ssr])');
+  const ex = page.locator('.ejercicio');
+  await ex.getByRole('button', { name: 'Necesito una pista' }).click();
+  await expect(ex.getByText('Pista 1 · Qué herramienta')).toBeVisible();
+  await ex.getByRole('button', { name: /Pista 2 · Planteamiento/ }).click();
+  await ex.getByRole('button', { name: /Pista 3 · El paso clave/ }).click();
+  await expect(ex.getByText('Pista 3 · El paso clave')).toBeVisible();
+  const input = ex.getByLabel(/Comprobar resultado/);
+  await input.fill('22500');
+  await ex.getByRole('button', { name: 'Comprobar' }).click();
+  await expect(ex.getByText(/valla interior añade un tercer tramo/)).toBeVisible();
+  await input.fill('15 000');
+  await ex.getByRole('button', { name: 'Comprobar' }).click();
+  await expect(ex.getByText('✓ ¡Correcto!')).toBeVisible();
+  await ex.getByRole('button', { name: 'Ver resolución paso a paso' }).click();
+  await ex.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(ex.getByText(/A = 150·100 = 15 000 m²/)).toBeVisible();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('mag:v1:progress') || '{}')['E5.6']);
+  expect(saved).toMatchObject({ estado: 'comprobado', pistasUsadas: 3, intentos: 2 });
+});
+
+test('secante-tangente: keyboard handle moves Q and updates the Lectura', async ({ page }) => {
+  await page.goto('/kit/');
+  await page.locator('#explorable').scrollIntoViewIfNeeded();
+  await page.waitForSelector('#explorable astro-island:not([ssr])');
+  const viz = page.locator('#explorable [data-viz="secante-tangente"]');
+  const handle = viz.getByRole('slider', { name: 'Punto Q sobre la curva' });
+  await handle.focus();
+  await expect(handle).toHaveAttribute('aria-valuenow', '2.5');
+  await page.keyboard.press('Shift+ArrowLeft');
+  await expect(handle).toHaveAttribute('aria-valuenow', '2.25');
+  await page.keyboard.press('ArrowLeft');
+  await expect(handle).toHaveAttribute('aria-valuenow', '2.24');
+  await expect(viz.locator('.lectura')).toContainText('x = 2.24');
+  for (let i = 0; i < 124; i++) await page.keyboard.press('ArrowLeft');
+  await expect(handle).toHaveAttribute('aria-valuenow', '1');
+  await expect(viz.locator('.lectura')).toContainText('f′(1) = 2');
+});
+
+test('secante-tangente: deep link ?viz=secante-tangente&x=1.2', async ({ page }) => {
+  await page.goto('/?viz=secante-tangente&x=1.2');
+  await page.waitForSelector('astro-island:not([ssr])');
+  await expect(page.getByRole('slider', { name: 'Punto Q sobre la curva' }).first()).toHaveAttribute('aria-valuenow', '1.2');
+});
+
+test('secante-tangente renders a static SVG without JavaScript', async ({ browser }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await page.goto('/');
+  await expect(page.locator('[data-viz="secante-tangente"] svg polyline.viz-curve')).toHaveCount(1);
+  await expect(page.locator('[data-viz="secante-tangente"] .lectura')).toContainText('pendiente 3.500');
+  await ctx.close();
+});
+
+test('scrolly drives the explorable state', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/kit/#scrolly');
+  const steps = page.locator('.scrolly__step');
+  await steps.nth(3).scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 200);
+  await expect(page.locator('.scrolly [role=slider]')).toHaveAttribute('aria-valuenow', '1.01', { timeout: 5000 });
+});
+
+test('theme toggle switches to dark and persists', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/kit/');
+  await page.getByRole('button', { name: /Cambiar tema/ }).click(); // → claro
+  await page.getByRole('button', { name: /Cambiar tema/ }).click(); // → oscuro
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+});
+
+test('exam mode: 10 questions, one per tema at least, scored at the end', async ({ page }) => {
+  await page.goto('/examen/');
+  await page.getByRole('button', { name: 'Empezar simulacro' }).click();
+  await expect(page.locator('.quiz__q')).toHaveCount(10);
+  const temas = await page.locator('.quiz__q .eyebrow').allTextContents();
+  expect(new Set(temas.map((t) => t.split(' · ')[0])).size).toBe(8);
+  await page.getByRole('button', { name: 'Entregar y corregir' }).click();
+  await expect(page.locator('.quiz__big')).toHaveText('0/10');
+});
+
+test('search finds a lesson and an exercise', async ({ page }) => {
+  await page.goto('/buscar/?q=lagrange');
+  await expect(page.locator('.bus__r li').first()).toContainText('Lagrange');
+  await page.fill('[data-q]', 'E5.6');
+  await expect(page.locator('.bus__r li').first()).toContainText('E5.6');
+});
+
+test('exercise filters by tema from the query string', async ({ page }) => {
+  await page.goto('/ejercicios/?tema=8');
+  await expect(page.locator('[data-n]')).toHaveText('10 ejercicios');
+});
+
+test('phone menu opens and navigates', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.locator('.site-header__menu summary').click();
+  await page.getByRole('navigation', { name: 'Principal (móvil)' }).getByRole('link', { name: 'Método' }).click();
+  await expect(page).toHaveURL(/\/metodo\/$/);
+});

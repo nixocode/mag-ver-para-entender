@@ -1,0 +1,13 @@
+---
+// Internal QA page: every explorable on one page (not linked from the nav).
+import Base from '@/layouts/Base.astro';
+import Viz from '@/components/viz/Viz.astro';
+import { catalogo } from '@/viz/catalogo';
+---
+<Base title="Laboratorio de explorables" noindex>
+  <div class="container">
+    <h1>Laboratorio de explorables</h1>
+    <p>Todos los explorables del sitio, por tema. Página de control de calidad.</p>
+    {catalogo.map((e) => <section><h2>T{e.tema} · {e.id}</h2><Viz id={e.id} tema={e.tema} /></section>)}
+  </div>
+</Base>

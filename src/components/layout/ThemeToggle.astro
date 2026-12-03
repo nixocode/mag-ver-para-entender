@@ -1,0 +1,31 @@
+---
+// Three-state theme toggle: sistema → claro → oscuro. Stored per viewer (try/catch: storage may be blocked).
+---
+<button class="btn btn--ghost theme-toggle" type="button" data-theme-toggle>
+  <span aria-hidden="true" data-theme-icon>◐</span><span class="sr-only">Cambiar tema. Ahora: </span><span class="theme-toggle__label" data-theme-label>Sistema</span>
+</button>
+<script>
+  const order = ['system', 'light', 'dark'] as const;
+  const names = { system: 'Sistema', light: 'Claro', dark: 'Oscuro' } as const;
+  const icons = { system: '◐', light: '☀', dark: '☾' } as const;
+  type Mode = (typeof order)[number];
+  function get(): Mode { try { const v = localStorage.getItem('mag:v1:theme'); return (order as readonly string[]).includes(v ?? '') ? (v as Mode) : 'system'; } catch { return 'system'; } }
+  function apply(m: Mode) {
+    if (m === 'system') document.documentElement.removeAttribute('data-theme'); else document.documentElement.dataset.theme = m;
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((b) => {
+      b.querySelector('[data-theme-label]')!.textContent = names[m];
+      b.querySelector('[data-theme-icon]')!.textContent = icons[m];
+    });
+  }
+  apply(get());
+  document.querySelectorAll('[data-theme-toggle]').forEach((b) => b.addEventListener('click', () => {
+    const next = order[(order.indexOf(get()) + 1) % order.length];
+    try { localStorage.setItem('mag:v1:theme', next); } catch {}
+    apply(next);
+  }));
+</script>
+<style>
+  .theme-toggle { min-width: 44px; padding: 0 var(--s3); font-weight: 500; }
+  .theme-toggle [data-theme-icon] { font-size: 20px; line-height: 1; }
+  @media (max-width: 480px) { .theme-toggle__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
+</style>

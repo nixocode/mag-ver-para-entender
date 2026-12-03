@@ -1,0 +1,7 @@
+---
+// Renders text with $…$ KaTeX segments (for .astro templates, where braces would be parsed as JS). MDX lessons use remark-math instead.
+import { mathHtml } from '@/lib/math';
+interface Props { t: string; as?: 'p' | 'span' | 'div' }
+const { t, as: Tag = 'p' } = Astro.props;
+---
+<Tag set:html={mathHtml(t)} />

@@ -1,0 +1,24 @@
+---
+// Renders one explorable by id as a hydrated island; the tema decides which host bundle ships.
+import H1 from '@/viz/t1/Host.tsx';
+import H2 from '@/viz/t2/Host.tsx';
+import H3 from '@/viz/t3/Host.tsx';
+import H4 from '@/viz/t4/Host.tsx';
+import H5 from '@/viz/t5/Host.tsx';
+import H6 from '@/viz/t6/Host.tsx';
+import H7 from '@/viz/t7/Host.tsx';
+import H8 from '@/viz/t8/Host.tsx';
+import '@/viz/core/explorable.css';
+interface Props { id: string; tema: number; initial?: Record<string, number | boolean | string> }
+const { id, tema, initial } = Astro.props;
+---
+<div class="viz-wrap" id={`viz-${id}`} style={`--tema: var(--t${tema}); --tema-tint: var(--t${tema}-tint, var(--paper-2))`}>
+  {tema === 1 && <H1 client:visible id={id} initial={initial} />}
+  {tema === 2 && <H2 client:visible id={id} initial={initial} />}
+  {tema === 3 && <H3 client:visible id={id} initial={initial} />}
+  {tema === 4 && <H4 client:visible id={id} initial={initial} />}
+  {tema === 5 && <H5 client:visible id={id} initial={initial} />}
+  {tema === 6 && <H6 client:visible id={id} initial={initial} />}
+  {tema === 7 && <H7 client:visible id={id} initial={initial} />}
+  {tema === 8 && <H8 client:visible id={id} initial={initial} />}
+</div>

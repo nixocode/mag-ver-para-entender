@@ -1,0 +1,15 @@
+---
+interface Props { ruta: string }
+const { ruta } = Astro.props;
+---
+<aside class="casio" role="note" aria-label="Truco de calculadora">
+  <p class="casio__h"><span aria-hidden="true">⌨</span> Con tu calculadora (Casio fx-991SP CW)</p>
+  <p class="casio__ruta"><code>{ruta}</code></p>
+  <div><slot /></div>
+  <p class="casio__warn">Verifica la ruta en tu calculadora: los menús cambian según el idioma del firmware.</p>
+</aside>
+<style>
+  .casio { border: 1px dashed var(--ink-2); padding: var(--s4); max-width: var(--narrative); font-size: 0.95em; margin-block: var(--s4); }
+  .casio__h { font-family: var(--font-sans); font-weight: 600; font-size: 14px; margin-bottom: var(--s2); }
+  .casio__warn { font-family: var(--font-sans); font-size: 12px; color: var(--ink-2); margin: var(--s2) 0 0; }
+</style>

@@ -1,0 +1,37 @@
+---
+// Accessible tabs (WAI-ARIA tabs pattern). Children use slot={tab.id}. Without JS all panels are shown in order.
+interface Props { tabs: { id: string; label: string }[]; label?: string }
+const { tabs, label = 'Vías de resolución' } = Astro.props;
+const panels = await Promise.all(tabs.map((t) => Astro.slots.render(t.id)));
+---
+<div class="tabs" data-tabs>
+  <div role="tablist" aria-label={label} class="tabs__list">
+    {tabs.map((t, i) => <button role="tab" type="button" id={`${t.id}-tab`} aria-controls={`${t.id}-panel`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="tabs__tab">{t.label}</button>)}
+  </div>
+  {tabs.map((t, i) => <div role="tabpanel" id={`${t.id}-panel`} aria-labelledby={`${t.id}-tab`} class="tabs__panel" data-hidden={i !== 0 ? 'true' : undefined} set:html={panels[i]} />)}
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[role=tabpanel]')];
+    const select = (i: number) => {
+      tabs.forEach((t, j) => { t.setAttribute('aria-selected', String(i === j)); t.tabIndex = i === j ? 0 : -1; });
+      panels.forEach((p, j) => { p.hidden = i !== j; });
+    };
+    panels.forEach((p) => { p.hidden = p.dataset.hidden === 'true'; });
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i));
+      t.addEventListener('keydown', (e) => {
+        const k = e.key; let j = i;
+        if (k === 'ArrowRight') j = (i + 1) % tabs.length; else if (k === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length;
+        else if (k === 'Home') j = 0; else if (k === 'End') j = tabs.length - 1; else return;
+        e.preventDefault(); select(j); tabs[j].focus();
+      });
+    });
+  });
+</script>
+<style>
+  .tabs__list { display: flex; flex-wrap: wrap; gap: var(--s1); border-bottom: 1px solid var(--rule); margin-bottom: var(--s4); }
+  .tabs__tab { min-height: 44px; padding: 0 var(--s4); font-family: var(--font-sans); font-size: 14px; font-weight: 600; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--ink-2); cursor: pointer; }
+  .tabs__tab[aria-selected='true'] { color: var(--ink); border-bottom-color: var(--accent); }
+</style>

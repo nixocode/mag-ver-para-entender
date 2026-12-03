@@ -1,0 +1,9 @@
+---
+interface Props { onAccent?: boolean; texto?: string }
+const { onAccent = false, texto = 'Contenido propuesto · pendiente de validar con el profesor' } = Astro.props;
+---
+<p class:list={['propuesto', { 'propuesto--on-accent': onAccent }]}><span aria-hidden="true">◇</span> {texto}</p>
+<style>
+  .propuesto { display: inline-flex; gap: var(--s2); align-items: center; font-family: var(--font-sans); font-size: 13px; font-weight: 600; padding: var(--s1) var(--s3); border: 1.5px dashed var(--warn); color: var(--warn); background: var(--warn-tint); border-radius: var(--radius-s); margin: var(--s3) 0; }
+  .propuesto--on-accent { color: var(--on-accent); border-color: var(--on-accent); background: transparent; }
+</style>

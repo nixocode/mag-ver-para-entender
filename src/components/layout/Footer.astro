@@ -1,0 +1,14 @@
+---
+import { course } from '@/config/course';
+---
+<footer class="site-footer">
+  <div class="container ui">
+    <p><strong>Recurso de estudio creado por estudiantes. No es material oficial de EAE Business School.</strong></p>
+    <p>Basado en las sesiones del {course.profesor}. Libro base: Haeussler, Paul y Wood, <em>Matemáticas para administración y economía</em>, 12.ª ed. Las cifras de los casos de empresa son ilustrativas.</p>
+    <p><a href="/acerca/">Acerca de</a> · <a href="/acerca/#preguntas">Preguntas abiertas</a> · <a href="/acerca/#errata">¿Has visto un error?</a> · <a href="/formulario/">Formulario (notación del examen)</a> · <a href="/progreso/">Tu progreso</a> · <a href="/glosario/">Glosario</a></p>
+  </div>
+</footer>
+<style>
+  .site-footer { border-top: 1px solid var(--rule); margin-top: var(--s9); padding-block: var(--s6); color: var(--ink-2); }
+  .site-footer p { font-size: 14px; max-width: 80ch; }
+</style>

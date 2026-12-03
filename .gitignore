@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+test-results/
+playwright-report/
+screenshots/
+src/content/ejercicios/t*/
+__pycache__/
+.DS_Store
+content-src/slides/

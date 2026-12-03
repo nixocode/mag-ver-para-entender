@@ -1,0 +1,491 @@
+"""
+Golden-answer verification for the MAG handoff.
+Every exercise / worked example whose answer appears in the handoff is recomputed here with sympy.
+Run:  python3 verify_all.py      → prints PASS/FAIL per item and a summary. Exit code 1 on any failure.
+Claude Code should port this file into the repo (e.g. /verify/verify_all.py) and run it in CI.
+"""
+import sys
+from sympy import (symbols, Rational as R, sqrt, simplify, expand, factor, diff, integrate, limit, oo,
+                   solve, Eq, exp, log, sin, cos, Matrix, eye, nsimplify, N, Abs, Interval, Union,
+                   solveset, S, apart, Sum, together, cancel, E, pi, reduce_inequalities)
+
+x, y, z, t, q, h, p, L, K, a, b, k, u, lam = symbols('x y z t q h p L K a b k u lambda', real=True)
+qa, qb, q1, q2 = symbols('q_A q_B q_1 q_2', real=True)
+results = []
+
+def check(item_id, got, expected, note=''):
+    ok = False
+    try:
+        ok = bool(got == expected)                      # sets, oo, exact matches
+    except Exception:
+        ok = False
+    if not ok:
+        try:
+            ok = simplify(got - expected) == 0
+        except Exception:
+            ok = False
+    if not ok:
+        try:                                            # rounded decimals quoted in the handoff (4 sig. decimals)
+            g, e = float(N(got)), float(N(expected))
+            ok = abs(g - e) <= 1e-4 * max(1.0, abs(e))
+        except Exception:
+            pass
+    results.append((item_id, ok, got, expected, note))
+
+def check_true(item_id, cond, note=''):
+    results.append((item_id, bool(cond), cond, True, note))
+
+# ───────────────────────── TEMA 1 · Números reales / álgebra ─────────────────────────
+check('E1.1', simplify((x**3*y**-2)**2 * x**-4*y**5), x**2*y)
+check('E1.2', sqrt(50) - 2*sqrt(8) + sqrt(18), 4*sqrt(2))
+check('E1.3a', factor(2*x**3 - 8*x), 2*x*(x-2)*(x+2))
+check('E1.3b', expand((2*x-1)*(3*x+2)), 6*x**2 + x - 2)
+check('E1.4', simplify(((x**2-9)/(x**2+5*x+6)) / ((x-3)/(x+2))), 1)
+check('E1.5', solve(Eq((x+1)/3 - (x-2)/4, 2), x)[0], 14)
+check('E1.6', set(solve(3*x**2 - 5*x - 2, x)), {2, R(-1, 3)})
+check('E1.7a', solve(Eq(49*q - 31*q - 7200, 1800), q)[0], 500)
+check('E1.7b', solve(Eq(18*q - 7200, 0), q)[0], 400)
+check_true('E1.8', solveset(5 - 3*(x-1) <= 2*x - 7, x, S.Reals) == Interval(3, oo), 'x >= 3')
+check_true('E1.9', solveset(Abs(2*x-5) < 3, x, S.Reals) == Interval.open(1, 4))
+check('E1.10', sum(2*kk+1 for kk in range(1, 6)), 35)
+
+# ───────────────────────── TEMA 2 · Funciones (+ propuestos cap. 3–4) ─────────────────────────
+check_true('E2.1', solveset(x - 2 >= 0, x, S.Reals) == Interval(2, oo), 'x>=2 and x!=5')
+f = 2*x**2 - 3*x
+check('E2.2', simplify((f.subs(x, x+h) - f)/h), 4*x + 2*h - 3)
+check('E2.3', 15 + R(6, 10)*(35-20), 24)
+d = lambda v: v - 10; vat = lambda v: R(121, 100)*v
+check('E2.4a', vat(d(100)), R(1089, 10))   # 108.90
+check('E2.4b', d(vat(100)), 111)
+finv = solve(Eq(y, (3*x-2)/5), x)[0]
+check('E2.5', finv, (5*y+2)/3)
+check('E2.6a', (x**4 - 3*x**2 + 1).subs(x, -x), x**4 - 3*x**2 + 1)
+check('E2.6b', (x**3 - 4*x).subs(x, -x), -(x**3 - 4*x))
+check_true('E2.6c', simplify((x**2 + x).subs(x, -x) - (x**2 + x)) != 0 and simplify((x**2 + x).subs(x, -x) + (x**2 + x)) != 0)
+check('E2.7', set(solve(-x**2 + 14*x - 40, x)), {4, 10})
+m_ = R(4100-2600, 250-100); b_ = 2600 - m_*100
+check('E2.8', m_*q + b_, 10*q + 1600)
+r = 120*q - 2*q**2
+check('E2.9', (solve(diff(r, q), q)[0], r.subs(q, 30)), (30, 1800)) if False else check('E2.9', r.subs(q, 30), 1800)
+check('E2.9v', R(-120, 2*(-2)), 30)                       # vertex q = -b/2a
+qe = solve(Eq(100 - R(1, 2)*q, 20 + R(3, 2)*q), q)[0]
+check('E2.10a', (qe, 100 - qe/2), (40, 80)) if False else check('E2.10a', qe, 40)
+check('E2.10b', 100 - qe/2, 80)
+qt = solve(Eq(100 - R(1, 2)*q, 28 + R(3, 2)*q), q)[0]
+check('E2.10c', qt, 36); check('E2.10d', 100 - qt/2, 82)
+check('E2.11a', N(5000*R(104, 100)**10, 8), 7401.2214)
+check('E2.11b', N(5000*exp(R(4, 10)), 8), 7459.1235)
+check('E2.11c', N(log(2)/log(R(104, 100)), 6), 17.6730)
+
+# ───────────────────────── TEMA 3 · Límites y continuidad ─────────────────────────
+check('E3.1', limit((x**2 - 2*x - 3)/(x - 3), x, 3), 4)
+check('E3.2', limit((x**2 + 5*x + 6)/(x**2 - 4), x, -2), R(-1, 4))
+check('E3.3a', limit((5*x**2 - 3*x)/(2*x**2 + 7), x, oo), R(5, 2))
+check('E3.3b', limit((4*x + 1)/(x**3 - 2), x, oo), 0)
+check('E3.3c', limit(x**3/(100*x**2 + 1), x, oo), oo)
+check('E3.4a', limit(2*x + 1, x, 3, '-'), 7); check('E3.4b', limit(x**2 - 1, x, 3, '+'), 8)
+check('E3.5a', limit(3/(x - 2), x, 2, '+'), oo); check('E3.5b', limit(3/(x - 2), x, 2, '-'), -oo)
+check('E3.6', limit((x - 1)/(x**2 - 3*x + 2), x, 1), -1)
+check('E3.7', solve(Eq(R(12, 100)*200, a + R(9, 100)*200), a)[0], 6)
+check_true('E3.8a', solveset(x**2 - x - 12 > 0, x, S.Reals) == Union(Interval.open(-oo, -3), Interval.open(4, oo)))
+check_true('E3.8b', solveset((x + 1)/(x - 3) <= 0, x, S.Reals) == Interval.Ropen(-1, 3))
+check('E3.9', limit((60*t + 2)/(t + 4), t, oo), 60)
+g = 3*x**2 - x
+check('E3.10', limit((g.subs(x, x+h) - g)/h, h, 0), 6*x - 1)
+
+# ───────────────────────── TEMA 4 · Diferenciación (+ propuestos cap. 12) ─────────────────────────
+y41 = 4*x**5 - 3*x**2 + 7*x - 9
+check('E4.1a', diff(y41, x), 20*x**4 - 6*x + 7); check('E4.1b', diff(y41, x).subs(x, 1), 21)
+check('E4.2', diff(6*sqrt(x) - 4/x**2, x), 3/sqrt(x) + 8/x**3)
+f43 = x**3 - 2*x + 1
+check('E4.3', f43.subs(x, 2) + diff(f43, x).subs(x, 2)*(x - 2), 10*x - 15)
+check('E4.4', diff((2*x + 1)*(x**2 - 3*x), x), 6*x**2 - 10*x - 3)
+check('E4.5', diff((3*x - 1)/(x + 2), x), 7/(x + 2)**2)
+check('E4.6a', diff((x**2 + 1)**5, x), 10*x*(x**2 + 1)**4)
+check('E4.6b', diff(sqrt(3*x**2 + 4), x), 3*x/sqrt(3*x**2 + 4))
+c47 = R(1, 100)*q**3 - R(6, 10)*q**2 + 25*q + 800
+check('E4.7', diff(c47, q).subs(q, 30), 16)
+r48 = 400*q/(q + 4)
+check('E4.8a', diff(r48, q), 1600/(q + 4)**2); check('E4.8b', diff(r48, q).subs(q, 16), 4)
+check('E4.9', c47.subs(q, 31) - c47.subs(q, 30), R(1631, 100))   # exact 16.31 vs dy ≈ 16
+y410 = 2*x**2 + 3*x
+check('E4.10', diff(y410, x).subs(x, 3)/y410.subs(x, 3), R(5, 9))  # 0.556 → 55.6 %
+check('E4.11a', diff(x**2*log(x), x), 2*x*log(x) + x)
+check('E4.11b', diff(exp(3*x**2), x), 6*x*exp(3*x**2))
+check('E4.11c', diff(log((x**2 + 1)**3), x), 6*x/(x**2 + 1))
+qd = 500 - 2*p
+eta = (p/qd)*diff(qd, p)
+check('E4.12a', eta.subs(p, 100), R(-2, 3))
+check('E4.12b', solve(Eq(eta, -1), p)[0], 125)
+check('E4.12c', solve(diff(p*qd, p), p)[0], 125)
+yi = symbols('yi');
+check('E4.13', (-x/y).subs({x: 3, y: 4}), R(-3, 4))
+f414 = x**4 - 2*x**3
+check('E4.14a', diff(f414, x, 2), 12*x**2 - 12*x); check('E4.14b', diff(f414, x, 3), 24*x - 12)
+
+# ───────────────────────── TEMA 5 · Optimización (+ propuesto 13.5) ─────────────────────────
+f51 = x**3 - 6*x**2 + 9*x + 1
+check('E5.1a', set(solve(diff(f51, x), x)), {1, 3}); check('E5.1b', f51.subs(x, 1), 5); check('E5.1c', f51.subs(x, 3), 1)
+f52 = 2*x**3 + 3*x**2 - 12*x
+check('E5.2a', set(solve(diff(f52, x), x)), {-2, 1})
+check('E5.2b', diff(f52, x, 2).subs(x, -2), -18); check('E5.2c', f52.subs(x, -2), 20)
+check('E5.2d', diff(f52, x, 2).subs(x, 1), 18); check('E5.2e', f52.subs(x, 1), -7)
+f53 = x**4 - 4*x**3
+check('E5.3a', set(solve(diff(f53, x), x)), {0, 3}); check('E5.3b', diff(f53, x, 2).subs(x, 3), 36)
+check('E5.3c', f53.subs(x, 3), -27); check('E5.3d', diff(f53, x, 2).subs(x, 0), 0)
+check_true('E5.3e', diff(f53, x).subs(x, -0.5) < 0 and diff(f53, x).subs(x, 0.5) < 0, 'no sign change at 0')
+check('E5.3f', set(solve(diff(f53, x, 2), x)), {0, 2}); check('E5.3g', f53.subs(x, 2), -16)
+f54 = x**3 - 12*x
+vals = {xx: f54.subs(x, xx) for xx in (-3, -2, 2, 5)}
+check('E5.4a', vals[5], 65); check('E5.4b', vals[2], -16); check('E5.4c', vals[-2], 16); check('E5.4d', vals[-3], 9)
+y55 = x**3 - 9*x**2 + 24*x
+check('E5.5a', solve(diff(y55, x, 2), x)[0], 3); check('E5.5b', y55.subs(x, 3), 18)
+A56 = x*(600 - 2*x)/3
+check('E5.6a', solve(diff(A56, x), x)[0], 150); check('E5.6b', A56.subs(x, 150), 15000)
+check('E5.6c', (600 - 2*150)/3, 100)
+r57 = (50 - 2*x)*(800 + 40*x)
+check('E5.7a', solve(diff(r57, x), x)[0], R(5, 2)); check('E5.7b', r57.subs(x, R(5, 2)), 40500)
+check('E5.7c', r57.subs(x, 0), 40000); check('E5.7d', r57.subs(x, 25), 0)
+c58 = R(1, 2)*q**2 + 20*q + 1250; cbar = c58/q
+check('E5.8a', [s for s in solve(diff(cbar, q), q) if s > 0][0], 50); check('E5.8b', cbar.subs(q, 50), 70)
+check('E5.8c', diff(c58, q).subs(q, 50), 70)          # CMg = c̄ at the minimum (otra vía)
+B59 = (180 - 3*q)*q - (q**2 + 20*q + 300)
+check('E5.9a', solve(diff(B59, q), q)[0], 20); check('E5.9b', 180 - 3*20, 120); check('E5.9c', B59.subs(q, 20), 1300)
+check('E5.9d', solve(Eq(diff((180 - 3*q)*q, q), diff(q**2 + 20*q + 300, q)), q)[0], 20)
+C510 = 3*q + 1080000/q
+check('E5.10a', [s for s in solve(diff(C510, q), q) if s > 0][0], 600); check('E5.10b', C510.subs(q, 600), 3600)
+check('E5.10c', sqrt(2*90*12000/6), 600)
+f511 = (2*x**2 + 1)/(x**2 - 4)
+check('E5.11a', limit(f511, x, oo), 2); check('E5.11b', set(solve(x**2 - 4, x)), {-2, 2})
+check('E5.11c', limit((x**2 + 1)/x - x, x, oo), 0)
+
+# ───────────────────────── TEMA 6 · Integrales (+ propuestos cap. 15) ─────────────────────────
+def antider(expr, expected, var=x):
+    return simplify(diff(expected, var) - expr) == 0
+check_true('E6.1', antider(6*x**2 - 4*x + 5, 2*x**3 - 2*x**2 + 5*x))
+check_true('E6.2', antider(3/x + 2*exp(x) - sqrt(x), 3*log(x) + 2*exp(x) - R(2, 3)*x**R(3, 2)))
+c63 = integrate(R(6, 10)*q + 12, q) + 500
+check('E6.3a', c63, R(3, 10)*q**2 + 12*q + 500); check('E6.3b', c63.subs(q, 40), 1460)
+r64 = integrate(300 - 4*q, q)
+check('E6.4', simplify(r64/q), 300 - 2*q)
+check_true('E6.5', antider(6*x*(3*x**2 + 1)**4, (3*x**2 + 1)**5/5))
+check_true('E6.6a', antider(x*exp(x**2), exp(x**2)/2))
+check_true('E6.6b', antider((2*x + 3)/(x**2 + 3*x + 7), log(x**2 + 3*x + 7)))
+check('E6.7a', apart((x**2 + 4*x + 5)/(x + 2), x), x + 2 + 1/(x + 2))
+check_true('E6.7b', antider((x**2 + 4*x + 5)/(x + 2), x**2/2 + 2*x + log(x + 2)))
+check('E6.8', integrate(3*x**2 - 2*x, (x, 1, 3)), 18)
+check('E6.9', integrate(x/(x**2 + 1), (x, 0, 2)), log(5)/2)
+check('E6.10a', integrate(x**2 - 4, (x, 0, 3)), -3)                     # naive (wrong) value
+check('E6.10b', -integrate(x**2 - 4, (x, 0, 2)) + integrate(x**2 - 4, (x, 2, 3)), R(23, 3))
+check('E6.11', integrate(2*x - x**2, (x, 0, 2)), R(4, 3))
+q0 = solve(Eq(90 - 2*q, 10 + 3*q), q)[0]; p0 = 90 - 2*q0
+check('E6.12a', (q0, p0), (16, 58)) if False else check('E6.12a', q0, 16)
+check('E6.12b', integrate(90 - 2*q, (q, 0, q0)) - p0*q0, 256)
+check('E6.12c', p0*q0 - integrate(10 + 3*q, (q, 0, q0)), 384)
+q0n = [s for s in solve(Eq(100 - q**2, 20 + 2*q), q) if s > 0][0]; p0n = 100 - q0n**2
+check('E6.12d', q0n, 8); check('E6.12e', p0n, 36)
+check('E6.12f', integrate(100 - q**2, (q, 0, 8)) - 36*8, R(1024, 3))
+check('E6.12g', 36*8 - integrate(20 + 2*q, (q, 0, 8)), 64)
+check('E6.13', N(integrate(2000*exp(R(5, 100)*t), (t, 2, 5)), 8), N(40000*(exp(R(1, 4)) - exp(R(1, 10))), 8))
+vals614 = [2, 3, 5, 4, 6]
+check('E6.14a', R(1, 2)*(vals614[0] + 2*sum(vals614[1:4]) + vals614[4]), 16)
+check('E6.14b', R(1, 3)*(vals614[0] + 4*vals614[1] + 2*vals614[2] + 4*vals614[3] + vals614[4]), R(46, 3))
+check_true('E6.15a', antider(x*exp(x), x*exp(x) - exp(x)))
+check_true('E6.15b', antider(log(x), x*log(x) - x))
+check_true('E6.15c', antider(x*log(x), x**2/2*log(x) - x**2/4))
+check('E6.16a', apart((5*x + 1)/((x - 1)*(x + 2)), x), 2/(x - 1) + 3/(x + 2))
+check_true('E6.16b', antider((x**2 + 3*x + 5)/(x + 1), x**2/2 + 2*x + 3*log(x + 1)))
+check('E6.17', integrate(x/sqrt(1 + x**2), (x, 0, sqrt(3))), 1)
+
+# ───────────────────────── TEMA 7 · Funciones de varias variables (propuesto, cap. 17) ─────────────────────────
+X, Y = symbols('x y', real=True)
+c71 = R(5, 100)*X**2 + 40*X + 60*Y + 3000
+check('T7.EJ1a', c71.subs({X: 100, Y: 50}), 10500)
+check('T7.EJ1b', diff(c71, X).subs(X, 100), 50); check('T7.EJ1c', diff(c71, Y), 60)
+f72 = X**3*Y**2 - 4*X*Y + 2*Y**3
+check('T7.EJ2a', diff(f72, X).subs({X: 1, Y: 2}), 4); check('T7.EJ2b', diff(f72, Y).subs({X: 1, Y: 2}), 24)
+P73 = 20*L**R(3, 5)*K**R(2, 5)
+check('T7.EJ3a', P73.subs({L: 32, K: 243}), 1440)
+check('T7.EJ3b', diff(P73, L).subs({L: 32, K: 243}), 27)
+check('T7.EJ3c', diff(P73, K).subs({L: 32, K: 243}), R(64, 27))
+check('T7.EJ3d', 32*27 + 243*R(64, 27), 1440)                     # Euler: rendimientos constantes
+pA, pB = symbols('p_A p_B', real=True)
+check('T7.EJ4a', diff(200 - 3*pA + 2*pB, pB), 2); check('T7.EJ4b', diff(150 + pA - 4*pB, pA), 1)
+f75 = 2*X**2 + Y**2 - 2*X*Y - 4*X + 2*Y + 5
+crit = solve([diff(f75, X), diff(f75, Y)], [X, Y], dict=True)[0]
+check('T7.EJ5a', (crit[X], crit[Y]) == (1, 0) and 1 or 0, 1)
+D75 = diff(f75, X, 2)*diff(f75, Y, 2) - diff(f75, X, Y)**2
+check('T7.EJ5b', D75, 4); check('T7.EJ5c', f75.subs({X: 1, Y: 0}), 3)
+f76 = X**3 - 3*X + Y**2 - 4*Y
+check('T7.EJ6a', f76.subs({X: 1, Y: 2}), -6); check('T7.EJ6b', f76.subs({X: -1, Y: 2}), -2)
+check('T7.EJ6c', (diff(f76, X, 2)*diff(f76, Y, 2) - diff(f76, X, Y)**2).subs({X: -1}), -12)
+B77 = 40*X + 50*Y - (X**2 + X*Y + Y**2)
+s77 = solve([diff(B77, X), diff(B77, Y)], [X, Y], dict=True)[0]
+check('T7.EJ7a', s77[X], 10); check('T7.EJ7b', s77[Y], 20); check('T7.EJ7c', B77.subs(s77), 700)
+check('T7.EJ7d', diff(B77, X, 2)*diff(B77, Y, 2) - diff(B77, X, Y)**2, 3)
+B78 = (120 - 2*qa)*qa + (90 - qb)*qb - 20*(qa + qb) - 500
+s78 = solve([diff(B78, qa), diff(B78, qb)], [qa, qb], dict=True)[0]
+check('T7.EJ8a', s78[qa], 25); check('T7.EJ8b', s78[qb], 35); check('T7.EJ8c', B78.subs(s78), 1975)
+check('T7.EJ8d', 120 - 2*25, 70); check('T7.EJ8e', 90 - 35, 55)
+Lg = q1**2 + 2*q2**2 + 100 - lam*(q1 + q2 - 300)
+s79 = solve([diff(Lg, q1), diff(Lg, q2), diff(Lg, lam)], [q1, q2, lam], dict=True)[0]
+check('T7.EJ9a', s79[q1], 200); check('T7.EJ9b', s79[q2], 100); check('T7.EJ9c', s79[lam], 400)
+check('T7.EJ9d', (q1**2 + 2*q2**2 + 100).subs(s79), 60100)
+Pp = 50*sqrt(L*K)
+Lg2 = Pp - lam*(20*L + 80*K - 16000)
+s710 = solve([diff(Lg2, L), diff(Lg2, K), diff(Lg2, lam)], [L, K, lam], dict=True)
+s710 = [s for s in s710 if s[L] > 0][0]
+check('T7.EJ10a', s710[L], 400); check('T7.EJ10b', s710[K], 100); check('T7.EJ10c', Pp.subs(s710), 10000)
+check('T7.EJ10d', s710[lam], R(5, 8))
+xs, ys = [1, 2, 3, 4, 5], [3, 5, 6, 8, 9]
+n = len(xs); Sx = sum(xs); Sy = sum(ys); Sxy = sum(i*j for i, j in zip(xs, ys)); Sxx = sum(i*i for i in xs)
+bb = R(n*Sxy - Sx*Sy, n*Sxx - Sx**2); aa = R(Sy, n) - bb*R(Sx, n)
+check('T7.EJ11a', bb, R(3, 2)); check('T7.EJ11b', aa, R(17, 10)); check('T7.EJ11c', aa + bb*6, R(107, 10))
+check('T7.EJ12', integrate(integrate(X + 2*Y, (Y, 0, 2)), (X, 0, 1)), 5)
+tt = symbols('tt')
+zt = (2*tt)**2*(tt + 1)
+check('T7.EJ13', diff(zt, tt).subs(tt, 1), 20)
+# practice T7
+f_p1 = 3*X**2*Y - 2*X*Y**3 + 5
+check('P7.1a', diff(f_p1, X).subs({X: 1, Y: -1}), -4); check('P7.1b', diff(f_p1, Y).subs({X: 1, Y: -1}), -3)
+c_p2 = 1500 + 30*X + 45*Y + R(2, 100)*X*Y
+check('P7.2a', diff(c_p2, X).subs({X: 200, Y: 300}), 36); check('P7.2b', diff(c_p2, Y).subs({X: 200, Y: 300}), 49)
+P_p3 = 10*L**R(3, 4)*K**R(1, 4)
+check('P7.3a', P_p3.subs({L: 16, K: 81}), 240); check('P7.3b', diff(P_p3, L).subs({L: 16, K: 81}), R(45, 4))
+check('P7.3c', diff(P_p3, K).subs({L: 16, K: 81}), R(20, 27))
+f_p4 = X**2 + Y**2 - X*Y - 3*X
+s_p4 = solve([diff(f_p4, X), diff(f_p4, Y)], [X, Y], dict=True)[0]
+check('P7.4a', s_p4[X], 2); check('P7.4b', s_p4[Y], 1); check('P7.4c', f_p4.subs(s_p4), -3)
+f_p5 = X**3 - 12*X + Y**3 - 3*Y
+check('P7.5a', f_p5.subs({X: 2, Y: 1}), -18); check('P7.5b', f_p5.subs({X: -2, Y: -1}), 18)
+Dp5 = diff(f_p5, X, 2)*diff(f_p5, Y, 2) - diff(f_p5, X, Y)**2
+check('P7.5c', Dp5.subs({X: 2, Y: -1}), -72); check('P7.5d', Dp5.subs({X: -2, Y: 1}), -72)
+B_p6 = 30*X + 36*Y - X**2 - X*Y - 2*Y**2
+s_p6 = solve([diff(B_p6, X), diff(B_p6, Y)], [X, Y], dict=True)[0]
+check('P7.6a', s_p6[X], 12); check('P7.6b', s_p6[Y], 6); check('P7.6c', B_p6.subs(s_p6), 288)
+s_p7 = solve([Y - 2*lam, X - 3*lam, 2*X + 3*Y - 120], [X, Y, lam], dict=True)[0]
+check('P7.7a', s_p7[X], 30); check('P7.7b', s_p7[Y], 20); check('P7.7c', (X*Y).subs(s_p7), 600); check('P7.7d', s_p7[lam], 10)
+s_p8 = solve([4*X - lam, 2*Y - lam, X + Y - 90], [X, Y, lam], dict=True)[0]
+check('P7.8a', s_p8[X], 30); check('P7.8b', s_p8[Y], 60); check('P7.8c', (2*X**2 + Y**2).subs(s_p8), 5400); check('P7.8d', s_p8[lam], 120)
+U = X**R(3, 10)*Y**R(7, 10)
+s_p9 = solve([diff(U, X) - 3*lam, diff(U, Y) - 7*lam, 3*X + 7*Y - 1000], [X, Y, lam], dict=True)
+s_p9 = [s for s in s_p9 if s[X] > 0][0]
+check('P7.9a', s_p9[X], 100); check('P7.9b', s_p9[Y], 100); check('P7.9c', s_p9[lam], R(1, 10))
+xs, ys = [2, 4, 6, 8], [4, 7, 8, 11]
+n = len(xs); Sx = sum(xs); Sy = sum(ys); Sxy = sum(i*j for i, j in zip(xs, ys)); Sxx = sum(i*i for i in xs)
+bb = R(n*Sxy - Sx*Sy, n*Sxx - Sx**2); aa = R(Sy, n) - bb*R(Sx, n)
+check('P7.10a', bb, R(11, 10)); check('P7.10b', aa, 2)
+
+# ───────────────────────── TEMA 8 · Sistemas matriciales (propuesto, cap. 6 + Arya 8–9) ─────────────────────────
+Q = Matrix([[10, 6, 4]]); Rm = Matrix([[2, 6, 8], [3, 0, 5], [1, 1, 2]]); Cv = Matrix([25, 15, 18])
+check_true('T8.EJ1a', Q*Rm == Matrix([[42, 64, 118]]))
+check('T8.EJ1b', (Q*Rm*Cv)[0], 4134)
+check_true('T8.EJ1c', Rm*Cv == Matrix([284, 165, 76]))
+A2 = Matrix([[1, 2], [3, 4]]); B2 = Matrix([[0, 1], [1, 0]])
+check_true('T8.EJ2', A2*B2 == Matrix([[2, 1], [4, 3]]) and B2*A2 == Matrix([[3, 4], [1, 2]]))
+sol3 = Matrix([[1, 1, 1], [2, -1, 1], [1, 2, -1]]).LUsolve(Matrix([6, 3, 2]))
+check_true('T8.EJ3', sol3 == Matrix([1, 2, 3]))
+sol4 = Matrix([[1, 2, 1], [2, 1, 1], [1, 1, 2]]).LUsolve(Matrix([80, 70, 70]))
+check_true('T8.EJ4', sol4 == Matrix([15, 25, 15]))
+M5 = Matrix([[1, 1, 1], [1, 2, 3], [2, 3, 4]])
+check('T8.EJ5a', M5.det(), 0)
+check('T8.EJ5b', Matrix([[1, 1, 1, 3], [1, 2, 3, 6], [2, 3, 4, 9]]).rank(), 2)
+check('T8.EJ5c', Matrix([[1, 1, 1, 3], [1, 2, 3, 6], [2, 3, 4, 10]]).rank(), 3)
+check('T8.EJ5d', Matrix([[1, 1, 1], [1, 2, 3], [2, 3, 5]]).det() != 0 and 1 or 0, 1)
+tp = symbols('t')
+check_true('T8.EJ5e', all(simplify(e) == 0 for e in (M5*Matrix([tp, 3 - 2*tp, tp]) - Matrix([3, 6, 9]))))
+check('T8.EJ6a', Matrix([[2, 1, 3], [0, -1, 4], [1, 2, 0]]).det(), -9)
+check('T8.EJ6b', Matrix([[3, 1], [1, 2]]).det(), 5)
+A7 = Matrix([[2, 1], [5, 3]])
+check_true('T8.EJ7a', A7.inv() == Matrix([[3, -1], [-5, 2]]))
+check_true('T8.EJ7b', A7.inv()*Matrix([7, 18]) == Matrix([3, 1]))
+A7b = Matrix([[1, 2, 3], [0, 1, 4], [5, 6, 0]])
+check('T8.EJ7c', A7b.det(), 1)
+check_true('T8.EJ7d', A7b.inv() == Matrix([[-24, 18, 5], [20, -15, -4], [-5, 4, 1]]))
+check('T8.EJ7e', Matrix([[2, 1, 1], [1, 1, 0], [1, 0, 1]]).det(), 0)
+Dm = Matrix([[3, -2], [1, 4]])
+check('T8.EJ8a', Dm.det(), 14)
+check('T8.EJ8b', Matrix([[4, -2], [6, 4]]).det()/14, 2); check('T8.EJ8c', Matrix([[3, 4], [1, 6]]).det()/14, 1)
+Al = Matrix([[R(2, 10), R(3, 10)], [R(4, 10), R(1, 10)]])
+Xl = (eye(2) - Al).inv()*Matrix([120, 90])
+check_true('T8.EJ9', Xl == Matrix([225, 200]))
+Ae = Matrix([[2, 0, 0], [0, 3, 4], [0, 4, -3]])
+check_true('T8.EJ10a', set(Ae.eigenvals().keys()) == {2, 5, -5})
+check_true('T8.EJ10b', Ae*Matrix([0, 2, 1]) == 5*Matrix([0, 2, 1]) and Ae*Matrix([0, 1, -2]) == -5*Matrix([0, 1, -2]))
+check_true('T8.EJ10c', set(Matrix([[2, 1], [1, 2]]).eigenvals().keys()) == {1, 3})
+# practice T8
+Ap = Matrix([[1, -2], [3, 0]]); Bp = Matrix([[4, 1], [-1, 2]])
+check_true('P8.1a', 2*Ap - Bp == Matrix([[-2, -5], [7, -2]]))
+check_true('P8.1b', Ap*Bp == Matrix([[6, -3], [12, 3]]))
+check_true('P8.2', (Ap*Bp).T == Bp.T*Ap.T)
+M3 = Matrix([[2, 1, -1], [1, -1, 2], [3, 2, 1]])
+check('P8.3a', M3.det(), -10)
+check_true('P8.3b', M3.LUsolve(Matrix([3, 5, 10])) == Matrix([2, 1, 2]))
+M4 = Matrix([[1, 2, -1], [2, 4, -2], [1, -1, 1]])
+check('P8.4a', M4.rank(), 2); check('P8.4b', Matrix([[1, 2, -1, 4], [2, 4, -2, 8], [1, -1, 1, 1]]).rank(), 2)
+check_true('P8.4c', all(simplify(e) == 0 for e in (M4*Matrix([2 - tp, 1 + 2*tp, 3*tp]) - Matrix([4, 8, 1]))))
+check('P8.5', Matrix([[1, 1, 3], [2, 2, 7]]).rank() - Matrix([[1, 1], [2, 2]]).rank(), 1)
+check('P8.6', Matrix([[1, 2, 1], [2, 1, 0], [1, -1, 2]]).det(), -9)
+check_true('P8.7', Matrix([[4, 7], [2, 6]]).inv() == Matrix([[R(6, 10), R(-7, 10)], [R(-2, 10), R(4, 10)]]))
+check('P8.8', Matrix([[3, 1, -1], [5, -1, 2], [10, 2, 1]]).det()/M3.det(), 2)
+Ap9 = Matrix([[R(1, 10), R(4, 10)], [R(3, 10), R(2, 10)]])
+check_true('P8.9', (eye(2) - Ap9).inv()*Matrix([60, 30]) == Matrix([100, 75]))
+kk = symbols('k')
+check('P8.10', Matrix([[kk, 1], [1, kk]]).det(), kk**2 - 1)
+
+# ───────────────────────── /kit sample content (Phase 0) + secante-tangente explorable ─────────────────────────
+fk = 5*X**2 - 3*X*Y + Y**4
+check('KIT.P1a', diff(fk, X), 10*X - 3*Y); check('KIT.P1b', diff(fk, Y), -3*X + 4*Y**3)
+pa, pb = symbols('p_a p_b', real=True)
+check_true('KIT.P2', diff(50 - 2*pa + pb, pb) > 0 and diff(80 + 3*pa - pb, pa) > 0, 'competitivos')
+check('KIT.EEE', diff(X**2*Y + Y**3, X), 2*X*Y)
+check('KIT.R1', (r_ := 60*q - q**2/5).subs(q, 150), 4500); check('KIT.R2', solve(diff(r_, q), q)[0], 150)
+# secante-tangente: f = x^2, P = (1,1); class x-values and the tangent y = 2x - 1
+for xq, m in [(R(5, 2), R(7, 2)), (2, 3), (R(3, 2), R(5, 2)), (R(5, 4), R(9, 4)), (R(11, 10), R(21, 10)), (R(101, 100), R(201, 100))]:
+    check(f'VIZ.secante.{float(xq)}', (xq**2 - 1)/(xq - 1), m)
+check('VIZ.tangente', limit((x**2 - 1)/(x - 1), x, 1), 2)
+
+# ───────────────────────── Lesson pages (src/lessons/t*.ts): practice, cases, «encuentra el error» ─────────────────────────
+# T1
+check('L1.1.p1', expand((2*x**2*y)**3), 8*x**6*y**3)
+check('L1.1.p2', factor(x**2 - 7*x + 12), (x - 3)*(x - 4))
+check('L1.1.p3', solve(Eq(2*x/3 + 1, x - 2), x), [9])
+check('L1.1.caso', solve(Eq(R(5, 2)*q, 15000), q), [6000])
+check('L1.2.p1', solveset(3*x - 5 > 7, x, S.Reals), Interval.open(4, oo))
+check('L1.2.p3', sum(kk**2 for kk in range(1, 5)), 30)
+check('L1.2.caso', solve(Eq(R(5, 2)*q - 15000, 5000), q), [8000])
+# T2
+check('L2.1.p2', (expand((2*x - 3)**2 + 1), expand(2*(x**2 + 1) - 3)), (4*x**2 - 12*x + 10, 2*x**2 - 1))
+check('L2.1.p3', solve(Eq(4*y - 1, x), y)[0], (x + 1)/4)
+check('L2.1.caso', solve(Eq(3000 - 20*p, 2000), p), [50])
+check('L2.2.p2', (sorted(solve(x**2 - 5*x + 6, x)), 6), ([2, 3], 6))
+check('L2.2.caso', (sorted(solve(-x**2 + 12*x - 20, x)), (-x**2 + 12*x - 20).subs(x, 0)), ([2, 10], -20))
+check('L2.3.p1', (R(13 - 5, 6 - 2), 5 - 2*2), (2, 1))
+check('L2.3.p2', (solve(diff(80*q - 2*q**2, q), q)[0], (80*q - 2*q**2).subs(q, 20)), (20, 800))
+check('L2.3.p3', solve([x + y - 10, x - y - 2], [x, y]), {x: 6, y: 4})
+check('L2.3.caso', R(30000000, 18000 - 12000), 5000)
+check('L2.4.p1', 2000*R(105, 100)**3, R(231525, 100))
+check('L2.4.p3', round(float(log(2)/log(R(106, 100))), 1), 11.9)
+check('L2.4.caso', round(float(10000*exp(R(15, 100))), 2), 11618.34)
+# T3
+check('L3.1.p1', limit((x**2 - 16)/(x - 4), x, 4), 8)
+check('L3.1.p2', limit((7*x**2 + 1)/(2*x**2 - x), x, oo), R(7, 2))
+check('L3.1.p3', limit(2/(x - 1), x, 1, '+'), oo)
+Dt = (90*t + 10)/(t + 2)
+check('L3.1.caso', (Dt.subs(t, 0), limit(Dt, t, oo)), (5, 90))
+check('L3.1.err', limit((4*x**2 - 1)/(8*x**2 + 3*x), x, oo), R(1, 2))
+check('L3.2.p1', limit((x**2 - 1)/(x - 1), x, 1), 2)
+check('L3.2.p2', solveset(x**2 - 5*x + 6 < 0, x, S.Reals), Interval.open(2, 3))
+check('L3.2.p3', solve(Eq(2 + k, 3*2), k), [4])
+check('L3.2.caso', (20*49, 18*50), (980, 900))
+# T4
+check('L4.1.p1', diff(3*x**4 - 5*x + 2, x).subs(x, 1), 7)
+check('L4.1.p2', diff(8*x**R(1, 3) + 3/x, x), R(8, 3)*x**R(-2, 3) - 3*x**-2)
+check('L4.1.p3', diff(x**2 + 3*x, x).subs(x, 1)*(x - 1) + 4, 5*x - 1)
+check('L4.1.caso', diff(R(2, 1000)*q**2 + 6*q + 5000, q).subs(q, 1000), 10)
+check('L4.1.err', diff(4/x**3, x), -12/x**4)
+check('L4.2.p1', expand(diff((x**2 + 1)*(3*x - 2), x)), 9*x**2 - 4*x + 3)
+check('L4.2.p2', diff(2*x/(x**2 + 1), x), (2 - 2*x**2)/(x**2 + 1)**2)
+check('L4.2.p3', diff(50*q - R(1, 10)*q**2, q).subs(q, 100), 30)
+check('L4.2.caso', (simplify(diff((2000 + 3*q)/q, q)), diff((2000 + 3*q)/q, q).subs(q, 500)), (-2000/q**2, R(-8, 1000)))
+check('L4.3.e1', diff(1/(x**2 + 2), x), -2*x/(x**2 + 2)**2)
+check('L4.3.p1', diff((3*x - 1)**4, x), 12*(3*x - 1)**3)
+check('L4.3.p2', diff(sqrt(x**2 + 9), x).subs(x, 4), R(4, 5))
+check('L4.3.p3', diff(x*(x + 1)**3, x), (x + 1)**2*(4*x + 1))
+mm = symbols('m', positive=True)
+check('L4.3.caso', diff(12*40*sqrt(mm), mm).subs(mm, 16), 60)
+check('L4.4.p1', diff(x*exp(2*x), x), exp(2*x)*(1 + 2*x))
+check('L4.4.p2', diff(log(3*x**2 + 1), x), 6*x/(3*x**2 + 1))
+check('L4.4.p3', (p/(200 - 4*p)*(-4)).subs(p, 20), R(-2, 3))
+check('L4.4.caso', ((1200 - 10*p).subs(p, 40), (p/(1200 - 10*p)*(-10)).subs(p, 40)), (800, R(-1, 2)))
+# T5
+f51 = x**3 - 12*x + 1
+check('L5.1.p1', (sorted(solve(diff(f51, x), x)), f51.subs(x, -2), f51.subs(x, 2)), ([-2, 2], 17, -15))
+f52 = x**2 - 8*x + 10
+check('L5.1.p2', (max(f52.subs(x, v) for v in [0, 4, 6]), min(f52.subs(x, v) for v in [0, 4, 6]), f52.subs(x, 6)), (10, -6, -2))
+f53 = x**4 - 24*x**2
+check('L5.1.p3', (sorted(solve(diff(f53, x, 2), x)), f53.subs(x, 2), f53.subs(x, -2)), ([-2, 2], -80, -80))
+B51 = -40*p**2 + 1000*p - 2000
+check('L5.1.caso', (solve(diff(B51, p), p)[0], B51.subs(p, 8), B51.subs(p, R(25, 2)), B51.subs(p, 15)), (R(25, 2), 3440, 4250, 4000))
+f5e = x**2 - 4*x + 5
+check('L5.1.err', (f5e.subs(x, 2), f5e.subs(x, 1), f5e.subs(x, 4)), (1, 2, 5))
+f54 = x**3 - 27*x + 4
+check('L5.2.p1', (f54.subs(x, 3), f54.subs(x, -3), diff(f54, x, 2).subs(x, 3)), (-50, 58, 18))
+A52 = x*(400 - 2*x)
+check('L5.2.p2', (solve(diff(A52, x), x)[0], 400 - 2*100, A52.subs(x, 100)), (100, 200, 20000))
+cb = q/2 + 8 + 200/q
+check('L5.2.p3', ([s for s in solve(diff(cb, q), q) if s > 0][0], cb.subs(q, 20)), (20, 28))
+C52 = 180000/q + q/2
+check('L5.2.caso', ([s for s in solve(diff(C52, q), q) if s > 0][0], C52.subs(q, 600), R(3600, 600)), (600, 600, 6))
+check('L5.3.p1', (solve(x + 1, x)[0], limit(3*x/(x + 1), x, oo), (3*x).subs(x, -1)), (-1, 3, -3))
+check('L5.3.p2', (limit(12 + 3000/q, q, oo), limit(12 + 3000/q, q, 0, '+')), (12, oo))
+# T6
+check('L6.1.p1', integrate(4*x**3 - 6*x + 1, x), x**4 - 3*x**2 + x)
+check('L6.1.p2', diff(2*log(Abs(x)) + exp(x), x).subs(x, 2), (2/x + exp(x)).subs(x, 2))
+check('L6.1.p3', integrate(3*x**2, (x, 1, x)) + 5, x**3 + 4)
+c61 = integrate(R(4, 10)*q + 15, q) + 2000
+check('L6.1.caso', (expand(c61), c61.subs(q, 100)), (R(1, 5)*q**2 + 15*q + 2000, 5500))
+check('L6.2.p1', diff((x**2 + 3)**6/6, x), 2*x*(x**2 + 3)**5)
+check('L6.2.p2', integrate(3*x**2 + 1, (x, 0, 2)), 10)
+check('L6.2.p3', integrate(exp(5*x), x), exp(5*x)/5)
+check('L6.2.caso', integrate(300 + 20*t, (t, 0, 6)), 2160)
+check('L6.3.p1', integrate(4 - x**2, (x, -2, 2)), R(32, 3))
+check('L6.3.p2', integrate(x - x**2, (x, 0, 1)), R(1, 6))
+check('L6.3.p3', integrate(50 - q, (q, 0, 20)) - 30*20, 200)
+q0 = solve(Eq(100 - R(1, 2)*q, 20 + R(3, 2)*q), q)[0]; p0 = 100 - R(1, 2)*q0
+check('L6.3.caso', (q0, p0, integrate(100 - R(1, 2)*q - p0, (q, 0, q0)), integrate(p0 - 20 - R(3, 2)*q, (q, 0, q0))), (40, 80, 400, 1200))
+check('L6.4.p1', diff(x*exp(2*x)/2 - exp(2*x)/4, x), x*exp(2*x))
+check('L6.4.p2', apart(1/((x - 1)*(x + 1)), x), R(1, 2)/(x - 1) - R(1, 2)/(x + 1))
+# T7
+f71p = X**2*Y + 3*Y**2
+check('L7.1.p1', (diff(f71p, X).subs({X: 1, Y: 2}), diff(f71p, Y).subs({X: 1, Y: 2})), (4, 13))
+f72p = X**2 + 2*Y**2 - 4*X + 8*Y
+s72p = solve([diff(f72p, X), diff(f72p, Y)], [X, Y], dict=True)[0]
+check('L7.2.p1', (s72p[X], s72p[Y], f72p.subs(s72p), diff(f72p, X, 2)*diff(f72p, Y, 2) - diff(f72p, X, Y)**2), (2, -2, -12, 8))
+s73p = solve([Y - lam, X - lam, X + Y - 20], [X, Y, lam], dict=True)[0]
+check('L7.3.p1', (s73p[X], s73p[Y], (X*Y).subs(s73p), s73p[lam]), (10, 10, 100, 10))
+# T8
+check('L8.1.p1', Matrix([[1, 2], [0, 1]])*Matrix([[3, 0], [1, 2]]), Matrix([[5, 4], [1, 2]]))
+check('L8.2.p1', solve([x + y - 5, x - y - 1], [x, y]), {x: 3, y: 2})
+check('L8.2.err', (8 - 2*5, solve([x + y - 5, 2*x + y - 8], [x, y])), (-2, {x: 3, y: 2}))
+M83 = Matrix([[3, 1], [2, 4]])
+check('L8.3.p1', (M83.det(), M83.inv()), (10, Matrix([[4, -1], [-2, 3]])/10))
+check('L8.3.p2', Matrix([[2, 4], [1, 2]]).det(), 0)
+
+# ───────────────────────── Explorables (src/viz/**): default/preset numbers shown in the lectura ─────────────────────────
+check('VIZ.punto-muerto', (solve(Eq(20*q, 12*q + 4000), q)[0], solve(Eq(20*q, 12*q + 6000), q)[0]), (500, 750))
+check('VIZ.acercarse', limit(R(18, 100)*(x**2 - 2500)/(x - 50), x, 50), 18)
+check('VIZ.equilibrio', (solve(Eq(120 - x, 40 + x), x)[0], solve(Eq(120 - x, 40 + 8 + x), x)[0]), (40, 36))
+cm = R(1, 100)*q**3 - R(6, 10)*q**2 + 25*q + 800
+check('VIZ.marginal', (cm.subs(q, 31) - cm.subs(q, 30), diff(cm, q).subs(q, 30)), (R(1631, 100), 16))
+check('VIZ.riemann', integrate(5 - x**2, (x, 0, 2)), R(22, 3))
+check('VIZ.tfc.b', (integrate(5 - x**2, (x, 0, 3)), diff(5*x - x**3/3, x)), (6, 5 - x**2))
+xc = symbols('xc', positive=True)
+check('VIZ.cerca', ([s_ for s_ in solve(diff(2*xc + 28800/xc, xc), xc)][0], R(9600, 120), (2*xc + 28800/xc).subs(xc, 120)), (120, 80, 480))
+check('VIZ.lote', ([s for s in solve(diff(3600*50/q + q*1/2, q), q) if s > 0][0], (3600*50/q + q/2).subs(q, 600)), (600, 600))
+lx, ky = symbols('lx ky', positive=True)
+check('VIZ.leontief', (eye(2) - Matrix([[R(2, 10), R(3, 10)], [R(4, 10), R(1, 10)]])).inv()*Matrix([120, 90]), Matrix([225, 200]))
+check('VIZ.gauss.a', Matrix([[1, 1, 1], [2, -1, 1], [1, 2, -1]]).solve(Matrix([6, 3, 2])), Matrix([1, 2, 3]))
+check('VIZ.gauss.b', Matrix([[1, 2, 1], [2, 1, 1], [1, 1, 2]]).solve(Matrix([80, 70, 70])), Matrix([15, 25, 15]))
+check('VIZ.excedentes', (q0, p0), (40, 80))
+check('VIZ.det-area', Matrix([[3, 1], [1, 2]]).det(), 5)
+check('VIZ.diferencial', (diff(x**2, x)*R(2, 100)).subs(x, 2), R(8, 100))
+check('VIZ.area-signo', (integrate(x**2 - 4, (x, 0, 3)), -integrate(x**2 - 4, (x, 0, 2)) + integrate(x**2 - 4, (x, 2, 3)), integrate(x**2 - 1, (x, -2, 2)), integrate(abs(x**2 - 1), (x, -2, 2)), integrate(2 + x - x**2, (x, -1, 2))), (-3, R(23, 3), R(4, 3), 4, R(9, 2)))
+check('VIZ.elasticidad', (solve(Eq((p/(500 - 2*p))*2, 1), p)[0], (p*(500 - 2*p)).subs(p, 125)), (125, 31250))
+
+# ───────────────────────── /formulario one-line examples (src/data/formulario.ts) ─────────────────────────
+check('FORM.D1', diff((3*x - 1)**4, x), 12*(3*x - 1)**3)
+check('FORM.D2', diff(sqrt(x**2 + 9), x), x/sqrt(x**2 + 9))
+check('FORM.D3', diff(x*exp(2*x), x), exp(2*x)*(1 + 2*x))
+check('FORM.D4', diff(log(3*x**2 + 1), x), 6*x/(3*x**2 + 1))
+check('FORM.I1', diff((x**2 + 3)**6/6, x), 2*x*(x**2 + 3)**5)
+check('FORM.I2', diff(log(x**2 + 1), x), 2*x/(x**2 + 1))
+check('FORM.I3', diff(exp(5*x)/5, x), exp(5*x))
+
+# ───────────────────────── report ─────────────────────────
+fails = [r for r in results if not r[1]]
+for rid, ok, got, exp_, note in results:
+    if not ok:
+        print(f'FAIL {rid}: got {got}  expected {exp_}  {note}')
+print(f'\n{len(results) - len(fails)}/{len(results)} checks passed')
+sys.exit(1 if fails else 0)

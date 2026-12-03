@@ -1,0 +1,13 @@
+---
+interface Props { titulo: string }
+const { titulo } = Astro.props;
+---
+<aside class="curiosidad">
+  <p class="eyebrow">Una curiosidad</p>
+  <h3>{titulo}</h3>
+  <div class="curiosidad__body"><slot /></div>
+</aside>
+<style>
+  .curiosidad { max-width: var(--narrative); margin-block: var(--s7); padding-block: var(--s5); border-block: 1px solid var(--rule); }
+  .curiosidad__body :global(p:first-of-type)::first-letter { float: left; font-size: 3.4em; line-height: 0.85; font-weight: 600; color: var(--accent); margin: 0.05em 0.08em 0 0; }
+</style>

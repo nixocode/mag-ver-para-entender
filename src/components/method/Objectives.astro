@@ -1,0 +1,15 @@
+---
+interface Props { items: string[]; intro?: string }
+const { items, intro = 'Al finalizar la sesión, serás capaz de:' } = Astro.props;
+---
+<section class="objectives" aria-labelledby="obj-h">
+  <p class="eyebrow">Antes de empezar</p>
+  <h2 id="obj-h">Objetivos de aprendizaje</h2>
+  <p>{intro}</p>
+  <ol class="objectives__list">{items.map((t, i) => <li><span class="disc" aria-hidden="true">{i + 1}</span><span>{t}</span></li>)}</ol>
+</section>
+<style>
+  .objectives__list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s3); }
+  .objectives__list li { display: grid; grid-template-columns: 28px 1fr; gap: var(--s3); align-items: start; }
+  .disc { width: 28px; height: 28px; border-radius: 50%; background: var(--accent-fill); color: var(--on-accent); font-family: var(--font-sans); font-weight: 600; font-size: 14px; display: grid; place-items: center; margin-top: 2px; }
+</style>

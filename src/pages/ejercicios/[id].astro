@@ -1,0 +1,22 @@
+---
+import Base from '@/layouts/Base.astro';
+import Ejercicio from '@/components/exercise/Ejercicio.tsx';
+import PropuestoBadge from '@/components/method/PropuestoBadge.astro';
+import '@/components/method/step-reveal.css';
+import '@/components/exercise/ejercicio.css';
+import { getCollection } from 'astro:content';
+export async function getStaticPaths() {
+  return (await getCollection('ejercicios')).map((e) => ({ params: { id: e.data.id }, props: { e: e.data } }));
+}
+const { e } = Astro.props;
+---
+<Base title={`Ejercicio ${e.id}`} description={e.enunciado.slice(0, 150)}>
+  <div class="container narrative-wide">
+    <p class="ui"><a href="/ejercicios/">← Todos los ejercicios</a></p>
+    <h1>Ejercicio {e.id}</h1>
+    <p class="ui">Tema {e.tema} · {e.leccion}</p>
+    {e.propuesto && <PropuestoBadge />}
+    <Ejercicio client:load e={e} />
+  </div>
+</Base>
+<style>.narrative-wide { max-width: 860px; padding-block: var(--s6); }</style>

@@ -1,0 +1,16 @@
+/* Print stylesheet: A4, ink only, no chrome. Used by every page; /imprimir/{t} adds writing space in Phase 4. */
+@media print {
+  @page { size: A4; margin: 16mm 14mm; }
+  :root { --paper: #fff; --paper-2: #f3f3f3; --ink: #000; --ink-2: #333; color-scheme: light; }
+  body { font-size: 11pt; background: #fff; color: #000; }
+  .site-header, .site-footer, .skip-link, .no-print, .theme-toggle, .explorable__controls, button { display: none !important; }
+  a { color: inherit; text-decoration: none; }
+  .slide-card, .definicion, .advertencia, .ejemplo, .ejercicio { break-inside: avoid; }
+  .resultado { background: #fff !important; color: #000 !important; border: 2px solid #000; }
+  .lesson-hero { background: #fff !important; color: #000 !important; border-bottom: 3px solid #000; }
+  .lesson-hero * { color: #000 !important; }
+  .definicion { background: #fff !important; color: #000 !important; border: 2px solid #000; }
+  .definicion * { color: #000 !important; }
+  .cuadricula { background-image: none; }
+  details > *:not(summary) { display: block !important; }
+}

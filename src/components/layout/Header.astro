@@ -1,0 +1,41 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+import { course } from '@/config/course';
+const nav = [
+  { href: '/temas/', label: 'Temas' }, { href: '/ejercicios/', label: 'Ejercicios' }, { href: '/metodo/', label: 'Método' },
+  { href: '/formulario/', label: 'Formulario' }, { href: '/examen/', label: 'Examen' }, { href: '/glosario/', label: 'Glosario' },
+];
+const cur = Astro.url.pathname;
+---
+<header class="site-header">
+  <div class="container site-header__row">
+    <a class="site-header__brand" href="/"><span class="site-header__mark" aria-hidden="true"></span>{course.sitio}<span class="sr-only"> · inicio</span></a>
+    <nav aria-label="Principal" class="site-header__nav ui">
+      {nav.map((n) => <a href={n.href} aria-current={cur.startsWith(n.href) ? 'page' : undefined}>{n.label}</a>)}
+    </nav>
+    <a class="btn btn--ghost site-header__search" href="/buscar/" aria-label="Buscar"><span aria-hidden="true">⌕</span><span class="site-header__slabel">Buscar</span></a>
+    <ThemeToggle />
+    <details class="site-header__menu">
+      <summary class="btn btn--ghost"><span aria-hidden="true">☰</span><span class="sr-only">Menú</span></summary>
+      <nav aria-label="Principal (móvil)" class="ui">{nav.map((n) => <a href={n.href}>{n.label}</a>)}<a href="/acerca/">Acerca de</a></nav>
+    </details>
+  </div>
+</header>
+<style>
+  .site-header { border-bottom: 1px solid var(--rule); background: var(--paper); position: sticky; top: 0; z-index: 20; }
+  .site-header__row { display: flex; align-items: center; gap: var(--s3); min-height: 60px; }
+  .site-header__brand { display: inline-flex; align-items: center; gap: var(--s2); font-family: var(--font-serif); font-weight: 600; font-size: 20px; color: var(--ink); text-decoration: none; margin-right: auto; white-space: nowrap; }
+  .site-header__mark { width: 14px; height: 14px; background: var(--accent); border-radius: 50%; }
+  .site-header__nav { display: flex; gap: var(--s4); }
+  .site-header__nav a { color: var(--ink-2); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+  .site-header__nav a:hover, .site-header__nav a[aria-current] { color: var(--ink); text-decoration: underline; }
+  .site-header__search span[aria-hidden] { font-size: 20px; }
+  .site-header__menu { display: none; position: relative; }
+  .site-header__menu summary { list-style: none; }
+  .site-header__menu summary::-webkit-details-marker { display: none; }
+  .site-header__menu nav { position: absolute; right: 0; top: calc(100% + 6px); background: var(--paper); border: 1px solid var(--rule); box-shadow: 0 8px 24px rgb(0 0 0 / 0.12); display: grid; min-width: 200px; padding: var(--s2); }
+  .site-header__menu nav a { min-height: 44px; display: flex; align-items: center; padding: 0 var(--s3); color: var(--ink); text-decoration: none; }
+  .site-header__menu nav a:hover { background: var(--paper-2); }
+  @media (max-width: 1080px) { .site-header__nav { display: none; } .site-header__menu { display: block; } }
+  @media (max-width: 520px) { .site-header__slabel { display: none; } .site-header__brand { font-size: 17px; } :global(.theme-toggle__label) { display: none; } }
+</style>

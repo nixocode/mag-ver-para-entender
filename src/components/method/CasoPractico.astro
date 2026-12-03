@@ -1,0 +1,25 @@
+---
+import { mathHtml } from '@/lib/math';
+interface Props { empresa: string; titulo: string; modelo: string; decision: string; pregunta: string }
+const { empresa, titulo, modelo, decision, pregunta } = Astro.props;
+---
+<article class="caso slide-card">
+  <p class="eyebrow">Caso práctico empresarial · {empresa}</p>
+  <h3>{titulo}</h3>
+  <div class="caso__story"><slot /></div>
+  <div class="caso__grid">
+    <div class="caso__box"><p class="caso__label">Modelo matemático</p><p set:html={mathHtml(modelo)} /></div>
+    <div class="caso__box"><p class="caso__label">Decisión que permite tomar</p><p set:html={mathHtml(decision)} /></div>
+  </div>
+  <p class="caso__debate"><strong>Pregunta para el debate:</strong> <span set:html={mathHtml(pregunta)} /></p>
+  <p class="caso__note ui">Caso ilustrativo; cifras ficticias.</p>
+</article>
+<style>
+  .slide-card { border: 1px solid var(--rule); border-bottom: 3px solid var(--accent); padding: var(--s5); margin-block: var(--s6); }
+  .caso__grid { display: grid; gap: var(--s4); margin-block: var(--s4); }
+  @media (min-width: 760px) { .caso__grid { grid-template-columns: 1fr 1fr; } }
+  .caso__box { background: var(--paper-2); padding: var(--s4); }
+  .caso__box p:last-child { margin: 0; }
+  .caso__label { font-family: var(--font-sans); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-text); margin-bottom: var(--s2); }
+  .caso__note { color: var(--ink-2); font-size: 13px; margin: 0; }
+</style>

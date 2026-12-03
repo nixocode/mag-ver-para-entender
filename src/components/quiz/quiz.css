@@ -1,0 +1,21 @@
+.quiz { display: grid; gap: var(--s4); }
+.quiz__bar { position: sticky; top: 64px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); padding: var(--s2) var(--s3); background: var(--paper-2); border: 1px solid var(--rule); border-radius: var(--radius-m); }
+.quiz__time { font-family: var(--font-mono); font-size: 22px; font-weight: 600; }
+.quiz__time--low { color: var(--bad, #b3261e); }
+.quiz__count { margin-left: auto; color: var(--ink-2); }
+.quiz__form { width: 100%; height: 60vh; border: 1px solid var(--rule); background: var(--paper); }
+.quiz__lista { padding-left: 0; list-style: none; display: grid; gap: var(--s4); counter-reset: q; }
+.quiz__q { counter-increment: q; border: 1px solid var(--rule); border-left: 4px solid var(--rule); padding: var(--s4); background: var(--paper); display: grid; gap: var(--s2); }
+.quiz__q::before { content: counter(q) "."; font-family: var(--font-serif); font-weight: 600; font-size: 20px; }
+.quiz__q.is-ok { border-left-color: var(--good, #2e7d32); }
+.quiz__q.is-ko { border-left-color: var(--bad, #b3261e); }
+.quiz__q input, .quiz__q textarea { font: inherit; font-family: var(--font-mono); padding: var(--s2); min-height: 44px; border: 1px solid var(--rule-strong, var(--rule)); background: var(--paper); color: var(--ink); max-width: 100%; }
+.quiz__q fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: var(--s1); }
+.quiz__op { display: flex; gap: var(--s2); align-items: center; min-height: 44px; }
+.quiz__fb { border-top: 1px dashed var(--rule); padding-top: var(--s2); }
+.quiz__fb p { margin: var(--s1) 0; }
+.quiz__score { background: var(--paper-2); padding: var(--s4); border: 1px solid var(--rule); }
+.quiz__big { font-family: var(--font-serif); font-size: 56px; font-weight: 600; margin: 0; line-height: 1; }
+.quiz__tabla { border-collapse: collapse; margin-block: var(--s3); }
+.quiz__tabla th, .quiz__tabla td { border-bottom: 1px solid var(--rule); padding: var(--s1) var(--s4) var(--s1) 0; text-align: left; }
+.quiz__acc { display: flex; gap: var(--s3); flex-wrap: wrap; }
