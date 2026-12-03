@@ -1,6 +1,6 @@
 ---
 import Base from '@/layouts/Base.astro';
-import SecanteTangente from '@/viz/t4/SecanteTangente.tsx';
+import HeroStories from '@/components/home/HeroStories.astro';
 import '@/viz/core/explorable.css';
 import { course, temas } from '@/config/course';
 import { leccionesDe, leccionHref, lecciones } from '@/lessons';
@@ -29,7 +29,7 @@ const pos = (n: number) => nodos.find((d) => d.n === n)!;
           <li><strong>{ejs.length}</strong> ejercicios con pistas</li>
         </ul>
       </div>
-      <div class="hero__viz"><SecanteTangente client:load titulo="f(x) = x², P = (1, 1)" compact /></div>
+      <div class="hero__viz"><HeroStories /></div>
     </div>
   </section>
 
@@ -132,7 +132,7 @@ const pos = (n: number) => nodos.find((d) => d.n === n)!;
   .hero { position: relative; padding-block: var(--s7) var(--s6); overflow: hidden; }
   .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(var(--grid-paper) 1px, transparent 1px), linear-gradient(90deg, var(--grid-paper) 1px, transparent 1px); background-size: 28px 28px; mask-image: radial-gradient(ellipse 80% 70% at 70% 40%, #000 30%, transparent 75%); -webkit-mask-image: radial-gradient(ellipse 80% 70% at 70% 40%, #000 30%, transparent 75%); }
   .hero__grid { display: grid; gap: var(--s6); align-items: center; }
-  @media (min-width: 1000px) { .hero__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s7); } }
+  @media (min-width: 1000px) { .hero__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s7); align-items: start; } .hero__copy { position: sticky; top: 120px; padding-top: var(--s7); } }
   .hero h1 { max-width: 16ch; font-size: clamp(40px, 5.4vw, 68px); letter-spacing: -0.015em; line-height: 1.04; }
   .hero__end { display: block; color: var(--accent-text); font-size: 0.62em; letter-spacing: 0; margin-top: var(--s3); line-height: 1.15; }
   .hero__lead { font-size: 1.1em; color: var(--ink-2); max-width: 40ch; }
@@ -141,7 +141,6 @@ const pos = (n: number) => nodos.find((d) => d.n === n)!;
   .hero__stats { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--s2); }
   .hero__stats li { background: var(--paper); border: 1px solid var(--rule); border-radius: 999px; padding: 4px 12px; color: var(--ink-2); font-size: 14px; }
   .hero__stats strong { color: var(--ink); font-variant-numeric: tabular-nums; }
-  .hero__viz :global(.explorable) { margin: 0; box-shadow: var(--shadow-2); }
   @media (prefers-reduced-motion: no-preference) {
     .hero__copy > * { animation: rise 600ms var(--ease) both; }
     .hero__copy > :nth-child(2) { animation-delay: 60ms; } .hero__copy > :nth-child(3) { animation-delay: 120ms; } .hero__copy > :nth-child(4) { animation-delay: 180ms; } .hero__copy > :nth-child(5) { animation-delay: 240ms; }

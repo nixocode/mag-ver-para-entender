@@ -1,0 +1,153 @@
+---
+// Home hero: a deck of explorable cards, one per tema, shown one at a time like stories.
+// Progress bars on top (each one jumps to its card), previous/next buttons, swipe on touch screens and
+// ←/→ on the deck. Only the first card's explorable loads with the page; the others load when first shown.
+import SecanteTangente from '@/viz/t4/SecanteTangente.tsx';
+import H1 from '@/viz/t1/Host.tsx';
+import H2 from '@/viz/t2/Host.tsx';
+import H3 from '@/viz/t3/Host.tsx';
+import H5 from '@/viz/t5/Host.tsx';
+import H6 from '@/viz/t6/Host.tsx';
+import H7 from '@/viz/t7/Host.tsx';
+import H8 from '@/viz/t8/Host.tsx';
+import '@/viz/core/explorable.css';
+import { temas } from '@/config/course';
+import { lecciones, leccionHref, vizDe } from '@/lessons';
+
+const cards = [
+  { tema: 4, id: 'secante-tangente', gancho: 'Acerca Q a P: la secante se convierte en la tangente.' },
+  { tema: 1, id: 'punto-muerto', gancho: 'Mueve el precio y mira cuándo empiezas a ganar dinero.' },
+  { tema: 2, id: 'equilibrio-mercado', gancho: 'Pon un impuesto y mira cómo se mueve el equilibrio.' },
+  { tema: 3, id: 'cero-entre-cero', gancho: 'Un 0/0 no es un error: es un agujero en la gráfica.' },
+  { tema: 5, id: 'cerca-optima', gancho: 'Encuentra la cerca más barata con la derivada.' },
+  { tema: 6, id: 'riemann', gancho: 'Más rectángulos, menos error: así nace la integral.' },
+  { tema: 7, id: 'lagrange-tangencia', gancho: 'El óptimo con restricción es un punto de tangencia.' },
+  { tema: 8, id: 'sistema-2x2-rectas', gancho: 'Dos rectas: una, ninguna o infinitas soluciones.' },
+].map((c) => {
+  const l = lecciones.find((x) => vizDe(x).includes(c.id));
+  return { ...c, titulo: temas.find((t) => t.n === c.tema)!.titulo, href: l ? `${leccionHref(l)}#viz-${c.id}` : `/temas/${c.tema}/` };
+});
+const n = cards.length;
+---
+<section class="stories" aria-roledescription="carrusel" aria-label="Explorables destacados, uno por tema" data-stories>
+  <div class="stories__bar">
+    <button type="button" class="stories__nav" data-prev aria-label="Tarjeta anterior" disabled><span aria-hidden="true">‹</span></button>
+    <ol class="stories__dots">
+      {cards.map((c, i) => (
+        <li><button type="button" class="stories__dot" data-go={i} aria-label={`Tarjeta ${i + 1} de ${n}: Tema ${c.tema}, ${c.titulo}`} aria-current={i === 0 ? 'true' : undefined} style={`--c: var(--t${c.tema})`}><span /></button></li>
+      ))}
+    </ol>
+    <button type="button" class="stories__nav" data-next aria-label="Tarjeta siguiente"><span aria-hidden="true">›</span></button>
+  </div>
+  <div class="stories__stage" tabindex="0" aria-label="Usa las flechas izquierda y derecha para cambiar de tarjeta">
+    {cards.map((c, i) => (
+      <div class="stories__card" role="group" aria-roledescription="tarjeta" aria-label={`${i + 1} de ${n} · Tema ${c.tema}`} data-card={i} hidden={i !== 0}
+        style={`--tema: var(--t${c.tema}); --tema-tint: var(--t${c.tema}-tint); --c: var(--t${c.tema}); --tx: var(--t${c.tema}-text)`}>
+        <p class="stories__head ui"><span class="stories__pill">Tema {c.tema}</span> <span class="stories__titulo">{c.titulo}</span></p>
+        <p class="stories__gancho">{c.gancho}</p>
+        {c.tema === 4 && <SecanteTangente client:load titulo="f(x) = x², P = (1, 1)" compact />}
+        {c.tema === 1 && <H1 client:visible id={c.id} />}
+        {c.tema === 2 && <H2 client:visible id={c.id} />}
+        {c.tema === 3 && <H3 client:visible id={c.id} />}
+        {c.tema === 5 && <H5 client:visible id={c.id} />}
+        {c.tema === 6 && <H6 client:visible id={c.id} />}
+        {c.tema === 7 && <H7 client:visible id={c.id} />}
+        {c.tema === 8 && <H8 client:visible id={c.id} />}
+        <div class="stories__foot">
+          <a class="stories__lesson ui" href={c.href}>Ver en la lección <span aria-hidden="true">→</span></a>
+          {i < n - 1
+            ? <button type="button" class="btn btn--primary stories__next" data-next>Siguiente: Tema {cards[i + 1].tema} <span aria-hidden="true">→</span></button>
+            : <button type="button" class="btn stories__next" data-go="0">Volver al principio <span aria-hidden="true">↺</span></button>}
+        </div>
+      </div>
+    ))}
+  </div>
+  <p class="sr-only" aria-live="polite" data-live></p>
+</section>
+
+<script>
+  const IGNORE = 'input, select, textarea, button, a, [role="slider"], .viz-handle';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-stories]')) {
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-card]')];
+    const dots = [...root.querySelectorAll<HTMLButtonElement>('.stories__dot')];
+    const prev = root.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const nextTop = root.querySelector<HTMLButtonElement>('.stories__bar [data-next]')!;
+    const live = root.querySelector<HTMLElement>('[data-live]')!;
+    const stage = root.querySelector<HTMLElement>('.stories__stage')!;
+    const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let cur = 0;
+    const show = (i: number, focus = false) => {
+      i = (i + cards.length) % cards.length;
+      if (i === cur) return;
+      const dir = i > cur ? 'fwd' : 'back';
+      const from = cards[cur], to = cards[i];
+      from.hidden = true;
+      to.hidden = false;
+      to.classList.remove('is-in-fwd', 'is-in-back');
+      if (!reduce()) { void to.offsetWidth; to.classList.add(`is-in-${dir}`); }
+      cur = i;
+      dots.forEach((d, k) => { d.toggleAttribute('data-seen', k < i); if (k === i) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
+      prev.disabled = i === 0;
+      nextTop.disabled = i === cards.length - 1;
+      live.textContent = to.getAttribute('aria-label') ?? '';
+      if (focus) stage.focus({ preventScroll: true });
+      // keep the top of the deck in view on small screens
+      const r = root.getBoundingClientRect();
+      if (r.top < 0) root.scrollIntoView({ block: 'start', behavior: reduce() ? 'auto' : 'smooth' });
+    };
+    root.addEventListener('click', (e) => {
+      const t = (e.target as HTMLElement).closest<HTMLElement>('[data-next], [data-prev], [data-go]');
+      if (!t || !root.contains(t)) return;
+      if (t.hasAttribute('data-next')) show(cur + 1, t.classList.contains('stories__next'));
+      else if (t.hasAttribute('data-prev')) show(cur - 1);
+      else show(Number(t.dataset.go), t.classList.contains('stories__next'));
+    });
+    stage.addEventListener('keydown', (e) => {
+      if ((e.target as HTMLElement).closest(IGNORE)) return; // sliders and inputs keep their arrow keys
+      if (e.key === 'ArrowRight') { e.preventDefault(); show(cur + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(cur - 1); }
+    });
+    // Swipe: a mostly horizontal touch drag that does not start on a control or a draggable handle.
+    let sx = 0, sy = 0, track = false;
+    stage.addEventListener('pointerdown', (e) => { track = e.pointerType !== 'mouse' && !(e.target as HTMLElement).closest(IGNORE); sx = e.clientX; sy = e.clientY; }, { passive: true });
+    stage.addEventListener('pointerup', (e) => {
+      if (!track) return; track = false;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > 1.6 * Math.abs(dy)) show(cur + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+    stage.addEventListener('pointercancel', () => { track = false; });
+  }
+</script>
+
+<style>
+  .stories { display: grid; gap: var(--s3); }
+  .stories__bar { display: flex; align-items: center; gap: var(--s2); }
+  .stories__dots { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; flex: 1; }
+  .stories__dots li { flex: 1; }
+  .stories__dot { display: block; width: 100%; height: 24px; padding: 10px 0; background: none; border: 0; cursor: pointer; }
+  .stories__dot span { display: block; height: 4px; border-radius: 4px; background: var(--rule); overflow: hidden; position: relative; }
+  .stories__dot span::after { content: ""; position: absolute; inset: 0; background: var(--c); transform: scaleX(0); transform-origin: left; transition: transform 350ms var(--ease); }
+  .stories__dot[data-seen] span::after, .stories__dot[aria-current] span::after { transform: scaleX(1); }
+  .stories__dot:hover span { background: color-mix(in srgb, var(--c) 35%, var(--rule)); }
+  .stories__nav { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); font: 600 22px/1 var(--font-sans); cursor: pointer; display: grid; place-items: center; transition: background-color 150ms, opacity 150ms; }
+  .stories__nav:hover:not([disabled]) { background: var(--paper-2); }
+  .stories__nav[disabled] { opacity: 0.35; cursor: default; }
+  .stories__stage { position: relative; perspective: 1400px; outline: none; border-radius: var(--radius-l); }
+  .stories__stage:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 4px; }
+  .stories__card { position: relative; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius-l); box-shadow: var(--shadow-2); padding: var(--s5); display: grid; gap: var(--s2); overflow: hidden; touch-action: pan-y; }
+  .stories__card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 5px; background: linear-gradient(90deg, var(--c), color-mix(in srgb, var(--c) 40%, var(--accent))); }
+  .stories__card :global(.explorable) { margin: 0; padding: 0; border: 0; box-shadow: none; border-radius: 0; }
+  .stories__card :global(.explorable)::before { display: none; }
+  .stories__head { margin: 0; display: flex; align-items: center; gap: var(--s2); color: var(--tx); font-weight: 600; }
+  .stories__pill { background: var(--c); color: var(--paper); border-radius: 999px; padding: 2px 10px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .stories__gancho { margin: 0; font-size: 1.05em; font-weight: 600; }
+  .stories__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); border-top: 1px solid var(--rule); padding-top: var(--s3); margin-top: var(--s2); }
+  .stories__lesson { color: var(--tx); font-weight: 600; text-decoration: none; }
+  .stories__lesson:hover { text-decoration: underline; }
+  .stories__next { margin-left: auto; }
+  .is-in-fwd { animation: card-in-fwd 420ms var(--ease) both; transform-origin: left center; }
+  .is-in-back { animation: card-in-back 420ms var(--ease) both; transform-origin: right center; }
+  @keyframes card-in-fwd { from { opacity: 0; transform: translateX(28px) rotateY(-14deg); } }
+  @keyframes card-in-back { from { opacity: 0; transform: translateX(-28px) rotateY(14deg); } }
+  @media (max-width: 520px) { .stories__card { padding: var(--s4); } .stories__next { width: 100%; } }
+</style>

@@ -151,3 +151,26 @@ test('worked example reveals one step at a time and uncovers the result at the e
   await expect(steps.last()).toBeVisible();
   await expect(ej).not.toHaveAttribute('data-cubierto', '');
 });
+
+test('home story deck: one card at a time, next/prev, arrow keys, dot jump and wrap-around', async ({ page }) => {
+  await page.goto('/');
+  const deck = page.locator('[data-stories]');
+  const cards = deck.locator('[data-card]');
+  const n = await cards.count();
+  expect(n).toBe(8);
+  const visible = async () => (await cards.evaluateAll((cs) => cs.map((c, i) => ((c as HTMLElement).hidden ? -1 : i)).filter((i) => i >= 0)));
+  expect(await visible()).toEqual([0]);
+  await deck.locator('.stories__card:not([hidden]) .stories__next').click();
+  expect(await visible()).toEqual([1]);
+  await expect(deck.locator('.stories__card[data-card="1"] astro-island:not([ssr])').first()).toBeAttached();
+  await deck.getByRole('button', { name: 'Tarjeta anterior' }).click();
+  expect(await visible()).toEqual([0]);
+  await deck.locator('.stories__stage').focus();
+  await page.keyboard.press('ArrowRight');
+  expect(await visible()).toEqual([1]);
+  await deck.locator('.stories__dot').nth(n - 1).click();
+  expect(await visible()).toEqual([n - 1]);
+  await expect(deck.getByRole('button', { name: 'Tarjeta siguiente' })).toBeDisabled();
+  await deck.locator('.stories__card:not([hidden]) .stories__next').click();
+  expect(await visible()).toEqual([0]);
+});
