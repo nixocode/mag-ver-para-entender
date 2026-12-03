@@ -1,0 +1,35 @@
+---
+// The tema's small drawing. It moves on hover/focus of the nearest `.glyph-host` (or always, with `vivo`),
+// and never when the reader asked for reduced motion.
+import { glyphs } from '@/config/glyphs';
+interface Props { n: number; class?: string; vivo?: boolean }
+const { n, class: cls = '', vivo = false } = Astro.props;
+---
+<svg class:list={['glyph', cls, { 'glyph--vivo': vivo }]} viewBox="0 0 120 60" aria-hidden="true" style={`--c: var(--t${n})`} set:html={glyphs[n]} />
+<style>
+  .glyph { fill: none; stroke: var(--c); stroke-width: 2.2; stroke-linecap: round; overflow: visible; }
+  .glyph :global(.mv-f) { fill: var(--c); }
+  .glyph :global(.mv-hole) { fill: var(--glyph-bg, var(--paper)); }
+  .glyph :global(.mv-r) { fill: color-mix(in srgb, var(--c) 35%, transparent); stroke-width: 1.2; }
+  .glyph :global(.mv-a) { transform-box: fill-box; transform-origin: center; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.glyph-host:hover) .glyph :global(.mv-a), :global(.glyph-host:focus-within) .glyph :global(.mv-a), .glyph--vivo :global(.mv-a) { animation: 2.4s ease-in-out infinite alternate; }
+    :global(.glyph-host:hover) .glyph :global(.mv-zoom), :global(.glyph-host:focus-within) .glyph :global(.mv-zoom), .glyph--vivo :global(.mv-zoom) { animation-name: mvzoom; }
+    :global(.glyph-host:hover) .glyph :global(.mv-slide), :global(.glyph-host:focus-within) .glyph :global(.mv-slide), .glyph--vivo :global(.mv-slide) { animation-name: mvslide; }
+    :global(.glyph-host:hover) .glyph :global(.mv-rot), :global(.glyph-host:focus-within) .glyph :global(.mv-rot), .glyph--vivo :global(.mv-rot) { animation-name: mvrot; }
+    :global(.glyph-host:hover) .glyph :global(.mv-roll), :global(.glyph-host:focus-within) .glyph :global(.mv-roll), .glyph--vivo :global(.mv-roll) { animation-name: mvroll; }
+    :global(.glyph-host:hover) .glyph :global(.mv-fill), :global(.glyph-host:focus-within) .glyph :global(.mv-fill), .glyph--vivo :global(.mv-fill) { animation-name: mvfill; transform-origin: bottom; }
+    :global(.glyph-host:hover) .glyph :global(.mv-spin), :global(.glyph-host:focus-within) .glyph :global(.mv-spin), .glyph--vivo :global(.mv-spin) { animation-name: mvspin; animation-timing-function: linear; }
+    :global(.glyph-host:hover) .glyph :global(.mv-reduce .mv-r2), :global(.glyph-host:focus-within) .glyph :global(.mv-reduce .mv-r2), .glyph--vivo :global(.mv-reduce .mv-r2) { animation: mvred 2.4s ease-in-out infinite alternate; }
+    :global(.glyph-host:hover) .glyph :global(.mv-reduce .mv-r3), :global(.glyph-host:focus-within) .glyph :global(.mv-reduce .mv-r3), .glyph--vivo :global(.mv-reduce .mv-r3) { animation: mvred2 2.4s ease-in-out infinite alternate; }
+    .glyph--vivo :global(.mv-reduce) { animation: none; }
+  }
+  @keyframes mvzoom { to { transform: scale(1.6); } }
+  @keyframes mvslide { to { transform: translateX(92px); } }
+  @keyframes mvrot { from { transform: rotate(-25deg); } to { transform: rotate(20deg); } }
+  @keyframes mvroll { to { transform: translate(38px, 26px); } }
+  @keyframes mvfill { from { transform: scaleY(0.2); } to { transform: scaleY(1); } }
+  @keyframes mvspin { to { transform: rotate(360deg); } }
+  @keyframes mvred { to { transform: translateX(26px) scaleX(0.66); } }
+  @keyframes mvred2 { to { transform: translateX(52px) scaleX(0.33); } }
+</style>

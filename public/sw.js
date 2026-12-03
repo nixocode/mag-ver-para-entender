@@ -1,14 +1,33 @@
-// Simple offline support: pages network-first (fallback to cache), hashed assets cache-first.
-const CACHE = 'mag-v1';
-self.addEventListener('install', (e) => { self.skipWaiting(); });
-self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
+// Offline support.
+// - Pages: network first (with navigation preload, so the worker never delays a page), cached copy when offline.
+// - Hashed build files under /assets/: cache first (their names change whenever their content does).
+// - Everything else (icons, JSON, manifest): served from cache if present and refreshed in the background.
+const CACHE = 'mag-v2';
+self.addEventListener('install', () => { self.skipWaiting(); });
+self.addEventListener('activate', (e) => {
+  e.waitUntil((async () => {
+    const ks = await caches.keys();
+    await Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+    if (self.registration.navigationPreload) await self.registration.navigationPreload.enable();
+    await self.clients.claim();
+  })());
+});
+const put = (req, res) => { if (res.ok && res.type === 'basic') { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); } return res; };
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  const asset = /\/assets\//.test(req.url) || /\.(woff2?|svg|png|css|js)$/.test(req.url);
-  if (asset) {
-    e.respondWith(caches.open(CACHE).then((c) => c.match(req).then((hit) => hit || fetch(req).then((res) => { if (res.ok) c.put(req, res.clone()); return res; }))));
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== location.origin) return;
+  if (req.mode === 'navigate') {
+    e.respondWith((async () => {
+      try { return put(req, (await e.preloadResponse) || (await fetch(req))); }
+      catch { return (await caches.match(req)) || (await caches.match(new URL('./', self.registration.scope).href)) || Response.error(); }
+    })());
+  } else if (url.pathname.includes('/assets/')) {
+    e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => put(req, res))));
   } else {
-    e.respondWith(fetch(req).then((res) => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); } return res; }).catch(() => caches.match(req).then((hit) => hit || caches.match(new URL('./', self.registration.scope).href))));
+    e.respondWith(caches.match(req).then((hit) => {
+      const net = fetch(req).then((res) => put(req, res)).catch(() => hit);
+      return hit || net;
+    }));
   }
 });

@@ -4,6 +4,7 @@ import { temas } from '@/config/course';
 import { lecciones } from '@/lessons';
 import { mathHtml } from '@/lib/math';
 import { ejercicios } from '@/lib/site';
+import TemaGlyph from '@/components/ui/TemaGlyph.astro';
 const all = await ejercicios();
 const NIVEL = { basico: 'Básico', intermedio: 'Intermedio', avanzado: 'Avanzado', examen: 'Tipo examen' } as const;
 const TIPO: Record<string, string> = { numero: 'Número', expresion: 'Expresión', intervalo: 'Intervalo', conjunto: 'Conjunto', matriz: 'Matriz', opcion: 'Opción', abierta: 'Abierta (autoevaluada)' };
@@ -26,8 +27,8 @@ const tituloL = (t: number, s: string) => lecciones.find((l) => l.tema === t && 
     </form>
     <p class="ui" role="status" data-n></p>
     {temas.map((t) => (
-      <section class="banco" data-tema-sec={t.n}>
-        <h2>Tema {t.n} · {t.titulo}</h2>
+      <section class="banco glyph-host" data-tema-sec={t.n} style={`--c: var(--t${t.n})`}>
+        <h2><TemaGlyph n={t.n} class="banco__glyph" />Tema {t.n} · {t.titulo}</h2>
         <ul>{all.filter((e) => e.tema === t.n).map((e) => (
           <li data-tema={e.tema} data-leccion={e.leccion} data-nivel={e.nivel} data-tipo={e.respuesta.tipo} data-empresa={e.contexto?.empresa ?? ''} data-id={e.id}>
             <a href={`/ejercicios/${e.id}/`}><span class="banco__id">{e.id}</span><span class="banco__t" set:html={mathHtml(e.enunciado.length > 150 ? e.enunciado.slice(0, 150) + '…' : e.enunciado)} /></a>
@@ -66,6 +67,8 @@ const tituloL = (t: number, s: string) => lecciones.find((l) => l.tema === t && 
   apply();
 </script>
 <style>
+  .banco h2 { display: flex; align-items: center; gap: var(--s3); }
+  .banco :global(.banco__glyph) { width: 64px; height: 32px; flex: none; }
   .filtros { display: flex; flex-wrap: wrap; gap: var(--s3) var(--s4); align-items: end; background: var(--paper-2); padding: var(--s4); margin-block: var(--s4); }
   .filtros label { display: grid; gap: var(--s1); font-size: 14px; }
   .filtros select { font: inherit; min-height: 40px; max-width: 240px; background: var(--paper); color: var(--ink); border: 1px solid var(--rule); }

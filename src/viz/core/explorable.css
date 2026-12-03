@@ -1,21 +1,24 @@
 /* Explorable frame and data-viz conventions (§6.5 Explorable, §6.6) */
-.explorable { margin: var(--s6) 0; padding: var(--s4); background: var(--paper); border: 1px solid var(--accent); border-radius: var(--radius-s); display: grid; gap: var(--s3); }
+.explorable { position: relative; margin: var(--s6) 0; padding: var(--s5); background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius-l); box-shadow: var(--shadow-1); display: grid; gap: var(--s3); contain: layout paint; }
+.explorable::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; border-radius: var(--radius-l) var(--radius-l) 0 0; background: linear-gradient(90deg, var(--accent), var(--tema, var(--accent))); }
+.explorable__svg { background-image: radial-gradient(circle, var(--rule) 0.9px, transparent 1px); background-size: 16px 16px; border-radius: var(--radius-m); }
 .explorable__title { font-family: var(--font-serif); font-weight: 600; font-size: 1.1em; }
-.explorable__prueba { margin: 0; font-family: var(--font-sans); font-size: 15px; }
+.explorable__prueba { margin: 0; font-family: var(--font-sans); font-size: 15px; color: var(--ink-2); }
 .explorable__prueba-l { font-weight: 600; color: var(--accent-text); text-transform: uppercase; font-size: 12px; letter-spacing: 0.08em; margin-right: var(--s2); }
 .explorable__canvas { position: relative; }
-.explorable__svg { width: 100%; max-width: 640px; height: auto; display: block; margin-inline: auto; touch-action: none; user-select: none; }
-.explorable__readout { display: flex; flex-wrap: wrap; gap: var(--s4); font-family: var(--font-mono); font-size: 15px; padding: var(--s2) 0; }
+.explorable__svg { width: 100%; max-width: 640px; height: auto; display: block; margin-inline: auto; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
+.explorable__readout { display: flex; flex-wrap: wrap; gap: var(--s2); font-family: var(--font-mono); font-size: 15px; padding: var(--s1) 0; justify-content: center; }
+.explorable__readout > span { background: var(--paper-2); border-radius: 999px; padding: 4px 12px; }
 .readout--accent { color: var(--accent-text); font-weight: 600; }
 .explorable__controls { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
 .explorable__num { display: inline-flex; align-items: center; gap: var(--s2); }
-.explorable__num input { width: 6.5em; min-height: 44px; font-family: var(--font-mono); font-size: 16px; padding: 0 var(--s2); border: 1.5px solid var(--ink-2); border-radius: var(--radius-s); background: var(--paper); color: var(--ink); }
+.explorable__num input { width: 6.5em; min-height: 44px; font-family: var(--font-mono); font-size: 16px; padding: 0 var(--s2); border: 1.5px solid var(--ink-2); border-radius: 10px; background: var(--paper); color: var(--ink); }
 .explorable__check { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; cursor: pointer; }
 .explorable__check input { width: 20px; height: 20px; accent-color: var(--accent-fill); }
 .explorable__table { border-collapse: collapse; font-family: var(--font-mono); font-size: 14px; max-width: 360px; }
 .explorable__table caption { text-align: left; font-size: 13px; color: var(--ink-2); padding-bottom: var(--s1); }
 .explorable__table th, .explorable__table td { border-bottom: 1px solid var(--rule); padding: var(--s1) var(--s3); text-align: right; }
-.lectura { background: var(--paper-2); padding: var(--s3) var(--s4); border-radius: var(--radius-s); }
+.lectura { background: var(--paper-2); padding: var(--s3) var(--s4); border-radius: var(--radius-m); border-left: 3px solid var(--accent); }
 .lectura__h { font-family: var(--font-sans); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-text); margin: 0 0 var(--s1); }
 .lectura p:last-child { margin: 0; font-size: 0.95em; }
 
@@ -25,14 +28,15 @@
 .viz-label { font-family: var(--font-sans); font-size: 12px; fill: var(--ink-2); }
 .viz-label--strong { fill: var(--ink); font-weight: 600; font-size: 13px; }
 .viz-curve { fill: none; stroke: var(--ink); stroke-width: 2.5; }
-.viz-secant { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 6 5; transition: all 400ms ease-out; }
+.viz-secant { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 6 5; }
 .viz-secant--ghost { opacity: 0.45; stroke-width: 1.25; }
 .viz-tangent { stroke: var(--accent); stroke-width: 2.5; }
 .viz-point { fill: var(--ink); }
-.viz-handle { cursor: grab; outline: none; }
+.viz-handle { cursor: grab; outline: none; touch-action: none; }
 .viz-handle:active { cursor: grabbing; }
 .viz-handle__hit { fill: transparent; }
-.viz-handle__dot { fill: var(--accent); stroke: var(--paper); stroke-width: 2; }
+.viz-handle__dot { fill: var(--accent); stroke: var(--paper); stroke-width: 2.5; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.3)); }
+.viz-handle:hover .viz-handle__hit { fill: var(--accent); fill-opacity: 0.12; }
 .viz-handle:focus-visible .viz-handle__hit { stroke: var(--accent-text); stroke-width: 3; fill: var(--accent-tint); fill-opacity: 0.4; }
 
 /* Scrolly: narrative + sticky canvas (§5.4) */
@@ -138,3 +142,7 @@
 .explorable__num { max-width: 100%; min-width: 0; flex-wrap: wrap; }
 .explorable__num select { min-width: 0; max-width: 100%; }
 .mini-table { display: block; overflow-x: auto; max-width: 100%; }
+
+/* Sliders: a thicker track and a big thumb that is easy to grab on a phone */
+.explorable input[type="range"] { accent-color: var(--accent-fill); width: 100%; min-height: 32px; cursor: pointer; }
+.explorable__slider { display: grid; gap: 2px; min-width: min(100%, 220px); flex: 1 1 220px; }

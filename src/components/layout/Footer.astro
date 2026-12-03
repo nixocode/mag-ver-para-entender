@@ -1,14 +1,35 @@
 ---
 import { course } from '@/config/course';
+import Logo from '../ui/Logo.astro';
+const cols = [
+  { h: 'Estudiar', ls: [['/temas/', 'Temas'], ['/ejercicios/', 'Banco de ejercicios'], ['/metodo/', 'Método'], ['/examen/', 'Simulacro de examen']] },
+  { h: 'Consultar', ls: [['/formulario/', 'Formulario (notación del examen)'], ['/glosario/', 'Glosario'], ['/buscar/', 'Buscar'], ['/progreso/', 'Tu progreso']] },
+  { h: 'El proyecto', ls: [['/acerca/', 'Acerca de'], ['/acerca/#preguntas', 'Preguntas abiertas'], ['/acerca/#errata', '¿Has visto un error?']] },
+];
 ---
 <footer class="site-footer">
-  <div class="container ui">
-    <p><strong>Recurso de estudio creado por estudiantes. No es material oficial de EAE Business School.</strong></p>
-    <p>Basado en las sesiones del {course.profesor}. Libro base: Haeussler, Paul y Wood, <em>Matemáticas para administración y economía</em>, 12.ª ed. Las cifras de los casos de empresa son ilustrativas.</p>
-    <p><a href="/acerca/">Acerca de</a> · <a href="/acerca/#preguntas">Preguntas abiertas</a> · <a href="/acerca/#errata">¿Has visto un error?</a> · <a href="/formulario/">Formulario (notación del examen)</a> · <a href="/progreso/">Tu progreso</a> · <a href="/glosario/">Glosario</a></p>
+  <div class="container ui site-footer__grid">
+    <div class="site-footer__about">
+      <a class="site-footer__brand" href="/"><Logo size={28} /> {course.sitio}</a>
+      <p><strong>Recurso de estudio creado por estudiantes. No es material oficial de EAE Business School.</strong></p>
+      <p>Basado en las sesiones del {course.profesor}. Libro base: Haeussler, Paul y Wood, <em>Matemáticas para administración y economía</em>, 12.ª ed. Las cifras de los casos de empresa son ilustrativas.</p>
+    </div>
+    {cols.map((c) => (
+      <nav aria-label={c.h}>
+        <p class="site-footer__h">{c.h}</p>
+        <ul>{c.ls.map(([h, t]) => <li><a href={h}>{t}</a></li>)}</ul>
+      </nav>
+    ))}
   </div>
 </footer>
 <style>
-  .site-footer { border-top: 1px solid var(--rule); margin-top: var(--s9); padding-block: var(--s6); color: var(--ink-2); }
-  .site-footer p { font-size: 14px; max-width: 80ch; }
+  .site-footer { border-top: 1px solid var(--rule); margin-top: var(--s9); padding-block: var(--s7) var(--s6); color: var(--ink-2); background: var(--paper-2); }
+  .site-footer__grid { display: grid; gap: var(--s6); grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 820px) { .site-footer__grid { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); } }
+  .site-footer p { font-size: 14px; max-width: 60ch; }
+  .site-footer__brand { display: inline-flex; align-items: center; gap: 10px; font: 600 18px var(--font-serif); color: var(--ink); text-decoration: none; margin-bottom: var(--s3); }
+  .site-footer__h { font-weight: 600; color: var(--ink); text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px !important; margin-bottom: var(--s2); }
+  .site-footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+  .site-footer li a { display: inline-flex; min-height: 32px; align-items: center; font-size: 14px; color: var(--ink-2); text-decoration: none; }
+  .site-footer li a:hover { color: var(--accent-text); text-decoration: underline; }
 </style>

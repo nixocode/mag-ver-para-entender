@@ -5,18 +5,36 @@ import PropuestoBadge from '@/components/method/PropuestoBadge.astro';
 import '@/components/method/step-reveal.css';
 import '@/components/exercise/ejercicio.css';
 import { getCollection } from 'astro:content';
+import TemaGlyph from '@/components/ui/TemaGlyph.astro';
+import { temas } from '@/config/course';
+import { leccionDe } from '@/lib/site';
+import { leccionHref } from '@/lessons';
 export async function getStaticPaths() {
   return (await getCollection('ejercicios')).map((e) => ({ params: { id: e.data.id }, props: { e: e.data } }));
 }
 const { e } = Astro.props;
+const l = leccionDe(e);
+const tema = temas.find((t) => t.n === e.tema)!;
 ---
 <Base title={`Ejercicio ${e.id}`} description={e.enunciado.slice(0, 150)}>
-  <div class="container narrative-wide">
+  <div class="container narrative-wide" style={`--tema: var(--t${e.tema}); --tema-tint: var(--t${e.tema}-tint)`}>
     <p class="ui"><a href="/ejercicios/">← Todos los ejercicios</a></p>
-    <h1>Ejercicio {e.id}</h1>
-    <p class="ui">Tema {e.tema} · {e.leccion}</p>
+    <div class="ej-head glyph-host">
+      <div>
+        <h1>Ejercicio {e.id}</h1>
+        <p class="ui ej-head__meta"><a href={`/temas/${e.tema}/`}>Tema {e.tema} · {tema.titulo}</a>{l && <> · <a href={leccionHref(l)}>{l.titulo}</a></>}</p>
+      </div>
+      <TemaGlyph n={e.tema} vivo class="ej-head__glyph" />
+    </div>
     {e.propuesto && <PropuestoBadge />}
     <Ejercicio client:load e={e} />
   </div>
 </Base>
-<style>.narrative-wide { max-width: 860px; padding-block: var(--s6); }</style>
+<style>
+  .narrative-wide { max-width: 860px; padding-block: var(--s6); }
+  .ej-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); }
+  .ej-head h1 { margin-bottom: var(--s2); }
+  .ej-head__meta { color: var(--ink-2); }
+  .ej-head :global(.ej-head__glyph) { width: 140px; height: 70px; flex: none; }
+  @media (max-width: 560px) { .ej-head :global(.ej-head__glyph) { display: none; } }
+</style>

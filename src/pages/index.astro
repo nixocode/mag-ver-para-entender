@@ -5,18 +5,9 @@ import '@/viz/core/explorable.css';
 import { course, temas } from '@/config/course';
 import { leccionesDe, leccionHref, lecciones } from '@/lessons';
 import { ejercicios, gradable } from '@/lib/site';
+import TemaGlyph from '@/components/ui/TemaGlyph.astro';
 const ejs = await ejercicios();
 const idsDe = (n: number) => ejs.filter((e) => e.tema === n && gradable(e)).map((e) => e.id).join(' ');
-const mini: Record<number, string> = {
-  1: '<line x1="8" y1="34" x2="112" y2="34"/><g class="mv-a mv-zoom">' + [16, 32, 48, 64, 80, 96].map((x) => `<line x1="${x}" y1="28" x2="${x}" y2="40"/>`).join('') + '<circle cx="56" cy="34" r="4" class="mv-f"/></g>',
-  2: '<rect x="42" y="16" width="36" height="28" rx="4"/><path d="M8 30h28M84 30h28" /><circle class="mv-a mv-slide mv-f" cx="14" cy="30" r="4"/>',
-  3: '<path d="M8 50 Q 40 46 56 30 T 112 10"/><circle cx="56" cy="30" r="4.5" class="mv-hole"/>',
-  4: '<path d="M8 52 Q 60 52 112 8"/><g class="mv-a mv-rot"><line x1="28" y1="44" x2="96" y2="24"/></g><circle cx="62" cy="34" r="3.5" class="mv-f"/>',
-  5: '<path d="M10 10 Q 60 90 110 10"/><circle class="mv-a mv-roll mv-f" cx="22" cy="22" r="5"/>',
-  6: '<path d="M8 50 Q 60 0 112 30"/><g class="mv-a mv-fill">' + [14, 30, 46, 62, 78, 94].map((x, i) => `<rect x="${x}" y="${[40, 28, 20, 18, 20, 26][i]}" width="14" height="${50 - [40, 28, 20, 18, 20, 26][i]}" class="mv-r"/>`).join('') + '</g><line x1="8" y1="50" x2="112" y2="50"/>',
-  7: '<g class="mv-a mv-spin"><ellipse cx="60" cy="30" rx="44" ry="18"/><ellipse cx="60" cy="30" rx="28" ry="11"/><ellipse cx="60" cy="30" rx="12" ry="5"/></g>',
-  8: '<g class="mv-a mv-reduce"><rect x="20" y="10" width="80" height="9" class="mv-r"/><rect x="20" y="25" width="80" height="9" class="mv-r mv-r2"/><rect x="20" y="40" width="80" height="9" class="mv-r mv-r3"/></g>',
-};
 const nodos = [
   { n: 1, x: 70, y: 50, t: 'Álgebra' }, { n: 2, x: 210, y: 50, t: 'Funciones' }, { n: 3, x: 350, y: 50, t: 'Límites' }, { n: 4, x: 490, y: 50, t: 'Derivada' },
   { n: 5, x: 630, y: 50, t: 'Optimización' }, { n: 8, x: 210, y: 180, t: 'Matrices' }, { n: 7, x: 420, y: 180, t: 'Lagrange' }, { n: 6, x: 630, y: 180, t: 'Integral' },
@@ -25,22 +16,31 @@ const aristas: [number, number, string?][] = [[1, 2], [2, 3], [3, 4], [4, 5], [4
 const pos = (n: number) => nodos.find((d) => d.n === n)!;
 ---
 <Base title="Inicio">
-  <section class="container hero">
-    <p class="eyebrow">{course.nombre}</p>
-    <h1>Ver para entender. Arrastra Q hasta P… <span class="hero__end">y eso es una derivada.</span></h1>
-    <SecanteTangente client:visible titulo="f(x) = x², P = (1, 1)" />
-    <p class="hero__lead">Una web para estudiar MAG viendo cada idea y llevándola después al papel, como en el examen: {lecciones.length} sesiones, 58 explorables y {ejs.length} ejercicios con pistas.</p>
-    <div class="hero__cta"><a class="btn btn--primary" href="/temas/1/">Empezar por el Tema 1</a><a class="btn" href="/temas/">Ir a mi tema</a></div>
+  <section class="hero">
+    <div class="container hero__grid">
+      <div class="hero__copy">
+        <p class="eyebrow">{course.nombre}</p>
+        <h1>Ver para entender. <span class="hero__end">Arrastra Q hasta P… y eso es una derivada.</span></h1>
+        <p class="hero__lead">Estudia MAG viendo cada idea antes de llevarla al papel, como en el examen.</p>
+        <div class="hero__cta"><a class="btn btn--primary btn--lg" href="/temas/1/">Empezar por el Tema 1 <span aria-hidden="true">→</span></a><a class="btn btn--lg" href="/temas/">Ir a mi tema</a></div>
+        <ul class="hero__stats ui" aria-label="Contenido">
+          <li><strong>{lecciones.length}</strong> sesiones</li>
+          <li><strong>58</strong> explorables</li>
+          <li><strong>{ejs.length}</strong> ejercicios con pistas</li>
+        </ul>
+      </div>
+      <div class="hero__viz"><SecanteTangente client:load titulo="f(x) = x², P = (1, 1)" compact /></div>
+    </div>
   </section>
 
   <section class="container" aria-labelledby="h-temas">
     <h2 id="h-temas">Los 8 temas</h2>
     <ol class="tiles">
       {temas.map((t) => (
-        <li class="tile" style={`--c: var(--t${t.n}); --tx: var(--t${t.n}-text)`} data-ids={idsDe(t.n)}>
+        <li class="tile glyph-host" style={`--c: var(--t${t.n}); --tx: var(--t${t.n}-text); --glyph-bg: var(--paper)`} data-ids={idsDe(t.n)}>
           <div class="tile__top">
             <span class="tile__n">{t.n}</span>
-            <svg class="tile__mv" viewBox="0 0 120 60" aria-hidden="true" set:html={mini[t.n]} />
+            <TemaGlyph n={t.n} class="tile__mv" />
             <svg class="ring" viewBox="0 0 36 36" role="img" aria-label="Progreso del tema"><circle cx="18" cy="18" r="15" class="ring__bg" /><circle cx="18" cy="18" r="15" class="ring__fg" pathLength="100" stroke-dasharray="0 100" /><text x="18" y="22" text-anchor="middle" class="ring__t">0%</text></svg>
           </div>
           <a class="tile__t" href={`/temas/${t.n}/`}>{t.titulo}</a>
@@ -69,8 +69,8 @@ const pos = (n: number) => nodos.find((d) => d.n === n)!;
     <h2 id="h-cuenta">Cuenta atrás</h2>
     <p class="cuenta__big"><span data-dias>—</span> <span class="cuenta__u">días</span></p>
     <p class="ui">{course.examenFinal.etiqueta}</p>
-    <details class="plan">
-      <summary>Plan de estudio hasta el examen</summary>
+    <details class="plan card">
+      <summary><span>Plan de estudio hasta el examen</span><span class="plan__chev" aria-hidden="true">▾</span></summary>
       <p>Reparte las sesiones que te quedan entre los días disponibles y deja los últimos días para simulacros. Marca tu punto de partida:</p>
       <label class="ui">Empiezo por el tema <select data-desde>{temas.map((t) => <option value={t.n}>{t.n}</option>)}</select></label>
       <ol class="plan__list" data-plan></ol>
@@ -80,9 +80,9 @@ const pos = (n: number) => nodos.find((d) => d.n === n)!;
   <section class="container" aria-labelledby="h-como">
     <h2 id="h-como">Cómo estudiar con esta web</h2>
     <ol class="pasos">
-      <li><span class="pasos__n">1</span><strong>Ver.</strong> Juega con el explorable hasta que la idea «se vea». Cada uno dice qué probar.</li>
-      <li><span class="pasos__n">2</span><strong>Hacer en papel.</strong> Los ejercicios con el icono de papel se resuelven a mano, como en el examen.</li>
-      <li><span class="pasos__n">3</span><strong>Comprobar.</strong> Pide pistas solo si las necesitas, comprueba el resultado y mira la otra vía.</li>
+      <li><svg class="pasos__ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 24s7-13 20-13 20 13 20 13-7 13-20 13S4 24 4 24z"/><circle cx="24" cy="24" r="6"/></svg><span class="pasos__n">1</span><strong>Ver.</strong> Juega con el explorable hasta que la idea «se vea». Cada uno dice qué probar.</li>
+      <li><svg class="pasos__ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 6h20l8 8v28H10z"/><path d="M30 6v8h8M16 22h16M16 29h16M16 36h10"/></svg><span class="pasos__n">2</span><strong>Hacer en papel.</strong> Los ejercicios con el icono de papel se resuelven a mano, como en el examen.</li>
+      <li><svg class="pasos__ic" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18"/><path d="M15 25l6 6 12-13"/></svg><span class="pasos__n">3</span><strong>Comprobar.</strong> Pide pistas solo si las necesitas, comprueba el resultado y mira la otra vía.</li>
     </ol>
   </section>
 </Base>
@@ -129,63 +129,66 @@ const pos = (n: number) => nodos.find((d) => d.n === n)!;
   }
 </script>
 <style>
-  .hero { padding-block: var(--s7) var(--s5); }
-  .hero h1 { max-width: 22ch; }
-  .hero__end { color: var(--accent-text); }
-  .hero__lead { max-width: 60ch; }
-  .hero__cta { display: flex; flex-wrap: wrap; gap: var(--s3); }
+  .hero { position: relative; padding-block: var(--s7) var(--s6); overflow: hidden; }
+  .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(var(--grid-paper) 1px, transparent 1px), linear-gradient(90deg, var(--grid-paper) 1px, transparent 1px); background-size: 28px 28px; mask-image: radial-gradient(ellipse 80% 70% at 70% 40%, #000 30%, transparent 75%); -webkit-mask-image: radial-gradient(ellipse 80% 70% at 70% 40%, #000 30%, transparent 75%); }
+  .hero__grid { display: grid; gap: var(--s6); align-items: center; }
+  @media (min-width: 1000px) { .hero__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s7); } }
+  .hero h1 { max-width: 16ch; font-size: clamp(40px, 5.4vw, 68px); letter-spacing: -0.015em; line-height: 1.04; }
+  .hero__end { display: block; color: var(--accent-text); font-size: 0.62em; letter-spacing: 0; margin-top: var(--s3); line-height: 1.15; }
+  .hero__lead { font-size: 1.1em; color: var(--ink-2); max-width: 40ch; }
+  .hero__cta { display: flex; flex-wrap: wrap; gap: var(--s3); margin-bottom: var(--s5); }
+  :global(.btn--lg) { min-height: 50px; padding: 0 var(--s5); font-size: 16px; }
+  .hero__stats { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .hero__stats li { background: var(--paper); border: 1px solid var(--rule); border-radius: 999px; padding: 4px 12px; color: var(--ink-2); font-size: 14px; }
+  .hero__stats strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .hero__viz :global(.explorable) { margin: 0; box-shadow: var(--shadow-2); }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__copy > * { animation: rise 600ms var(--ease) both; }
+    .hero__copy > :nth-child(2) { animation-delay: 60ms; } .hero__copy > :nth-child(3) { animation-delay: 120ms; } .hero__copy > :nth-child(4) { animation-delay: 180ms; } .hero__copy > :nth-child(5) { animation-delay: 240ms; }
+    .hero__viz { animation: rise 700ms 120ms var(--ease) both; }
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
   .tiles { list-style: none; padding: 0; display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
-  .tile { border-top: 4px solid var(--c); padding: var(--s4); background: var(--paper-2); display: grid; gap: var(--s1); align-content: start; }
+  .tile { position: relative; border: 1px solid var(--rule); border-top: 4px solid var(--c); border-radius: var(--radius-m); padding: var(--s4); background: var(--paper); box-shadow: var(--shadow-1); display: grid; gap: var(--s1); align-content: start; transition: transform 200ms var(--ease), box-shadow 200ms var(--ease); }
+  .tile:hover, .tile:focus-within { transform: translateY(-3px); box-shadow: var(--shadow-2); }
   .tile__top { display: flex; align-items: center; gap: var(--s3); }
   .tile__n { font-family: var(--font-serif); font-size: 40px; font-weight: 600; color: var(--tx); line-height: 1; }
-  .tile__mv { width: 84px; height: 42px; flex: 1; fill: none; stroke: var(--c); stroke-width: 2.2; stroke-linecap: round; }
-  .tile__mv :global(.mv-f) { fill: var(--c); }
-  .tile__mv :global(.mv-hole) { fill: var(--paper-2); }
-  .tile__mv :global(.mv-r) { fill: color-mix(in srgb, var(--c) 35%, transparent); stroke-width: 1.2; }
+  .tile :global(.tile__mv) { width: 84px; height: 42px; flex: 1; }
   .ring { width: 40px; height: 40px; transform: rotate(-90deg); flex: none; }
   .ring__bg { fill: none; stroke: var(--rule); stroke-width: 4; }
-  .ring__fg { fill: none; stroke: var(--c); stroke-width: 4; stroke-linecap: round; }
+  .ring__fg { fill: none; stroke: var(--c); stroke-width: 4; stroke-linecap: round; transition: stroke-dasharray 600ms var(--ease); }
   .ring__t { transform: rotate(90deg); transform-origin: 18px 18px; font: 600 9px var(--font-sans); fill: var(--ink-2); }
-  .tile__t { font-weight: 600; font-size: 1.1em; color: var(--ink); }
+  .tile__t { font-weight: 600; font-size: 1.1em; color: var(--ink); text-decoration: none; }
+  .tile__t::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  .tile__t:hover { text-decoration: underline; }
   .tile__p { color: var(--ink-2); font-size: 0.9em; }
   .tile .chip { justify-self: start; }
-  .tile__links { list-style: none; padding: 0; margin: var(--s2) 0 0; font-size: 14px; border-top: 1px solid var(--rule); }
+  .tile__links { position: relative; z-index: 1; list-style: none; padding: 0; margin: var(--s2) 0 0; font-size: 14px; border-top: 1px solid var(--rule); }
   .tile__links li { padding-top: var(--s1); }
+  .tile__links a { color: var(--ink-2); text-decoration: none; }
+  .tile__links a:hover { color: var(--tx); text-decoration: underline; }
   .note { color: var(--ink-2); font-size: 13px; }
-  @media (prefers-reduced-motion: no-preference) {
-    .tile:hover :global(.mv-a), .tile:focus-within :global(.mv-a) { animation: 2.4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
-    .tile:hover :global(.mv-zoom), .tile:focus-within :global(.mv-zoom) { animation-name: mvzoom; }
-    .tile:hover :global(.mv-slide), .tile:focus-within :global(.mv-slide) { animation-name: mvslide; }
-    .tile:hover :global(.mv-rot), .tile:focus-within :global(.mv-rot) { animation-name: mvrot; }
-    .tile:hover :global(.mv-roll), .tile:focus-within :global(.mv-roll) { animation-name: mvroll; }
-    .tile:hover :global(.mv-fill), .tile:focus-within :global(.mv-fill) { animation-name: mvfill; transform-origin: bottom; }
-    .tile:hover :global(.mv-spin), .tile:focus-within :global(.mv-spin) { animation-name: mvspin; animation-timing-function: linear; }
-    .tile:hover :global(.mv-reduce) :global(.mv-r2), .tile:focus-within :global(.mv-reduce) :global(.mv-r2) { animation: mvred 2.4s ease-in-out infinite alternate; }
-    .tile:hover :global(.mv-reduce) :global(.mv-r3), .tile:focus-within :global(.mv-reduce) :global(.mv-r3) { animation: mvred2 2.4s ease-in-out infinite alternate; }
-  }
-  @keyframes mvzoom { to { transform: scale(1.6); } }
-  @keyframes mvslide { to { transform: translateX(92px); } }
-  @keyframes mvrot { from { transform: rotate(-25deg); } to { transform: rotate(20deg); } }
-  @keyframes mvroll { 0% { transform: translate(0, 0); } 100% { transform: translate(38px, 26px); } }
-  @keyframes mvfill { from { transform: scaleY(0.2); } to { transform: scaleY(1); } }
-  @keyframes mvspin { to { transform: rotate(360deg); } }
-  @keyframes mvred { to { transform: translateX(26px) scaleX(0.66); } }
-  @keyframes mvred2 { to { transform: translateX(52px) scaleX(0.33); } }
   .mapa-wrap { overflow-x: auto; }
   .mapa { min-width: 560px; width: 100%; max-width: 900px; height: auto; }
   .mapa__e { stroke: var(--ink-2); stroke-width: 1.6; }
   .mapa__head { fill: var(--ink-2); }
   .mapa__lab { font: 600 12px var(--font-sans); fill: var(--ink-2); }
-  .mapa__n rect { fill: var(--paper); stroke: var(--c); stroke-width: 2.5; }
+  .mapa__n rect { fill: var(--paper); stroke: var(--c); stroke-width: 2.5; transition: fill 150ms, stroke-width 150ms; }
   .mapa__num { font: 600 11px var(--font-sans); fill: var(--ink-2); letter-spacing: 0.04em; text-transform: uppercase; }
   .mapa__t { font: 600 14px var(--font-sans); fill: var(--ink); }
   .mapa a:hover rect, .mapa a:focus rect { fill: var(--paper-2); stroke-width: 4; }
   .cuenta__big { font-family: var(--font-serif); font-size: 64px; font-weight: 600; line-height: 1; margin: 0; color: var(--accent-text); }
   .cuenta__u { font-size: 24px; color: var(--ink-2); }
-  .plan summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+  .plan { padding: 0 var(--s4); margin-top: var(--s4); max-width: 820px; }
+  .plan summary { cursor: pointer; font-weight: 600; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: var(--s3); list-style: none; }
+  .plan summary::-webkit-details-marker { display: none; }
+  .plan__chev { transition: transform 200ms var(--ease); color: var(--ink-2); }
+  .plan[open] .plan__chev { transform: rotate(180deg); }
+  .plan[open] { padding-bottom: var(--s4); }
   .plan__list li { margin-bottom: var(--s2); }
   .plan select { font: inherit; min-height: 36px; }
   .pasos { list-style: none; padding: 0; display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
-  .pasos li { background: var(--paper-2); padding: var(--s4); }
-  .pasos__n { display: block; font-family: var(--font-serif); font-size: 36px; font-weight: 600; color: var(--accent-text); line-height: 1; margin-bottom: var(--s2); }
+  .pasos li { background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius-m); box-shadow: var(--shadow-1); padding: var(--s5); }
+  .pasos__ic { width: 40px; height: 40px; fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; margin-bottom: var(--s2); display: block; }
+  .pasos__n { display: none; font-family: var(--font-serif); font-size: 36px; font-weight: 600; color: var(--accent-text); line-height: 1; margin-bottom: var(--s2); }
 </style>

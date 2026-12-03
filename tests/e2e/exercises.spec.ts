@@ -16,6 +16,7 @@ for (const e of seed) {
     page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
     page.on('pageerror', (x) => errs.push(x.message));
     await page.goto(`/ejercicios/${e.id}/`);
+    await page.locator('astro-island:not([ssr]) article.ejercicio').waitFor(); // hydrated: buttons respond
     const ej = page.locator('article.ejercicio');
     await ej.getByRole('button', { name: 'Necesito una pista' }).click();
     for (let i = 2; i <= 3; i++) await ej.getByRole('button', { name: new RegExp(`^Pista ${i} ·`) }).click();

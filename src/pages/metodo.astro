@@ -93,7 +93,7 @@ const H = mathHtml;
             <div class="ficha__ej">
               <p><strong>Ejemplo.</strong> <span set:html={H(p.ej.enunciado)} /></p>
               <StepReveal client:visible pasos={p.ej.pasos} />
-              <p class="ui"><strong>Resultado:</strong> {p.ej.resultado}</p>
+              <p class="ui"><strong>Resultado:</strong> <span set:html={H(p.ej.resultado)} /></p>
             </div>
           </div>
           {p.viz && <details class="ficha__viz"><summary>Verlo en un explorable</summary><Viz id={p.viz} tema={p.tema} /></details>}

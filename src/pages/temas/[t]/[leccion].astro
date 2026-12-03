@@ -56,7 +56,7 @@ let nEj = 0;
 ---
 <Base title={`${l.titulo} · Tema ${l.tema}`} description={l.subtitulo}>
   <div style={`--tema: var(--t${l.tema}); --tema-tint: var(--t${l.tema}-tint)`}>
-    <LessonHero titulo={l.titulo} subtitulo={l.subtitulo} tema={l.tema} sesion={l.sesion} minutos={l.minutos} explorables={vizDe(l).length} ejercicios={ejercicios.length} propuesto={l.propuesto} />
+    <LessonHero titulo={l.titulo} subtitulo={l.subtitulo} tema={l.tema} sesion={l.sesion} minutos={l.minutos} explorables={vizDe(l).length} ejercicios={ejercicios.length} ejemplos={l.bloques.flatMap((b) => b.items).filter((it) => it.k === 'ejemplo' || it.k === 'ejemplo2').length} propuesto={l.propuesto} />
     <div class="container leccion">
       <nav class="ui migas" aria-label="Ruta"><a href="/temas/">Temas</a> › <a href={`/temas/${l.tema}/`}>Tema {l.tema} · {tema.titulo}</a> › <span aria-current="page">Sesión {l.sesion}</span></nav>
       {l.propuesto && <PropuestoBadge />}

@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import type { EjercicioT } from '@/content/schemas';
-import { comprobar, type Veredicto } from '@/lib/check';
+import type { Veredicto } from '@/lib/check';
 import { mathHtml } from '@/lib/math';
 import { leer, guardar, type Registro } from '@/lib/progress';
 import { promptSocratico } from '@/lib/prompt';
@@ -23,8 +23,9 @@ export default function Ejercicio({ e }: { e: EjercicioT }) {
   const update = (p: Partial<Registro>) => setReg((r) => { const n = { ...r, ...p }; guardar(e.id, n); return n; });
 
   const pista = () => { setPapel(true); update({ pistasUsadas: Math.min(3, reg.pistasUsadas + 1), estado: reg.estado === 'sin-empezar' ? 'en-papel' : reg.estado }); };
-  const onCheck = (ev: React.FormEvent) => {
+  const onCheck = async (ev: React.FormEvent) => {
     ev.preventDefault();
+    const { comprobar } = await import('@/lib/check'); // mathjs loads on the first check, not with the page
     const v = comprobar(input, e.respuesta, e.diagnosticos, { primitiva: e.tema === 6 && /∫/.test(e.enunciado) });
     setVer(v);
     update({ intentos: reg.intentos + 1, estado: v.ok ? (reg.pistasUsadas === 0 ? 'resuelto-sin-pistas' : 'comprobado') : reg.estado === 'sin-empezar' ? 'en-papel' : reg.estado });
@@ -63,7 +64,7 @@ export default function Ejercicio({ e }: { e: EjercicioT }) {
           </section>
 
           {r.tipo !== 'abierta' ? (
-            <form className="ejercicio__check" onSubmit={onCheck}>
+            <form className="ejercicio__check" onSubmit={onCheck} onFocus={() => { void import('@/lib/check'); }}>
               <label htmlFor={`${uid}-in`} className="ui"><strong>Comprobar resultado</strong>{r.tipo === 'numero' && r.unidades ? ` (${r.unidades})` : ''}</label>
               <div className="row">
                 {r.tipo === 'opcion' ? (

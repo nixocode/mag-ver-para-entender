@@ -1,10 +1,11 @@
 ---
+import { mathHtml } from '@/lib/math';
 interface Props { items?: string[] }
 const { items } = Astro.props;
 ---
 <div class="en-la-practica">
   <p class="en-la-practica__h">¿Qué significa en la práctica?</p>
-  {items ? <ul>{items.map((t) => <li>{t}</li>)}</ul> : <slot />}
+  {items ? <ul>{items.map((t) => <li set:html={mathHtml(t)} />)}</ul> : <slot />}
 </div>
 <style>
   .en-la-practica { max-width: var(--narrative); margin-block: var(--s5); }

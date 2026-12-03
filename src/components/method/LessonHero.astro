@@ -1,25 +1,40 @@
 ---
 import PropuestoBadge from './PropuestoBadge.astro';
-interface Props { titulo: string; subtitulo: string; tema: number; sesion: number; minutos?: number; explorables?: number; ejercicios?: number; propuesto?: boolean }
-const { titulo, subtitulo, tema, sesion, minutos, explorables, ejercicios, propuesto = false } = Astro.props;
+import TemaGlyph from '../ui/TemaGlyph.astro';
+interface Props { titulo: string; subtitulo: string; tema: number; sesion: number; minutos?: number; explorables?: number; ejercicios?: number; ejemplos?: number; propuesto?: boolean }
+const { titulo, subtitulo, tema, sesion, minutos, explorables, ejercicios, ejemplos, propuesto = false } = Astro.props;
 ---
-<header class="lesson-hero">
+<header class="lesson-hero" style={`--c: var(--t${tema}); --tx: var(--t${tema}-text); --tint: var(--t${tema}-tint)`}>
   <div class="container lesson-hero__inner">
-    <p class="lesson-hero__eyebrow">Matemáticas aplicadas a la gestión · Tema {tema} · Sesión {sesion}</p>
-    <h1 class="lesson-hero__title">{titulo}</h1>
-    <p class="lesson-hero__sub">{subtitulo}</p>
-    <ul class="lesson-hero__meta ui" aria-label="Datos de la sesión">
-      {minutos && <li>≈ {minutos} min</li>}
-      {explorables !== undefined && <li>{explorables} explorables</li>}
-      {ejercicios !== undefined && <li>{ejercicios} ejercicios</li>}
-    </ul>
-    {propuesto && <PropuestoBadge onAccent />}
+    <div class="lesson-hero__copy">
+      <p class="lesson-hero__eyebrow"><span class="lesson-hero__pill">Tema {tema}</span> Sesión {sesion} · Matemáticas aplicadas a la gestión</p>
+      <h1 class="lesson-hero__title">{titulo}</h1>
+      <p class="lesson-hero__sub">{subtitulo}</p>
+      <ul class="lesson-hero__meta ui" aria-label="Datos de la sesión">
+        {minutos && <li><span aria-hidden="true">◷</span> ≈ {minutos} min</li>}
+        {explorables ? <li><span aria-hidden="true">◎</span> {explorables} explorables</li> : null}
+        {ejemplos ? <li><span aria-hidden="true">✎</span> {ejemplos} {ejemplos === 1 ? 'ejemplo resuelto' : 'ejemplos resueltos'}</li> : null}
+        {ejercicios ? <li><span aria-hidden="true">▢</span> {ejercicios} {ejercicios === 1 ? 'ejercicio' : 'ejercicios'}</li> : null}
+      </ul>
+      {propuesto && <PropuestoBadge />}
+    </div>
+    <div class="lesson-hero__art" aria-hidden="true"><span class="lesson-hero__num">{tema}</span><TemaGlyph n={tema} vivo class="lesson-hero__glyph" /></div>
   </div>
 </header>
 <style>
-  .lesson-hero { background: var(--accent-fill); color: var(--on-accent); padding-block: var(--s7) var(--s6); }
-  .lesson-hero__eyebrow { font-family: var(--font-sans); font-weight: 600; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 var(--s4); }
-  .lesson-hero__title { color: var(--on-accent); max-width: 20ch; font-variation-settings: "opsz" 60; }
-  .lesson-hero__sub { font-style: italic; font-size: 1.1em; max-width: 52ch; }
-  .lesson-hero__meta { display: flex; flex-wrap: wrap; gap: var(--s4); list-style: none; padding: 0; margin: var(--s5) 0 0; border-top: 1px solid currentColor; padding-top: var(--s3); }
+  .lesson-hero { position: relative; overflow: hidden; color: var(--ink); background: var(--tint); border-bottom: 1px solid color-mix(in srgb, var(--c) 30%, var(--rule)); padding-block: var(--s7) var(--s6); --glyph-bg: var(--tint); }
+  .lesson-hero::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(color-mix(in srgb, var(--c) 12%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--c) 12%, transparent) 1px, transparent 1px); background-size: 28px 28px; mask-image: linear-gradient(90deg, transparent 20%, #000 75%); -webkit-mask-image: linear-gradient(90deg, transparent 20%, #000 75%); }
+  .lesson-hero__inner { position: relative; display: grid; gap: var(--s5); align-items: center; }
+  @media (min-width: 900px) { .lesson-hero__inner { grid-template-columns: minmax(0, 1fr) 300px; } }
+  .lesson-hero__eyebrow { font-family: var(--font-sans); font-weight: 600; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 var(--s4); color: var(--tx); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+  .lesson-hero__pill { background: var(--c); color: var(--paper); border-radius: 999px; padding: 3px 10px; letter-spacing: 0.06em; }
+  .lesson-hero__title { max-width: 22ch; font-variation-settings: "opsz" 60; letter-spacing: -0.01em; }
+  .lesson-hero__sub { font-style: italic; font-size: 1.1em; max-width: 52ch; color: var(--ink-2); }
+  .lesson-hero__meta { display: flex; flex-wrap: wrap; gap: var(--s2); list-style: none; padding: 0; margin: var(--s4) 0 0; }
+  .lesson-hero__meta li { background: var(--paper); border: 1px solid color-mix(in srgb, var(--c) 30%, var(--rule)); border-radius: 999px; padding: 4px 12px; font-size: 14px; color: var(--ink-2); }
+  .lesson-hero__meta span { color: var(--tx); margin-right: 2px; }
+  .lesson-hero__art { position: relative; display: none; place-items: center; height: 200px; }
+  @media (min-width: 900px) { .lesson-hero__art { display: grid; } }
+  .lesson-hero__num { position: absolute; font: 600 220px/1 var(--font-serif); color: color-mix(in srgb, var(--c) 14%, transparent); }
+  .lesson-hero__art :global(.lesson-hero__glyph) { position: relative; width: 260px; height: 130px; stroke-width: 2.6; }
 </style>

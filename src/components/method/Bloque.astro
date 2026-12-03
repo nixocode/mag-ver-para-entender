@@ -1,4 +1,5 @@
 ---
+import { mathHtml } from '@/lib/math';
 interface Props { n: number; titulo: string; promesa?: string; id?: string }
 const { n, titulo, promesa, id = `bloque-${n}` } = Astro.props;
 ---
@@ -7,16 +8,16 @@ const { n, titulo, promesa, id = `bloque-${n}` } = Astro.props;
     <span class="bloque__n" aria-hidden="true">{n}</span>
     <div>
       <p class="eyebrow">Bloque {n}</p>
-      <h2 id={`${id}-h`}>{titulo}</h2>
-      {promesa && <p class="bloque__promesa">{promesa}</p>}
+      <h2 id={`${id}-h`} set:html={mathHtml(titulo)} />
+      {promesa && <p class="bloque__promesa" set:html={mathHtml(promesa)} />}
     </div>
   </header>
   <slot />
 </section>
 <style>
   .bloque { padding-block: var(--s7) var(--s5); }
-  .bloque__head { display: grid; grid-template-columns: auto 1fr; gap: var(--s5); align-items: start; border-top: 3px solid var(--accent); padding-top: var(--s5); margin-bottom: var(--s5); }
-  .bloque__n { font-family: var(--font-serif); font-weight: 600; font-size: 72px; line-height: 0.9; color: var(--accent); }
+  .bloque__head { display: grid; grid-template-columns: auto 1fr; gap: var(--s5); align-items: start; border-top: 3px solid var(--tema, var(--accent)); padding-top: var(--s5); margin-bottom: var(--s5); }
+  .bloque__n { font-family: var(--font-serif); font-weight: 600; font-size: 72px; line-height: 0.9; color: var(--tema, var(--accent)); }
   .bloque__promesa { color: var(--ink-2); font-style: italic; margin: 0; }
   .bloque h2 { margin-bottom: var(--s2); }
 </style>

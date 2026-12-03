@@ -135,3 +135,19 @@ test('phone menu opens and navigates', async ({ page }) => {
   await page.getByRole('navigation', { name: 'Principal (móvil)' }).getByRole('link', { name: 'Método' }).click();
   await expect(page).toHaveURL(/\/metodo\/$/);
 });
+
+test('worked example reveals one step at a time and uncovers the result at the end', async ({ page }) => {
+  await page.goto('/temas/2/funciones/');
+  const ej = page.locator('#ejemplo-1');
+  await ej.scrollIntoViewIfNeeded();
+  await page.waitForSelector('#ejemplo-1 astro-island:not([ssr])');
+  const steps = ej.locator('.step-reveal__step');
+  await expect(steps.nth(0)).toBeVisible();
+  await expect(steps.nth(1)).toBeHidden();
+  await expect(ej).toHaveAttribute('data-cubierto', '');
+  await ej.getByRole('button', { name: 'Siguiente paso' }).click();
+  await expect(steps.nth(1)).toBeVisible();
+  await ej.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(steps.last()).toBeVisible();
+  await expect(ej).not.toHaveAttribute('data-cubierto', '');
+});

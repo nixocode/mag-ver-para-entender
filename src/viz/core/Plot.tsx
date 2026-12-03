@@ -109,6 +109,15 @@ export default function Plot({ cfg, initial: init, controlled, compact }: { cfg:
     for (const q of cfg.params) if ('min' in q && typeof n[q.key] === 'number') n[q.key] = Math.round(Math.min(q.max, Math.max(q.min, n[q.key] as number)) / q.step) * q.step;
     return n;
   });
+  // Pointer drags fire faster than the screen refreshes: keep only the latest position and apply it once per frame.
+  const pending = useRef<Partial<P> | null>(null);
+  const raf = useRef(0);
+  const rect = useRef<DOMRect | null>(null);
+  useEffect(() => () => cancelAnimationFrame(raf.current), []);
+  const setSoon = (patch: Partial<P>) => {
+    pending.current = { ...(pending.current ?? {}), ...patch };
+    if (!raf.current) raf.current = requestAnimationFrame(() => { raf.current = 0; const q = pending.current; pending.current = null; if (q) set(q); });
+  };
   const animate = (seq: Partial<P>[], ms = 600) => {
     timers.current.forEach(clearTimeout); timers.current = [];
     const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -128,13 +137,13 @@ export default function Plot({ cfg, initial: init, controlled, compact }: { cfg:
     const iy = (py: number) => y0 + ((H - PAD.b - py) / (H - PAD.t - PAD.b)) * (y1 - y0);
     const clipId = `${uid}-c${pi}`;
     const path = (f: (x: number) => number, a = x0, b = x1, n = 320) => {
-      let d = ''; let pen = false; const lim = (y1 - y0) * 4;
+      let d = ''; let pen = false; let yp = NaN; const lim = (y1 - y0) * 4;
       for (let i = 0; i <= n; i++) {
         const x = a + ((b - a) * i) / n; const y = f(x);
-        if (!Number.isFinite(y) || y > y1 + lim || y < y0 - lim) { pen = false; continue; }
+        if (!Number.isFinite(y) || y > y1 + lim || y < y0 - lim) { pen = false; yp = NaN; continue; }
         // break on jumps (discontinuities)
-        if (pen && i > 0) { const yp = f(a + ((b - a) * (i - 1)) / n); if (Math.abs(y - yp) > (y1 - y0) * 0.5) pen = false; }
-        d += `${pen ? 'L' : 'M'}${sx(x).toFixed(1)},${sy(y).toFixed(1)}`; pen = true;
+        if (pen && Math.abs(y - yp) > (y1 - y0) * 0.5) pen = false;
+        d += `${pen ? 'L' : 'M'}${sx(x).toFixed(1)},${sy(y).toFixed(1)}`; pen = true; yp = y;
       }
       return d;
     };
@@ -148,10 +157,10 @@ export default function Plot({ cfg, initial: init, controlled, compact }: { cfg:
         <svg ref={(el) => { svgRefs.current[pi] = el; }} viewBox={`0 0 ${W} ${H}`} className="explorable__svg" role="group" aria-label={title ?? cfg.titulo} aria-describedby={`${uid}-lec`}
           onPointerMove={(e) => {
             const d = drag.current; const svg = svgRefs.current[pi]; if (!d || d.panel !== pi || !svg) return;
-            const r = svg.getBoundingClientRect(); const px = ((e.clientX - r.left) / r.width) * W; const py = ((e.clientY - r.top) / r.height) * H;
-            const patch: Partial<P> = { [d.h.x]: ix(px) }; if (d.h.y) patch[d.h.y] = iy(py); set(patch);
+            const r = rect.current ?? (rect.current = svg.getBoundingClientRect()); const px = ((e.clientX - r.left) / r.width) * W; const py = ((e.clientY - r.top) / r.height) * H;
+            const patch: Partial<P> = { [d.h.x]: ix(px) }; if (d.h.y) patch[d.h.y] = iy(py); setSoon(patch);
           }}
-          onPointerUp={() => { drag.current = null; }} onPointerLeave={() => { drag.current = null; }}>
+          onPointerUp={() => { drag.current = null; rect.current = null; }} onPointerCancel={() => { drag.current = null; rect.current = null; }}>
           <defs>
             <clipPath id={clipId}><rect x={PAD.l} y={PAD.t} width={W - PAD.l - PAD.r} height={H - PAD.t - PAD.b} /></clipPath>
             <pattern id={`${uid}-hatch`} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" className="viz-hatch-bg" /><line x1="0" y1="0" x2="0" y2="8" className="viz-hatch" /></pattern>
@@ -217,7 +226,7 @@ export default function Plot({ cfg, initial: init, controlled, compact }: { cfg:
             return (
               <g key={`h${hi}`} role="slider" tabIndex={0} aria-label={h.label} aria-valuemin={q?.min} aria-valuemax={q?.max} aria-valuenow={hx}
                 aria-valuetext={`${h.label}: ${fmt(hx)}${h.y ? `, ${fmt(hy)}` : ''}`} className="viz-handle" onKeyDown={onKey}
-                onPointerDown={(e) => { drag.current = { h, panel: pi }; (e.currentTarget as Element).setPointerCapture?.(e.pointerId); }}>
+                onPointerDown={(e) => { e.preventDefault(); drag.current = { h, panel: pi }; rect.current = svgRefs.current[pi]?.getBoundingClientRect() ?? null; (e.currentTarget as Element).setPointerCapture?.(e.pointerId); }}>
                 <circle cx={sx(hx)} cy={sy(hy)} r={22} className="viz-handle__hit" />
                 <circle cx={sx(hx)} cy={sy(hy)} r={8} className={`viz-handle__dot viz-handle__dot--${h.cls ?? 'accent'}`} />
               </g>

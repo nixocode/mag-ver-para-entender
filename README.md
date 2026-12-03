@@ -12,6 +12,7 @@ All eight temas are built (lessons, explorables, exercise bank, method cards, fo
 | `npm test` | unit tests (Vitest): answer checking, seed schema, explorable maths |
 | `npx playwright test --trace off` | e2e + axe (needs a build; starts `astro preview`) |
 | `npm run contrast` | WCAG contrast gate for the design tokens |
+| `node scripts/check-dist.mjs dist` | release check on the build: unrendered maths, secrets, personal paths, third-party hosts |
 | `npm run verify` | golden-answer verifier (`pip install sympy`); must stay green |
 | `npm run screenshots` | 1440/820/390 × light/dark screenshots into `screenshots/` (needs `astro preview` running) |
 | `python3 scripts/extract_slides.py "<course folder>" content-src/slides/` | extract deck text for private reference (`pip install python-pptx`); the folder is git-ignored and never published |

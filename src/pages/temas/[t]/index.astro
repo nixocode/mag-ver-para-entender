@@ -6,6 +6,7 @@ import '@/components/quiz/quiz.css';
 import { temas } from '@/config/course';
 import { leccionesDe, leccionHref, vizDe } from '@/lessons';
 import { mathHtml } from '@/lib/math';
+import TemaGlyph from '@/components/ui/TemaGlyph.astro';
 import { ejercicios, aQuiz, gradable } from '@/lib/site';
 export function getStaticPaths() { return temas.map((t) => ({ params: { t: String(t.n) }, props: { n: t.n } })); }
 const { n } = Astro.props as { n: number };
@@ -21,7 +22,8 @@ const H = mathHtml;
 ---
 <Base title={`Tema ${n} · ${tema.titulo}`} description={tema.promesa}>
   <div style={`--tema: var(--t${n}); --tema-tint: var(--t${n}-tint)`}>
-    <header class="tema-band">
+    <header class="tema-band" style={`--glyph-bg: var(--t${n}-tint)`}>
+      <TemaGlyph n={n} vivo class="tema-band__glyph" />
       <div class="container">
         <p class="ui"><a href="/temas/">Temas</a> / Tema {n}</p>
         <p class="tema-band__n" aria-hidden="true">{n}</p>
@@ -73,7 +75,10 @@ const H = mathHtml;
   </div>
 </Base>
 <style>
-  .tema-band { background: var(--tema-tint); border-bottom: 4px solid var(--tema); padding-block: var(--s6); }
+  .tema-band { position: relative; overflow: hidden; background: var(--tema-tint); border-bottom: 4px solid var(--tema); padding-block: var(--s6); }
+  .tema-band > .container { position: relative; }
+  .tema-band :global(.tema-band__glyph) { position: absolute; right: max(var(--s5), calc(50% - 560px)); top: 50%; width: min(38vw, 360px); height: auto; transform: translateY(-50%); stroke-width: 2.4; opacity: 0.9; }
+  @media (max-width: 760px) { .tema-band :global(.tema-band__glyph) { opacity: 0.25; } }
   .tema-band__n { font-family: var(--font-serif); font-size: 72px; font-weight: 600; line-height: 1; color: var(--tema); margin: var(--s3) 0 0; }
   .tema-band h1 { margin-top: var(--s2); }
   .tema-band__p { font-style: italic; font-size: 1.15em; }
@@ -81,7 +86,8 @@ const H = mathHtml;
   .obj li { min-width: 0; overflow-x: auto; }
   .obj { display: grid; gap: var(--s2) var(--s6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); padding-left: 1.2em; }
   .cards { list-style: none; padding: 0; display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
-  .card { border: 1px solid var(--rule); border-top: 4px solid var(--tema); padding: var(--s4); background: var(--paper); }
+  .card { border: 1px solid var(--rule); border-top: 4px solid var(--tema); border-radius: var(--radius-m); box-shadow: var(--shadow-1); padding: var(--s4); background: var(--paper); transition: box-shadow 200ms var(--ease), transform 200ms var(--ease); }
+  .card:hover { box-shadow: var(--shadow-2); transform: translateY(-2px); }
   .card h3 { margin: var(--s1) 0 var(--s2); font-size: 1.2em; }
   .card h3 a { color: var(--ink); }
   .card__sub { color: var(--ink-2); font-style: italic; }

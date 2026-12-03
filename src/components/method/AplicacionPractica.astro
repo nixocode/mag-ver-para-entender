@@ -1,10 +1,11 @@
 ---
+import { mathHtml } from '@/lib/math';
 interface Props { items: { pregunta: string; respuesta: string }[] }
 const { items } = Astro.props;
 ---
 <section class="aplicacion">
   <p class="eyebrow">Aplicación práctica</p>
-  <ol class="aplicacion__grid">{items.map((it, i) => <li class="aplicacion__card"><span class="aplicacion__n">{String(i + 1).padStart(2, '0')}</span><p class="aplicacion__q">{it.pregunta}</p><p>{it.respuesta}</p></li>)}</ol>
+  <ol class="aplicacion__grid">{items.map((it, i) => <li class="aplicacion__card"><span class="aplicacion__n">{String(i + 1).padStart(2, '0')}</span><p class="aplicacion__q" set:html={mathHtml(it.pregunta)} /><p set:html={mathHtml(it.respuesta)} /></li>)}</ol>
 </section>
 <style>
   .aplicacion__grid { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s4); }

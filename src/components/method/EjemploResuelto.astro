@@ -30,7 +30,10 @@ const tabs = [{ id: `${id}-principal`, label: 'Resolución' }, ...otrasVias.map(
       )}
     </div>
     <div class="ejemplo__side">
-      <Resultado><span set:html={mathHtml(resultado)} /></Resultado>
+      <div class="ejemplo__res">
+        <Resultado><span set:html={mathHtml(resultado)} /></Resultado>
+        <button type="button" class="ejemplo__peek btn btn--ghost" hidden>Ver el resultado</button>
+      </div>
       {interpretacion && (
         <div class="ejemplo__interp">
           <p class="eyebrow">{economica ? 'Interpretación económica' : 'Interpretación'}</p>
@@ -41,10 +44,27 @@ const tabs = [{ id: `${id}-principal`, label: 'Resolución' }, ...otrasVias.map(
   </div>
   {fuente && <p class="ejemplo__fuente ui">{fuente}</p>}
 </article>
+<script>
+  // Keep the result covered until the last step is shown (or the reader asks for it). Without JavaScript it is simply visible.
+  for (const art of document.querySelectorAll<HTMLElement>('.ejemplo')) {
+    if (art.dataset.wired) continue; art.dataset.wired = '1';
+    const btn = art.querySelector<HTMLButtonElement>('.ejemplo__peek');
+    const show = () => { art.removeAttribute('data-cubierto'); if (btn) btn.hidden = true; };
+    art.setAttribute('data-cubierto', ''); if (btn) { btn.hidden = false; btn.addEventListener('click', show); }
+    art.addEventListener('pasos', (e) => { const d = (e as CustomEvent<{ n: number; total: number }>).detail; if (d.n >= d.total) show(); });
+  }
+</script>
 <style>
-  .slide-card { border: 1px solid var(--rule); border-bottom: 3px solid var(--accent); background: var(--paper); padding: var(--s5); margin-block: var(--s6); }
-  .ejemplo__grid { display: grid; gap: var(--s5); }
-  @media (min-width: 900px) { .ejemplo__grid { grid-template-columns: 62fr 38fr; align-items: start; } }
+  .slide-card { border: 1px solid var(--rule); border-radius: var(--radius-l); box-shadow: var(--shadow-1); background: var(--paper); padding: var(--s5); margin-block: var(--s6); position: relative; overflow: hidden; }
+  .slide-card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--tema, var(--accent)); }
+  .ejemplo__grid { display: grid; gap: var(--s5); grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 900px) { .ejemplo__grid { grid-template-columns: minmax(0, 62fr) minmax(0, 38fr); align-items: start; } }
+  .ejemplo__main, .ejemplo__side { min-width: 0; }
+  .ejemplo__res { position: relative; }
+  .ejemplo__res :global(.resultado) { transition: filter 300ms var(--ease), opacity 300ms; }
+  .ejemplo[data-cubierto] .ejemplo__res :global(.resultado__body) { filter: blur(9px); user-select: none; }
+  .ejemplo__peek { position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%); background: var(--paper); }
+  @media (min-width: 900px) { .ejemplo__side { position: sticky; top: 84px; } }
   .ejemplo__interp { margin-top: var(--s4); }
   .ejemplo__interp p:last-child { font-size: 0.95em; }
   .ejemplo__fuente { color: var(--ink-2); font-size: 13px; margin: var(--s4) 0 0; }

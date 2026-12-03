@@ -1,11 +1,12 @@
 ---
+import { mathHtml } from '@/lib/math';
 interface Props { items: string[] }
 const { items } = Astro.props;
 ---
 <section class="resumen">
   <p class="eyebrow">Cierre</p>
   <h2>Resumen de la sesión</h2>
-  <ul>{items.map((t) => <li><span aria-hidden="true">✓</span> {t}</li>)}</ul>
+  <ul>{items.map((t) => <li><span aria-hidden="true">✓</span> <span set:html={mathHtml(t)} /></li>)}</ul>
 </section>
 <style>
   .resumen ul { list-style: none; padding: 0; margin: 0; max-width: var(--narrative); }

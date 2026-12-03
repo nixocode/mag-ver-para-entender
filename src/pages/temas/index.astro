@@ -2,6 +2,7 @@
 import Base from '@/layouts/Base.astro';
 import { temas } from '@/config/course';
 import { leccionesDe, leccionHref } from '@/lessons';
+import TemaGlyph from '@/components/ui/TemaGlyph.astro';
 ---
 <Base title="Temas" description="Los 8 temas de Matemáticas Aplicadas a la Gestión, sesión a sesión.">
   <div class="container idx">
@@ -10,7 +11,8 @@ import { leccionesDe, leccionHref } from '@/lessons';
     <p>Ocho temas, {temas.reduce((s, t) => s + leccionesDe(t.n).length, 0)} sesiones. Los temas y apartados marcados como <em>propuesto</em> no tienen material publicado por el profesor y están pendientes de su validación.</p>
     <ol class="idx__list">
       {temas.map((t) => (
-        <li style={`--c: var(--t${t.n}); --tx: var(--t${t.n}-text)`}>
+        <li class="glyph-host" style={`--c: var(--t${t.n}); --tx: var(--t${t.n}-text)`}>
+          <TemaGlyph n={t.n} class="idx__glyph" />
           <a class="idx__head" href={`/temas/${t.n}/`}><span class="idx__n">{t.n}</span><span><span class="idx__t">{t.titulo}</span>{t.propuesto && <span class="chip">Propuesto</span>}<span class="idx__p">{t.promesa}</span></span></a>
           <ol class="idx__ls">{leccionesDe(t.n).map((l) => <li><a href={leccionHref(l)}>{l.sesion}. {l.titulo}</a>{l.propuesto && !t.propuesto && <span class="chip">Propuesto</span>}</li>)}</ol>
         </li>
@@ -20,14 +22,19 @@ import { leccionesDe, leccionHref } from '@/lessons';
 </Base>
 <style>
   .idx { padding-block: var(--s6); }
-  .idx__list { list-style: none; padding: 0; display: grid; gap: var(--s5); }
-  .idx__list > li { border-left: 4px solid var(--c); padding-left: var(--s4); }
+  .idx__list { list-style: none; padding: 0; display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); }
+  .idx__list > li { position: relative; border: 1px solid var(--rule); border-left: 4px solid var(--c); border-radius: var(--radius-m); padding: var(--s5); background: var(--paper); box-shadow: var(--shadow-1); transition: box-shadow 200ms var(--ease), transform 200ms var(--ease); }
+  .idx__list > li:hover { box-shadow: var(--shadow-2); transform: translateY(-2px); }
+  .idx__list :global(.idx__glyph) { position: absolute; right: var(--s4); top: var(--s4); width: 96px; height: 48px; opacity: 0.9; }
+  .idx__head { padding-right: 104px; }
   .idx__head { display: flex; gap: var(--s4); align-items: baseline; text-decoration: none; color: var(--ink); }
   .idx__n { font-family: var(--font-serif); font-size: 44px; font-weight: 600; color: var(--tx); line-height: 1; }
   .idx__t { font-family: var(--font-serif); font-size: 1.4em; font-weight: 600; margin-right: var(--s2); }
   .idx__p { display: block; color: var(--ink-2); font-style: italic; }
   .idx__head:hover .idx__t { text-decoration: underline; }
-  .idx__ls { margin: var(--s2) 0 0; padding-left: calc(44px + var(--s4)); list-style: none; }
+  .idx__ls { margin: var(--s3) 0 0; padding: var(--s3) 0 0 calc(44px + var(--s4)); list-style: none; border-top: 1px solid var(--rule); }
+  .idx__ls a { color: var(--ink); text-decoration: none; }
+  .idx__ls a:hover { color: var(--tx); text-decoration: underline; }
   .idx__ls li { min-height: 36px; display: flex; gap: var(--s2); align-items: center; flex-wrap: wrap; }
   .chip { font-size: 12px; }
 </style>

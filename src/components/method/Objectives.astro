@@ -1,4 +1,5 @@
 ---
+import { mathHtml } from '@/lib/math';
 interface Props { items: string[]; intro?: string }
 const { items, intro = 'Al finalizar la sesión, serás capaz de:' } = Astro.props;
 ---
@@ -6,7 +7,7 @@ const { items, intro = 'Al finalizar la sesión, serás capaz de:' } = Astro.pro
   <p class="eyebrow">Antes de empezar</p>
   <h2 id="obj-h">Objetivos de aprendizaje</h2>
   <p>{intro}</p>
-  <ol class="objectives__list">{items.map((t, i) => <li><span class="disc" aria-hidden="true">{i + 1}</span><span>{t}</span></li>)}</ol>
+  <ol class="objectives__list">{items.map((t, i) => <li><span class="disc" aria-hidden="true">{i + 1}</span><span set:html={mathHtml(t)} /></li>)}</ol>
 </section>
 <style>
   .objectives__list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s3); }

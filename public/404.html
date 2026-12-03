@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Página no encontrada · Ver para entender</title>
+<style>
+  :root { --paper: #fff; --ink: #25282A; --ink-2: #55595C; --rule: #E3E4E2; --grid: #E9EEF5; --accent: #E31F2E; --accent-text: #C8102E; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --paper: #121314; --ink: #ECEDEE; --ink-2: #B6BABD; --rule: #2B2E31; --grid: #1E242D; --accent: #FF4D5A; --accent-text: #FF7A84; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--paper); color: var(--ink); font: 18px/1.55 Georgia, "Times New Roman", serif;
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 28px 28px; }
+  main { max-width: 640px; width: 100%; background: var(--paper); border: 1px solid var(--rule); border-radius: 18px; padding: 32px; box-shadow: 0 12px 32px -16px rgb(0 0 0 / 0.3); }
+  .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; color: var(--ink); text-decoration: none; }
+  .eyebrow { font: 600 12px system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-text); margin: 24px 0 8px; }
+  h1 { font-size: clamp(30px, 6vw, 44px); line-height: 1.1; margin: 0 0 12px; }
+  p { color: var(--ink-2); margin: 0 0 16px; }
+  svg.plot { width: 100%; height: auto; margin: 8px 0 16px; }
+  .plot .ax { stroke: var(--ink-2); stroke-width: 1.2; } .plot .f { stroke: var(--ink); stroke-width: 3; fill: none; } .plot .hole { fill: var(--paper); stroke: var(--accent); stroke-width: 3; } .plot text { font: 600 13px system-ui, sans-serif; fill: var(--accent-text); }
+  .btn { display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; border-radius: 10px; background: var(--accent); color: #fff; font: 600 15px system-ui, sans-serif; text-decoration: none; margin-right: 8px; }
+  .btn--ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--rule); }
+</style>
+</head>
+<body>
+<main>
+  <a class="brand" data-home href="./"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#E31F2E"/><path d="M11 20Q31 76 51 20" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/><path d="M32 54.2L51 26.3" stroke="#1C1E20" stroke-width="4.5" stroke-linecap="round"/><circle cx="41.5" cy="40.3" r="5.5" fill="#fff" stroke="#1C1E20" stroke-width="3.2"/></svg>Ver para entender</a>
+  <p class="eyebrow">Error 404</p>
+  <h1>Esta página no está en el dominio.</h1>
+  <svg class="plot" viewBox="0 0 560 180" aria-hidden="true">
+    <line class="ax" x1="20" y1="150" x2="540" y2="150" /><line class="ax" x1="40" y1="10" x2="40" y2="170" />
+    <path class="f" d="M40 140 C 140 135, 220 110, 280 80" /><path class="f" d="M280 80 C 340 50, 420 30, 540 24" />
+    <circle class="hole" cx="280" cy="80" r="9" /><text x="292" y="112">x = 404</text>
+  </svg>
+  <p>Como un punto donde la función no está definida: el enlace que has seguido no lleva a ninguna página. Puede que la dirección esté mal escrita o que la página haya cambiado de sitio.</p>
+  <a class="btn" data-home href="./">Ir al inicio</a><a class="btn btn--ghost" data-home="temas/" href="./temas/">Ver los temas</a>
+</main>
+<script>
+  // GitHub Pages serves this file at any depth: point the links at the site's root (its first path segment).
+  (function () { var seg = location.pathname.split('/')[1]; var root = location.hostname.endsWith('github.io') && seg ? '/' + seg + '/' : '/';
+    document.querySelectorAll('[data-home]').forEach(function (a) { a.href = root + (a.getAttribute('data-home') || ''); }); })();
+</script>
+</body>
+</html>

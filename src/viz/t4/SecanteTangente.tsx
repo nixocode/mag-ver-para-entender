@@ -8,7 +8,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 export type State = { q: number; showTangent: boolean };
 const P = 1;
 const f = (x: number) => x * x;
-const CLASS_X = [2.5, 2, 1.5, 1.25, 1.1, 1.01]; // the teacher's EJEMPLO RESUELTO 1 values
+const CLASS_X = [2.5, 2, 1.5, 1.25, 1.1, 1.01]; // Q walks towards P
 const MIN = -0.5, MAX = 2.6;
 
 export const slope = (q: number) => (Math.abs(q - P) < 1e-9 ? 2 * P : (f(q) - f(P)) / (q - P));
@@ -68,10 +68,14 @@ export default function SecanteTangente({ initial, controlled, onChange, compact
   const sec = lineThrough(m, P, f(P));
   const tan = lineThrough(2, P, 1);
 
+  // One state update per frame while dragging, with the box measured once per drag.
+  const raf = useRef(0), nextQ = useRef<number | null>(null), box = useRef<DOMRect | null>(null);
+  useEffect(() => () => cancelAnimationFrame(raf.current), []);
   const onPointer = (e: React.PointerEvent) => {
     if (!dragging.current || !svgRef.current) return;
-    const r = svgRef.current.getBoundingClientRect();
-    setQ(invX(((e.clientX - r.left) / r.width) * W));
+    const r = box.current ?? (box.current = svgRef.current.getBoundingClientRect());
+    nextQ.current = invX(((e.clientX - r.left) / r.width) * W);
+    if (!raf.current) raf.current = requestAnimationFrame(() => { raf.current = 0; if (nextQ.current !== null) setQ(nextQ.current); nextQ.current = null; });
   };
   const onKey = (e: React.KeyboardEvent) => {
     const step = e.shiftKey ? 0.25 : 0.01;
@@ -97,7 +101,7 @@ export default function SecanteTangente({ initial, controlled, onChange, compact
       <p className="explorable__prueba"><span className="explorable__prueba-l">Prueba tú</span> {prueba}</p>
       <div className="explorable__canvas">
         <svg ref={svgRef} viewBox={`0 0 ${W} ${Hh}`} role="group" aria-labelledby={`${id}-cap`} aria-describedby={`${id}-lec`} className="explorable__svg"
-          onPointerMove={onPointer} onPointerUp={() => { dragging.current = false; record(); }} onPointerLeave={() => { dragging.current = false; }}>
+          onPointerMove={onPointer} onPointerUp={() => { dragging.current = false; box.current = null; record(); }} onPointerCancel={() => { dragging.current = false; box.current = null; }}>
           {/* grid */}
           {[0, 1, 2].map((x) => <line key={`gx${x}`} x1={sx(x)} x2={sx(x)} y1={sy(Y0)} y2={sy(Y1)} className="viz-grid" />)}
           {[0, 2, 4, 6].map((y) => <line key={`gy${y}`} x1={sx(X0)} x2={sx(X1)} y1={sy(y)} y2={sy(y)} className="viz-grid" />)}
@@ -121,7 +125,7 @@ export default function SecanteTangente({ initial, controlled, onChange, compact
           <g role="slider" tabIndex={0} aria-label="Punto Q sobre la curva" aria-valuemin={MIN} aria-valuemax={MAX} aria-valuenow={s.q}
             aria-valuetext={`x de Q = ${fmt(s.q, 2)}, pendiente de la secante ${fmt(m)}`} aria-describedby={`${id}-keys`}
             className="viz-handle" onKeyDown={onKey}
-            onPointerDown={(e) => { dragging.current = true; (e.target as Element).setPointerCapture?.(e.pointerId); }}>
+            onPointerDown={(e) => { e.preventDefault(); dragging.current = true; box.current = null; (e.currentTarget as Element).setPointerCapture?.(e.pointerId); }}>
             <circle cx={sx(s.q)} cy={sy(f(s.q))} r={22} className="viz-handle__hit" />
             <circle cx={sx(s.q)} cy={sy(f(s.q))} r={8} className="viz-handle__dot" />
             <text x={sx(s.q) + 12} y={sy(f(s.q)) - 10} className="viz-label viz-label--strong">Q</text>
@@ -135,7 +139,7 @@ export default function SecanteTangente({ initial, controlled, onChange, compact
       </div>
       <div className="explorable__controls">
         <label className="ui explorable__num">x de Q <input type="number" step={0.01} min={MIN} max={MAX} value={s.q} onChange={(e) => setQ(Number(e.target.value))} onBlur={record} /></label>
-        <button type="button" className="btn btn--primary" onClick={acerca} disabled={animating}>Acerca Q (valores de clase)</button>
+        <button type="button" className="btn btn--primary" onClick={acerca} disabled={animating}>Acerca Q paso a paso</button>
         <label className="ui explorable__check"><input type="checkbox" checked={s.showTangent} onChange={(e) => setS((p) => ({ ...p, showTangent: e.target.checked }))} /> Mostrar tangente</label>
         <button type="button" className="btn btn--ghost" onClick={reset}>Reiniciar</button>
         <a className="btn btn--ghost" href={desmos()} target="_blank" rel="noopener">Abrir en Desmos<span className="sr-only"> (pestaña nueva)</span></a>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { RespuestaT } from '@/content/schemas';
-import { comprobar } from '@/lib/check';
+import type { comprobar as Comprobar } from '@/lib/check';
 import { mathHtml } from '@/lib/math';
 import { link } from '@/lib/link';
 
@@ -47,11 +47,17 @@ export default function Quiz({ preguntas, modo, minutos, n, formularioHref }: Pr
   const empezar = () => { setQs(sortear(preguntas, n ?? 10)); setResp({}); setRestante((minutos ?? 0) * 60); setPausa(false); setFase('en-curso'); };
   const terminar = () => { setFase('fin'); requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); };
 
+  // The answer checker (mathjs) is heavy: load it only once a quiz is running, and grade only at the end,
+  // so typing never re-parses every answer.
+  const [check, setCheck] = useState<typeof Comprobar | null>(null);
+  useEffect(() => { if (fase !== 'inicio' && !check) import('@/lib/check').then((m) => setCheck(() => m.comprobar)); }, [fase, check]);
   const corr = useMemo(() => qs.map((q) => {
+    if (fase !== 'fin') return { ok: false, mensaje: '' };
     const raw = resp[q.id] ?? '';
     if (!raw.trim()) return { ok: false, mensaje: 'Sin responder.' };
-    return comprobar(raw, q.respuesta, q.diagnosticos, { primitiva: q.primitiva });
-  }), [qs, resp]);
+    if (!check) return { ok: false, mensaje: 'Corrigiendo…' };
+    return check(raw, q.respuesta, q.diagnosticos, { primitiva: q.primitiva });
+  }), [qs, resp, fase, check]);
   const aciertos = corr.filter((c) => c.ok).length;
 
   if (fase === 'inicio') return (

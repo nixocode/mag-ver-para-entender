@@ -7,7 +7,7 @@ const { etiqueta = 'Resultado' } = Astro.props;
   <div class="resultado__body"><slot /></div>
 </div>
 <style>
-  .resultado { background: var(--accent-fill); color: var(--on-accent); padding: var(--s5); border-radius: var(--radius-s); }
+  .resultado { background: var(--accent-fill); color: var(--on-accent); padding: var(--s5); border-radius: var(--radius-m); box-shadow: 0 12px 28px -16px color-mix(in srgb, var(--accent) 80%, transparent); overflow-wrap: anywhere; }
   .resultado__label { font-family: var(--font-sans); font-weight: 600; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 var(--s2); }
   .resultado__body { font-size: 1.15em; font-weight: 600; }
   .resultado__body :global(p:last-child) { margin-bottom: 0; }

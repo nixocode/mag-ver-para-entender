@@ -10,6 +10,7 @@ export default defineConfig({
   output: 'static',
   build: { assets: 'assets' }, // not "_astro": some static hosts reserve names starting with "_"
   trailingSlash: 'ignore',
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' }, // links start loading on hover/touch, so pages open instantly
   markdown: {
     remarkPlugins: [remarkMath],
     rehypePlugins: [[rehypeKatex, { output: 'htmlAndMathml' }]],

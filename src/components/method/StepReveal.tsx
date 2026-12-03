@@ -1,4 +1,4 @@
-import { useCallback, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { mathHtml } from '@/lib/math';
 
 export type Paso = { expr: string; why?: string };
@@ -9,14 +9,18 @@ export default function StepReveal({ pasos, inicial = 1, titulo = 'Resolución p
   const [open, setOpen] = useState<Record<number, boolean>>({});
   const id = useId();
   const live = useRef<HTMLParagraphElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  // Tell the surrounding worked example how far the reader has got (it keeps the result covered until the last step).
+  useEffect(() => { root.current?.dispatchEvent(new CustomEvent('pasos', { bubbles: true, detail: { n, total: pasos.length } })); }, [n, pasos.length]);
   const go = useCallback((v: number) => setN(Math.max(1, Math.min(pasos.length, v))), [pasos.length]);
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowRight') { e.preventDefault(); go(n + 1); }
     if (e.key === 'ArrowLeft') { e.preventDefault(); go(n - 1); }
   };
   return (
-    <div className="step-reveal">
-      <p className="step-reveal__h" id={`${id}-h`}>{titulo}</p>
+    <div className="step-reveal" ref={root}>
+      <p className="step-reveal__h" id={`${id}-h`}>{titulo} <span className="step-reveal__count">· paso {n} de {pasos.length}</span></p>
+      <div className="step-reveal__progress" aria-hidden="true"><span style={{ transform: `scaleX(${n / pasos.length})` }} /></div>
       <ol className="step-reveal__list" tabIndex={0} aria-labelledby={`${id}-h`} aria-describedby={`${id}-k`} onKeyDown={onKey}>
         {pasos.map((p, i) => (
           <li key={i} hidden={i >= n} className="step-reveal__step">

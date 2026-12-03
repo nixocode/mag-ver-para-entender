@@ -22,6 +22,7 @@ jobs:
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci
       - run: npm run build
+      - run: node scripts/check-dist.mjs dist   # no raw maths, secrets, personal paths or third-party hosts
       - run: node scripts/relativize.mjs dist site   # works under /<repo>/ without a base path
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }

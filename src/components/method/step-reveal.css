@@ -1,10 +1,14 @@
-.step-reveal { background: var(--paper-2); padding: var(--s5); border-radius: var(--radius-s); }
+.step-reveal { background: var(--paper-2); padding: var(--s5); border-radius: var(--radius-m); min-width: 0; }
 .step-reveal__h { font-family: var(--font-sans); font-weight: 600; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 var(--s3); }
 .step-reveal__list { list-style: none; padding: 0; margin: 0 0 var(--s4); font-family: var(--font-mono); font-size: 14px; font-variant-numeric: tabular-nums; }
 @media (min-width: 820px) { .step-reveal__list { font-size: 16px; } }
-.step-reveal__step { display: grid; grid-template-columns: 2.2ch 1fr; gap: var(--s2); padding: var(--s2) 0; border-bottom: 1px dashed var(--rule); animation: step-in 350ms ease-out; }
+.step-reveal__step { display: grid; grid-template-columns: 2.2ch 1fr; gap: var(--s2); padding: var(--s2) 0; border-bottom: 1px dashed var(--rule); animation: step-in 320ms var(--ease); }
+.step-reveal__expr { overflow-wrap: anywhere; }
+.step-reveal__progress { height: 4px; border-radius: 4px; background: var(--rule); margin: 0 0 var(--s4); overflow: hidden; }
+.step-reveal__progress > span { display: block; height: 100%; background: var(--accent); border-radius: inherit; transform-origin: left; transition: transform 300ms var(--ease); }
 .step-reveal__n { color: var(--accent-text); font-weight: 600; }
 .step-reveal__why-btn { margin-left: var(--s2); font-family: var(--font-sans); font-size: 13px; color: var(--accent-text); background: none; border: 0; text-decoration: underline; cursor: pointer; min-height: 32px; padding: 0 var(--s1); }
 .step-reveal__why { font-family: var(--font-serif); font-style: italic; font-size: 15px; color: var(--ink-2); margin: var(--s1) 0 0; }
 .step-reveal__controls { display: flex; flex-wrap: wrap; gap: var(--s2); }
 @keyframes step-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.step-reveal__count { font-weight: 500; letter-spacing: 0.02em; text-transform: none; color: var(--ink-2); }
