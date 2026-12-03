@@ -13,3 +13,5 @@ content-src/slides/
 *.pem
 *.key
 .claude/settings.local.json
+site/
+out/

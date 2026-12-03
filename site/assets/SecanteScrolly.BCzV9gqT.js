@@ -1,1 +1,0 @@
-import"./SecanteTangente.Qnxxs5xS.js";export{t as default}from"./SecanteScrolly.BCPc7Egz.js";

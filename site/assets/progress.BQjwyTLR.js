@@ -1,1 +1,0 @@
-var e=`mag:v1:progress`;function t(){try{let t=localStorage.getItem(e);return t?JSON.parse(t):{}}catch{return{}}}function n(e){return t()[e]??{estado:`sin-empezar`,pistasUsadas:0,intentos:0,ts:0}}function r(n,r){try{let i=t();i[n]={...r,ts:Date.now()},localStorage.setItem(e,JSON.stringify(i))}catch{}}export{t as i,r as n,n as r,e as t};

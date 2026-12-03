@@ -1,1 +1,0 @@
-function e(e){if(typeof document>`u`)return e;let t=document.documentElement.dataset.root||`/`;if(t===`/`||!e.startsWith(`/`))return e;let n=e.match(/^([^?#]*)(.*)$/),r=n[1].replace(/^\//,``);return(r===``||r.endsWith(`/`))&&(r+=`index.html`),t+r+n[2]}export{e as t};
