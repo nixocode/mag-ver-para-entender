@@ -5,6 +5,7 @@ import { lecciones } from '@/lessons';
 import { mathHtml } from '@/lib/math';
 import { ejercicios } from '@/lib/site';
 import TemaGlyph from '@/components/ui/TemaGlyph.astro';
+import { retosDeEjercicio } from '@/config/retos';
 const all = await ejercicios();
 const NIVEL = { basico: 'Básico', intermedio: 'Intermedio', avanzado: 'Avanzado', examen: 'Tipo examen' } as const;
 const TIPO: Record<string, string> = { numero: 'Número', expresion: 'Expresión', intervalo: 'Intervalo', conjunto: 'Conjunto', matriz: 'Matriz', opcion: 'Opción', abierta: 'Abierta (autoevaluada)' };
@@ -15,7 +16,7 @@ const tituloL = (t: number, s: string) => lecciones.find((l) => l.tema === t && 
   <div class="container">
     <p class="eyebrow">Banco de ejercicios</p>
     <h1>Ejercicios</h1>
-    <p>{all.length} ejercicios de papel y lápiz, cada uno con tres pistas, comprobación y resolución paso a paso.</p>
+    <p>{all.length} ejercicios de papel y lápiz, cada uno con tres pistas, comprobación y resolución paso a paso. Los marcados con ◎ tienen un <a href="/visuales/">reto visual</a> para verlo antes en un gráfico.</p>
     <form class="filtros ui" aria-label="Filtros" data-f onsubmit="return false">
       <label>Tema <select name="tema"><option value="">Todos</option>{temas.map((t) => <option value={t.n}>{t.n} · {t.titulo}</option>)}</select></label>
       <label>Lección <select name="leccion"><option value="">Todas</option>{lecciones.map((l) => <option value={l.slug} data-tema={l.tema}>T{l.tema} · {l.titulo}</option>)}</select></label>
@@ -32,7 +33,7 @@ const tituloL = (t: number, s: string) => lecciones.find((l) => l.tema === t && 
         <ul>{all.filter((e) => e.tema === t.n).map((e) => (
           <li data-tema={e.tema} data-leccion={e.leccion} data-nivel={e.nivel} data-tipo={e.respuesta.tipo} data-empresa={e.contexto?.empresa ?? ''} data-id={e.id}>
             <a href={`/ejercicios/${e.id}/`}><span class="banco__id">{e.id}</span><span class="banco__t" set:html={mathHtml(e.enunciado.length > 150 ? e.enunciado.slice(0, 150) + '…' : e.enunciado)} /></a>
-            <span class="banco__m">{NIVEL[e.nivel]} · {tituloL(e.tema, e.leccion)}{e.propuesto ? ' · Propuesto' : ''}<span class="banco__ok" hidden> · ✓ sin pistas</span></span>
+            <span class="banco__m">{NIVEL[e.nivel]} · {tituloL(e.tema, e.leccion)}{e.propuesto ? ' · Propuesto' : ''}{retosDeEjercicio(e.id).length > 0 && <span class="banco__vis"> · ◎ con reto visual</span>}<span class="banco__ok" hidden> · ✓ sin pistas</span></span>
           </li>
         ))}</ul>
       </section>

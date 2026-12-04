@@ -1,35 +1,25 @@
 ---
-// Home hero: a deck of explorable cards, one per tema, shown one at a time like stories.
+// Home hero: a deck of explorable cards (the secant explorable, then two visual challenges per tema), shown one at a time like stories.
 // Progress bars on top (each one jumps to its card), previous/next buttons, swipe on touch screens and
 // ←/→ on the deck. Only the first card's explorable loads with the page; the others load when first shown.
 import SecanteTangente from '@/viz/t4/SecanteTangente.tsx';
-import H1 from '@/viz/t1/Host.tsx';
-import H2 from '@/viz/t2/Host.tsx';
-import H3 from '@/viz/t3/Host.tsx';
-import H5 from '@/viz/t5/Host.tsx';
-import H6 from '@/viz/t6/Host.tsx';
-import H7 from '@/viz/t7/Host.tsx';
-import H8 from '@/viz/t8/Host.tsx';
+import RetoCard from '@/components/visual/RetoCard.astro';
 import '@/viz/core/explorable.css';
 import { temas } from '@/config/course';
 import { lecciones, leccionHref, vizDe } from '@/lessons';
+import { retos } from '@/config/retos';
 
-const cards = [
-  { tema: 4, id: 'secante-tangente', gancho: 'Acerca Q a P: la secante se convierte en la tangente.' },
-  { tema: 1, id: 'punto-muerto', gancho: 'Mueve el precio y mira cuándo empiezas a ganar dinero.' },
-  { tema: 2, id: 'equilibrio-mercado', gancho: 'Pon un impuesto y mira cómo se mueve el equilibrio.' },
-  { tema: 3, id: 'cero-entre-cero', gancho: 'Un 0/0 no es un error: es un agujero en la gráfica.' },
-  { tema: 5, id: 'cerca-optima', gancho: 'Encuentra la cerca más barata con la derivada.' },
-  { tema: 6, id: 'riemann', gancho: 'Más rectángulos, menos error: así nace la integral.' },
-  { tema: 7, id: 'lagrange-tangencia', gancho: 'El óptimo con restricción es un punto de tangencia.' },
-  { tema: 8, id: 'sistema-2x2-rectas', gancho: 'Dos rectas: una, ninguna o infinitas soluciones.' },
-].map((c) => {
-  const l = lecciones.find((x) => vizDe(x).includes(c.id));
-  return { ...c, titulo: temas.find((t) => t.n === c.tema)!.titulo, href: l ? `${leccionHref(l)}#viz-${c.id}` : `/temas/${c.tema}/` };
-});
+// The deck opens with the secant-to-tangent explorable, then two visual challenges per tema (`portada: true`).
+type Card = { tema: number; gancho: string; titulo: string; href: string; reto?: string; ej: string[] };
+const hrefDe = (viz: string, tema: number) => { const l = lecciones.find((x) => vizDe(x).includes(viz)); return l ? `${leccionHref(l)}#viz-${viz}` : `/temas/${tema}/`; };
+const tituloTema = (t: number) => temas.find((x) => x.n === t)!.titulo;
+const cards: Card[] = [
+  { tema: 4, gancho: 'Acerca Q a P: la secante se convierte en la tangente.', titulo: tituloTema(4), href: hrefDe('secante-tangente', 4), ej: ['E4.3'] },
+  ...retos.filter((r) => r.portada).map((r) => ({ tema: r.tema, gancho: r.titulo, titulo: tituloTema(r.tema), href: hrefDe(r.viz, r.tema), reto: r.id, ej: r.ej.slice(0, 1) })),
+];
 const n = cards.length;
 ---
-<section class="stories" aria-roledescription="carrusel" aria-label="Explorables destacados, uno por tema" data-stories>
+<section class="stories" aria-roledescription="carrusel" aria-label="Explorables y retos visuales destacados" data-stories>
   <div class="stories__bar">
     <button type="button" class="stories__nav" data-prev aria-label="Tarjeta anterior" disabled><span aria-hidden="true">‹</span></button>
     <ol class="stories__dots">
@@ -45,19 +35,15 @@ const n = cards.length;
         style={`--tema: var(--t${c.tema}); --tema-tint: var(--t${c.tema}-tint); --c: var(--t${c.tema}); --tx: var(--t${c.tema}-text)`}>
         <p class="stories__head ui"><span class="stories__pill">Tema {c.tema}</span> <span class="stories__titulo">{c.titulo}</span></p>
         <p class="stories__gancho">{c.gancho}</p>
-        {c.tema === 4 && <SecanteTangente client:load titulo="f(x) = x², P = (1, 1)" compact />}
-        {c.tema === 1 && <H1 client:visible id={c.id} />}
-        {c.tema === 2 && <H2 client:visible id={c.id} />}
-        {c.tema === 3 && <H3 client:visible id={c.id} />}
-        {c.tema === 5 && <H5 client:visible id={c.id} />}
-        {c.tema === 6 && <H6 client:visible id={c.id} />}
-        {c.tema === 7 && <H7 client:visible id={c.id} />}
-        {c.tema === 8 && <H8 client:visible id={c.id} />}
+        {i === 0 ? <SecanteTangente client:load titulo="f(x) = x², P = (1, 1)" compact /> : <RetoCard id={c.reto!} modo="desnudo" />}
         <div class="stories__foot">
-          <a class="stories__lesson ui" href={c.href}>Ver en la lección <span aria-hidden="true">→</span></a>
+          <span class="stories__links ui">
+            {c.ej.map((e) => <a class="stories__ej" href={`/ejercicios/${e}/`}>Practica: {e}</a>)}
+            <a class="stories__lesson" href={c.href}>Ver en la lección <span aria-hidden="true">→</span></a>
+          </span>
           {i < n - 1
             ? <button type="button" class="btn btn--primary stories__next" data-next>Siguiente: Tema {cards[i + 1].tema} <span aria-hidden="true">→</span></button>
-            : <button type="button" class="btn stories__next" data-go="0">Volver al principio <span aria-hidden="true">↺</span></button>}
+            : <a class="btn btn--primary stories__next" href="/visuales/">Todos los ejercicios visuales <span aria-hidden="true">→</span></a>}
         </div>
       </div>
     ))}
@@ -122,7 +108,7 @@ const n = cards.length;
 <style>
   .stories { display: grid; gap: var(--s3); }
   .stories__bar { display: flex; align-items: center; gap: var(--s2); }
-  .stories__dots { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; flex: 1; }
+  .stories__dots { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; flex: 1; }
   .stories__dots li { flex: 1; }
   .stories__dot { display: block; width: 100%; height: 24px; padding: 10px 0; background: none; border: 0; cursor: pointer; }
   .stories__dot span { display: block; height: 4px; border-radius: 4px; background: var(--rule); overflow: hidden; position: relative; }
@@ -142,6 +128,9 @@ const n = cards.length;
   .stories__pill { background: var(--c); color: var(--paper); border-radius: 999px; padding: 2px 10px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
   .stories__gancho { margin: 0; font-size: 1.05em; font-weight: 600; }
   .stories__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); border-top: 1px solid var(--rule); padding-top: var(--s3); margin-top: var(--s2); }
+  .stories__links { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+  .stories__ej { font-weight: 600; color: var(--tx); text-decoration: none; border: 1px solid color-mix(in srgb, var(--c) 35%, var(--rule)); background: color-mix(in srgb, var(--c) 8%, var(--paper)); border-radius: 999px; padding: 4px 12px; min-height: 36px; display: inline-flex; align-items: center; }
+  .stories__ej:hover { background: color-mix(in srgb, var(--c) 16%, var(--paper)); }
   .stories__lesson { color: var(--tx); font-weight: 600; text-decoration: none; }
   .stories__lesson:hover { text-decoration: underline; }
   .stories__next { margin-left: auto; }

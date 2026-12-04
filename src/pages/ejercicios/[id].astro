@@ -9,12 +9,14 @@ import TemaGlyph from '@/components/ui/TemaGlyph.astro';
 import { temas } from '@/config/course';
 import { leccionDe } from '@/lib/site';
 import { leccionHref } from '@/lessons';
+import { retosDeEjercicio, anclaReto } from '@/config/retos';
 export async function getStaticPaths() {
   return (await getCollection('ejercicios')).map((e) => ({ params: { id: e.data.id }, props: { e: e.data } }));
 }
 const { e } = Astro.props;
 const l = leccionDe(e);
 const tema = temas.find((t) => t.n === e.tema)!;
+const visuales = retosDeEjercicio(e.id);
 ---
 <Base title={`Ejercicio ${e.id}`} description={e.enunciado.slice(0, 150)}>
   <div class="container narrative-wide" style={`--tema: var(--t${e.tema}); --tema-tint: var(--t${e.tema}-tint)`}>
@@ -27,6 +29,12 @@ const tema = temas.find((t) => t.n === e.tema)!;
       <TemaGlyph n={e.tema} vivo class="ej-head__glyph" />
     </div>
     {e.propuesto && <PropuestoBadge />}
+    {visuales.length > 0 && (
+      <aside class="ej-visual ui" aria-label="Míralo antes en un gráfico">
+        <span class="ej-visual__icon" aria-hidden="true">◎</span>
+        <span><strong>Míralo antes en un gráfico.</strong> {visuales.map((r, i) => <>{i > 0 && ' · '}<a href={`/visuales/#${anclaReto(r.id)}`}>Reto {r.id}: {r.titulo}</a></>)}</span>
+      </aside>
+    )}
     <Ejercicio client:load e={e} />
   </div>
 </Base>
@@ -36,5 +44,7 @@ const tema = temas.find((t) => t.n === e.tema)!;
   .ej-head h1 { margin-bottom: var(--s2); }
   .ej-head__meta { color: var(--ink-2); }
   .ej-head :global(.ej-head__glyph) { width: 140px; height: 70px; flex: none; }
+  .ej-visual { display: flex; gap: var(--s3); align-items: flex-start; margin: var(--s4) 0; padding: var(--s3) var(--s4); border-radius: var(--radius-m); background: var(--tema-tint); border: 1px solid color-mix(in srgb, var(--tema) 30%, var(--rule)); font-size: 15px; }
+  .ej-visual__icon { flex: none; font-size: 20px; line-height: 1.2; color: var(--ink-2); }
   @media (max-width: 560px) { .ej-head :global(.ej-head__glyph) { display: none; } }
 </style>

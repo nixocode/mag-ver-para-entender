@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const pages = ['/', '/kit/', '/ejercicios/', '/ejercicios/E5.6/', '/temas/', '/temas/5/', '/temas/5/segunda-derivada-optimizacion/', '/temas/8/sistemas-gauss/', '/metodo/', '/formulario/', '/examen/', '/glosario/', '/buscar/', '/acerca/', '/progreso/', '/imprimir/5/'];
+const pages = ['/', '/kit/', '/visuales/', '/ejercicios/', '/ejercicios/E5.6/', '/temas/', '/temas/5/', '/temas/5/segunda-derivada-optimizacion/', '/temas/8/sistemas-gauss/', '/metodo/', '/formulario/', '/examen/', '/glosario/', '/buscar/', '/acerca/', '/progreso/', '/imprimir/5/'];
 
 async function axe(page: Page) {
   const r = await new AxeBuilder({ page: page as never }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
@@ -157,7 +157,7 @@ test('home story deck: one card at a time, next/prev, arrow keys, dot jump and w
   const deck = page.locator('[data-stories]');
   const cards = deck.locator('[data-card]');
   const n = await cards.count();
-  expect(n).toBe(8);
+  expect(n).toBe(17);
   const visible = async () => (await cards.evaluateAll((cs) => cs.map((c, i) => ((c as HTMLElement).hidden ? -1 : i)).filter((i) => i >= 0)));
   expect(await visible()).toEqual([0]);
   await deck.locator('.stories__card:not([hidden]) .stories__next').click();
@@ -171,6 +171,28 @@ test('home story deck: one card at a time, next/prev, arrow keys, dot jump and w
   await deck.locator('.stories__dot').nth(n - 1).click();
   expect(await visible()).toEqual([n - 1]);
   await expect(deck.getByRole('button', { name: 'Tarjeta siguiente' })).toBeDisabled();
-  await deck.locator('.stories__card:not([hidden]) .stories__next').click();
+  await expect(deck.locator('.stories__card:not([hidden]) .stories__next')).toHaveAttribute('href', /visuales/);
+  await deck.locator('.stories__stage').focus();
+  await page.keyboard.press('ArrowRight');
   expect(await visible()).toEqual([0]);
+});
+
+test('visual challenge: moving the explorable to the target marks it done and saves it', async ({ page }) => {
+  await page.goto('/visuales/');
+  const card = page.locator('[data-reto="V5.1"]');
+  await card.scrollIntoViewIfNeeded();
+  await page.waitForSelector('[data-reto="V5.1"] astro-island:not([ssr])');
+  await expect(card.locator('.reto')).not.toHaveAttribute('data-ok', 'true');
+  const slider = card.locator('input[type=range]').first();
+  await slider.fill('120');
+  await expect(card.locator('.reto')).toHaveAttribute('data-ok', 'true');
+  await expect(card.locator('.reto__estado')).toContainText('480');
+  await expect(card.locator('[data-hecho]')).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('mag:v1:retos'))).toContain('V5.1');
+  const other = page.locator('[data-reto="V5.4"]');
+  await other.scrollIntoViewIfNeeded();
+  await page.waitForSelector('[data-reto="V5.4"] astro-island:not([ssr])');
+  await other.getByRole('button', { name: 'Ver la solución' }).click();
+  await expect(other.locator('.reto')).toHaveAttribute('data-ok', 'true');
+  expect(await page.evaluate(() => localStorage.getItem('mag:v1:retos'))).not.toContain('V5.4');
 });

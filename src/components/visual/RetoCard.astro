@@ -1,0 +1,70 @@
+---
+// One visual challenge (src/config/retos.ts). `tarjeta` renders it framed with its links; `desnudo` renders only
+// the interactive part, for hosts (like the home story deck) that draw their own frame and links.
+import R1 from '@/viz/t1/Reto.tsx';
+import R2 from '@/viz/t2/Reto.tsx';
+import R3 from '@/viz/t3/Reto.tsx';
+import R4 from '@/viz/t4/Reto.tsx';
+import R5 from '@/viz/t5/Reto.tsx';
+import R6 from '@/viz/t6/Reto.tsx';
+import R7 from '@/viz/t7/Reto.tsx';
+import R8 from '@/viz/t8/Reto.tsx';
+import '@/viz/core/explorable.css';
+import { retos, anclaReto } from '@/config/retos';
+import { lecciones, leccionHref, vizDe } from '@/lessons';
+interface Props { id: string; modo?: 'tarjeta' | 'desnudo'; nivel?: 2 | 3 }
+const { id, modo = 'tarjeta', nivel = 3 } = Astro.props;
+const r = retos.find((x) => x.id === id);
+if (!r) throw new Error(`Reto desconocido: ${id}`);
+const l = lecciones.find((x) => vizDe(x).includes(r.viz));
+const H = nivel === 2 ? 'h2' : 'h3';
+---
+{modo === 'desnudo' ? (
+  <>
+    {r.tema === 1 && <R1 client:visible id={r.id} />}
+    {r.tema === 2 && <R2 client:visible id={r.id} />}
+    {r.tema === 3 && <R3 client:visible id={r.id} />}
+    {r.tema === 4 && <R4 client:visible id={r.id} />}
+    {r.tema === 5 && <R5 client:visible id={r.id} />}
+    {r.tema === 6 && <R6 client:visible id={r.id} />}
+    {r.tema === 7 && <R7 client:visible id={r.id} />}
+    {r.tema === 8 && <R8 client:visible id={r.id} />}
+  </>
+) : (
+  <article class="reto-card" id={anclaReto(r.id)} data-reto={r.id} style={`--c: var(--t${r.tema}); --tx: var(--t${r.tema}-text); --tema: var(--t${r.tema})`}>
+    <header class="reto-card__head">
+      <p class="reto-card__meta ui"><span class="reto-card__pill">{r.id}</span> Tema {r.tema}<span class="reto-card__hecho" data-hecho hidden> · ✓ conseguido</span></p>
+      <H class="reto-card__titulo">{r.titulo}</H>
+    </header>
+    {r.tema === 1 && <R1 client:visible id={r.id} />}
+    {r.tema === 2 && <R2 client:visible id={r.id} />}
+    {r.tema === 3 && <R3 client:visible id={r.id} />}
+    {r.tema === 4 && <R4 client:visible id={r.id} />}
+    {r.tema === 5 && <R5 client:visible id={r.id} />}
+    {r.tema === 6 && <R6 client:visible id={r.id} />}
+    {r.tema === 7 && <R7 client:visible id={r.id} />}
+    {r.tema === 8 && <R8 client:visible id={r.id} />}
+    <footer class="reto-card__foot ui">
+      <span class="reto-card__papel">Ahora en papel:</span>
+      {r.ej.map((e) => <a class="reto-card__ej" href={`/ejercicios/${e}/`}>Ejercicio {e} <span aria-hidden="true">→</span></a>)}
+      {l && <a class="reto-card__lec" href={`${leccionHref(l)}#viz-${r.viz}`}>Ver en la lección</a>}
+    </footer>
+  </article>
+)}
+<style>
+  .reto-card { position: relative; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius-l); box-shadow: var(--shadow-1); padding: var(--s5); display: grid; gap: var(--s3); overflow: hidden; scroll-margin-top: 90px; }
+  .reto-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, var(--c), color-mix(in srgb, var(--c) 40%, var(--accent))); }
+  .reto-card :global(.explorable) { margin: 0; padding: 0; border: 0; box-shadow: none; border-radius: 0; }
+  .reto-card :global(.explorable)::before { display: none; }
+  .reto-card__head { display: grid; gap: 2px; }
+  .reto-card__meta { margin: 0; color: var(--tx); font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+  .reto-card__pill { background: var(--c); color: var(--paper); border-radius: 999px; padding: 1px 10px; font-size: 12px; letter-spacing: 0.04em; }
+  .reto-card__hecho { color: var(--good); }
+  .reto-card__titulo { margin: 0; font-size: 1.3em; }
+  .reto-card__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); border-top: 1px solid var(--rule); padding-top: var(--s3); font-size: 15px; }
+  .reto-card__papel { color: var(--ink-2); }
+  .reto-card__ej { font-weight: 600; color: var(--tx); text-decoration: none; background: color-mix(in srgb, var(--c) 10%, var(--paper)); border: 1px solid color-mix(in srgb, var(--c) 35%, var(--rule)); border-radius: 999px; padding: 4px 12px; min-height: 36px; display: inline-flex; align-items: center; }
+  .reto-card__ej:hover { background: color-mix(in srgb, var(--c) 18%, var(--paper)); }
+  .reto-card__lec { margin-left: auto; color: var(--ink-2); }
+  @media (max-width: 520px) { .reto-card { padding: var(--s4); } .reto-card__lec { margin-left: 0; } }
+</style>

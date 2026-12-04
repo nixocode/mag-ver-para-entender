@@ -146,3 +146,20 @@
 /* Sliders: a thicker track and a big thumb that is easy to grab on a phone */
 .explorable input[type="range"] { accent-color: var(--accent-fill); width: 100%; min-height: 32px; cursor: pointer; }
 .explorable__slider { display: grid; gap: 2px; min-width: min(100%, 220px); flex: 1 1 220px; }
+.lectura--plegada summary { cursor: pointer; margin: 0; list-style-position: inside; }
+.lectura--plegada[open] summary { margin-bottom: var(--s1); }
+
+/* ── Retos visuales ── */
+.reto { display: grid; gap: var(--s3); }
+.reto__tarea { margin: 0; font-family: var(--font-sans); font-weight: 600; font-size: 1.02em; line-height: 1.45; }
+.reto__tag { display: inline-block; background: var(--accent-fill); color: var(--on-accent); border-radius: 999px; padding: 1px 9px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; margin-right: var(--s2); vertical-align: 2px; }
+.reto__estado { display: flex; gap: var(--s2); align-items: flex-start; border: 1.5px dashed var(--rule); border-radius: var(--radius-m); padding: var(--s3) var(--s4); font-family: var(--font-sans); font-size: 15px; color: var(--ink-2); transition: background-color 250ms var(--ease), border-color 250ms var(--ease); }
+.reto__icon { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--rule); display: grid; place-items: center; font-size: 14px; font-weight: 700; line-height: 1; }
+.reto[data-ok] .reto__estado { border-style: solid; border-color: var(--good); background: var(--good-tint); color: var(--ink); }
+.reto[data-ok] .reto__icon { border-color: var(--good); background: var(--good); color: var(--paper); animation: reto-pop 380ms var(--ease); }
+.reto__acciones { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+.reto__pista { font-family: var(--font-sans); font-size: 15px; }
+.reto__pista summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; color: var(--accent-text); }
+.reto__pista p { margin: 0 0 var(--s2); }
+@keyframes reto-pop { 0% { transform: scale(0.4); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .reto[data-ok] .reto__icon { animation: none; } }

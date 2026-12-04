@@ -1,0 +1,59 @@
+---
+import Base from '@/layouts/Base.astro';
+import RetoCard from '@/components/visual/RetoCard.astro';
+import TemaGlyph from '@/components/ui/TemaGlyph.astro';
+import { temas } from '@/config/course';
+import { retos, retosDe } from '@/config/retos';
+const total = retos.length;
+const nEj = new Set(retos.flatMap((r) => r.ej)).size;
+---
+<Base title="Ejercicios visuales" description={`${total} retos que se resuelven moviendo un gráfico, cada uno enlazado con los ejercicios de papel que prepara.`}>
+  <div class="container visuales">
+    <header class="visuales__hero">
+      <p class="eyebrow">Ejercicios visuales</p>
+      <h1>Resuélvelo moviendo el gráfico</h1>
+      <p class="visuales__intro">{total} retos cortos: cada uno te pide llevar un gráfico a un punto concreto (el punto muerto, el óptimo, el agujero de un límite…). Cuando lo consigues se marca en verde y te explica qué has encontrado. Después, cada reto te lleva a los ejercicios de papel que usan la misma idea ({nEj} ejercicios enlazados).</p>
+      <p class="visuales__progreso ui" data-progreso aria-live="polite"><span class="visuales__barra" aria-hidden="true"><span data-barra></span></span><span data-texto>0 de {total} conseguidos</span></p>
+      <nav class="visuales__temas ui" aria-label="Ir a un tema">
+        {temas.map((t) => <a href={`#tema-${t.n}`} style={`--c: var(--t${t.n}); --tx: var(--t${t.n}-text)`}><span>T{t.n}</span> {t.titulo} <small>({retosDe(t.n).length})</small></a>)}
+      </nav>
+    </header>
+    {temas.map((t) => (
+      <section class="visuales__tema glyph-host" id={`tema-${t.n}`} style={`--c: var(--t${t.n})`} aria-labelledby={`tema-${t.n}-h`}>
+        <h2 id={`tema-${t.n}-h`}><TemaGlyph n={t.n} class="visuales__glyph" />Tema {t.n} · {t.titulo}</h2>
+        <div class="visuales__lista">
+          {retosDe(t.n).map((r) => <RetoCard id={r.id} />)}
+        </div>
+      </section>
+    ))}
+  </div>
+</Base>
+<script>
+  import { RETOS_KEY, retos } from '@/config/retos';
+  const ids = new Set(retos.map((r) => r.id));
+  const leer = (): string[] => { try { const v = JSON.parse(localStorage.getItem(RETOS_KEY) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+  const pintar = () => {
+    const hechos = leer().filter((x) => ids.has(x));
+    document.querySelectorAll<HTMLElement>('[data-reto]').forEach((c) => { c.querySelector<HTMLElement>('[data-hecho]')!.hidden = !hechos.includes(c.dataset.reto!); });
+    const t = document.querySelector<HTMLElement>('[data-texto]'); if (t) t.textContent = `${hechos.length} de ${ids.size} conseguidos`;
+    const b = document.querySelector<HTMLElement>('[data-barra]'); if (b) b.style.transform = `scaleX(${hechos.length / ids.size})`;
+  };
+  pintar();
+  window.addEventListener('reto', pintar);
+</script>
+<style>
+  .visuales { max-width: 900px; padding-block: var(--s6); }
+  .visuales__intro { max-width: 62ch; color: var(--ink-2); }
+  .visuales__progreso { display: flex; align-items: center; gap: var(--s3); font-weight: 600; margin: var(--s4) 0; }
+  .visuales__barra { flex: 0 1 260px; height: 8px; border-radius: 8px; background: var(--rule); overflow: hidden; }
+  .visuales__barra span { display: block; height: 100%; background: var(--good); transform: scaleX(0); transform-origin: left; transition: transform 400ms var(--ease); }
+  .visuales__temas { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s5); }
+  .visuales__temas a { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--c) 35%, var(--rule)); color: var(--ink); text-decoration: none; font-size: 14px; background: var(--paper); }
+  .visuales__temas a:hover { background: color-mix(in srgb, var(--c) 10%, var(--paper)); }
+  .visuales__temas span { font-weight: 700; color: var(--tx); }
+  .visuales__temas small { color: var(--ink-2); }
+  .visuales__tema { margin-top: var(--s7); scroll-margin-top: 80px; }
+  .visuales__tema h2 { display: flex; align-items: center; gap: var(--s3); }
+  .visuales__tema :global(.visuales__glyph) { width: 72px; height: 36px; flex: none; }
+  .visuales__lista { display: grid; gap: var(--s5); }
+</style>

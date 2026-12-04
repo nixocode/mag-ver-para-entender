@@ -94,7 +94,9 @@ export function readUrl(id: string, cfg: PlotConfig): Partial<P> {
   return out;
 }
 
-export default function Plot({ cfg, initial: init, controlled, compact }: { cfg: PlotConfig; initial?: Partial<P>; controlled?: Partial<P>; compact?: boolean }) {
+/** Optional props shared by Plot and the per-tema Host components. `reto` hides presets and action buttons (they could give the answer away), hides the title and folds the reading. */
+export type PlotExtra = { initial?: Partial<P>; controlled?: Partial<P>; compact?: boolean; onChange?: (p: P) => void; reto?: boolean };
+export default function Plot({ cfg, initial: init, controlled, compact, onChange, reto }: { cfg: PlotConfig } & PlotExtra) {
   const uid = useId().replace(/:/g, '');
   const [p, setP] = useState<P>(() => initial(cfg, init));
   const timers = useRef<number[]>([]);
@@ -103,6 +105,7 @@ export default function Plot({ cfg, initial: init, controlled, compact }: { cfg:
   useEffect(() => { const u = readUrl(cfg.id, cfg); if (Object.keys(u).length) setP((s) => ({ ...s, ...u }) as P); }, [cfg.id]);
   useEffect(() => { if (controlled) setP((s) => ({ ...s, ...controlled }) as P); }, [JSON.stringify(controlled ?? {})]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  useEffect(() => { onChange?.(p); }, [p]);
 
   const set = (patch: Partial<P>) => setP((s) => {
     const n = { ...s, ...patch } as P;
@@ -240,7 +243,7 @@ export default function Plot({ cfg, initial: init, controlled, compact }: { cfg:
   const reads = cfg.readouts?.(p) ?? [];
   return (
     <figure className="explorable" aria-labelledby={`${uid}-cap`} data-viz={cfg.id}>
-      <figcaption id={`${uid}-cap`} className="explorable__title">{cfg.titulo}</figcaption>
+      <figcaption id={`${uid}-cap`} className={reto ? 'sr-only' : 'explorable__title'}>{cfg.titulo}</figcaption>
       <p className="explorable__prueba"><span className="explorable__prueba-l">Prueba tú</span> {cfg.prueba}</p>
       <div className={`plot__panels${cfg.panels.length > 1 ? ' plot__panels--multi' : ''}`}>{cfg.panels.map(renderPanel)}</div>
       {reads.length > 0 && <div className="explorable__readout readout" aria-hidden="true">{reads.map((r, i) => <span key={i} className={r.accent ? 'readout--accent' : ''}>{r.k} = {r.v}</span>)}</div>}
@@ -257,7 +260,7 @@ export default function Plot({ cfg, initial: init, controlled, compact }: { cfg:
           );
         })}
       </div>
-      {((cfg.presets?.length ?? 0) > 0 || (cfg.actions?.length ?? 0) > 0) && (
+      {!reto && ((cfg.presets?.length ?? 0) > 0 || (cfg.actions?.length ?? 0) > 0) && (
         <div className="explorable__controls">
           {cfg.actions?.map((a, i) => <button key={`a${i}`} type="button" className="btn btn--primary" onClick={() => a.run(p, set, animate)}>{a.label}</button>)}
           {cfg.presets?.map((pr, i) => <button key={`p${i}`} type="button" className="btn btn--ghost" onClick={() => set(pr.values)}>{pr.label}</button>)}
@@ -267,10 +270,12 @@ export default function Plot({ cfg, initial: init, controlled, compact }: { cfg:
         <button type="button" className="btn btn--ghost" onClick={() => { timers.current.forEach(clearTimeout); setP(initial(cfg, init)); }}>Reiniciar</button>
         {cfg.desmos && <a className="btn btn--ghost" href={cfg.desmos(p)} target="_blank" rel="noopener">Abrir en Desmos<span className="sr-only"> (pestaña nueva)</span></a>}
       </div>
-      <div className="lectura" id={`${uid}-lec`} aria-live="polite">
-        <p className="lectura__h">Lectura del gráfico</p>
-        <p>{text}</p>
-      </div>
+      {reto
+        ? <details className="lectura lectura--plegada"><summary className="lectura__h">Lectura del gráfico</summary><p>{text}</p></details>
+        : <div className="lectura" id={`${uid}-lec`} aria-live="polite">
+            <p className="lectura__h">Lectura del gráfico</p>
+            <p>{text}</p>
+          </div>}
     </figure>
   );
 }
