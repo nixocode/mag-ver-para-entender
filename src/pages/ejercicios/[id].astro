@@ -32,7 +32,7 @@ const visuales = retosDeEjercicio(e.id);
     {visuales.length > 0 && (
       <aside class="ej-visual ui" aria-label="Míralo antes en un gráfico">
         <span class="ej-visual__icon" aria-hidden="true">◎</span>
-        <span><strong>Míralo antes en un gráfico.</strong> {visuales.map((r, i) => <>{i > 0 && ' · '}<a href={`/visuales/#${anclaReto(r.id)}`}>Reto {r.id}: {r.titulo}</a></>)}</span>
+        <span><strong>Míralo antes en un gráfico.</strong> {visuales.map((r, i) => <>{i > 0 && ' · '}<a href={`/visuales/${r.tema}/#${anclaReto(r.id)}`}>Reto {r.id}: {r.titulo}</a></>)}</span>
       </aside>
     )}
     <Ejercicio client:load e={e} />

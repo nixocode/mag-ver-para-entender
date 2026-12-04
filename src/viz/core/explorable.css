@@ -151,8 +151,7 @@
 
 /* ── Retos visuales ── */
 .reto { display: grid; gap: var(--s3); }
-.reto__tarea { margin: 0; font-family: var(--font-sans); font-weight: 600; font-size: 1.02em; line-height: 1.45; }
-.reto__tag { display: inline-block; background: var(--accent-fill); color: var(--on-accent); border-radius: 999px; padding: 1px 9px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; margin-right: var(--s2); vertical-align: 2px; }
+.reto__tarea { margin: 0; font-size: 1.05em; line-height: 1.5; }
 .reto__estado { display: flex; gap: var(--s2); align-items: flex-start; border: 1.5px dashed var(--rule); border-radius: var(--radius-m); padding: var(--s3) var(--s4); font-family: var(--font-sans); font-size: 15px; color: var(--ink-2); transition: background-color 250ms var(--ease), border-color 250ms var(--ease); }
 .reto__icon { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--rule); display: grid; place-items: center; font-size: 14px; font-weight: 700; line-height: 1; }
 .reto[data-ok] .reto__estado { border-style: solid; border-color: var(--good); background: var(--good-tint); color: var(--ink); }

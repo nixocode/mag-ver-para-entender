@@ -30,11 +30,11 @@ export default function Reto({ id, Host }: { id: string; Host: HostT }) {
   if (!r) return <p className="ui">Reto «{id}» no encontrado.</p>;
   return (
     <div className="reto" data-ok={ok || undefined}>
-      <p className="reto__tarea"><span className="reto__tag">Reto</span>{r.tarea}</p>
+      <p className="reto__tarea">{r.tarea}</p>
       <Host id={r.viz} initial={r.initial} onChange={onChange} controlled={sol} reto />
       <div className="reto__estado" role="status">
         <span className="reto__icon" aria-hidden="true">{ok ? '✓' : ''}</span>
-        <span>{ok ? <><strong>¡Conseguido!</strong> {r.logro}</> : <>Aún no. Mueve el gráfico hasta cumplir el reto{antes ? ' (ya lo conseguiste otra vez)' : ''}.</>}</span>
+        <span>{ok ? <><strong>¡Conseguido!</strong> {r.logro}</> : <>Aún no{antes ? ' (ya lo conseguiste otra vez)' : ''}.</>}</span>
       </div>
       <div className="reto__acciones">
         <details className="reto__pista"><summary>Pista</summary><p>{r.pista}</p></details>

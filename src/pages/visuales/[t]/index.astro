@@ -1,0 +1,46 @@
+---
+import Base from '@/layouts/Base.astro';
+import RetoCard from '@/components/visual/RetoCard.astro';
+import { temas } from '@/config/course';
+import { retosDe } from '@/config/retos';
+export function getStaticPaths() { return temas.map((t) => ({ params: { t: String(t.n) } })); }
+const n = Number(Astro.params.t);
+const tema = temas.find((t) => t.n === n)!;
+const rs = retosDe(n);
+const prev = temas.find((t) => t.n === n - 1), next = temas.find((t) => t.n === n + 1);
+---
+<Base title={`Ejercicios visuales · Tema ${n}`} description={`${rs.length} retos visuales del Tema ${n} (${tema.titulo}), enlazados con los ejercicios de papel.`}>
+  <div class="container vtema" style={`--c: var(--t${n}); --tx: var(--t${n}-text)`}>
+    <p class="ui"><a href="/visuales/">← Todos los temas</a></p>
+    <p class="eyebrow vtema__eyebrow">Ejercicios visuales · Tema {n}</p>
+    <h1>{tema.titulo}</h1>
+    <nav class="vtema__tabs ui" aria-label="Temas">
+      {temas.map((t) => <a href={`/visuales/${t.n}/`} aria-current={t.n === n ? 'page' : undefined} title={t.titulo} style={`--c: var(--t${t.n})`}>T{t.n}<span class="sr-only"> · {t.titulo}</span></a>)}
+    </nav>
+    <p class="vtema__prog ui" data-progreso={rs.map((r) => r.id).join(',')}><span class="vbar" aria-hidden="true"><span data-barra></span></span><span><span data-texto>0 de {rs.length}</span> conseguidos</span></p>
+    <div class="vtema__lista">
+      {rs.map((r) => <RetoCard id={r.id} />)}
+    </div>
+    <nav class="vtema__pn ui" aria-label="Tema anterior y siguiente">
+      {prev ? <a href={`/visuales/${prev.n}/`}>← Tema {prev.n} · {prev.titulo}</a> : <span />}
+      {next ? <a href={`/visuales/${next.n}/`}>Tema {next.n} · {next.titulo} →</a> : <a href="/ejercicios/">Banco de ejercicios →</a>}
+    </nav>
+  </div>
+</Base>
+<script>
+  import { progresoRetos } from '@/lib/retos-progreso';
+  progresoRetos();
+</script>
+<style>
+  .vtema { max-width: 880px; padding-block: var(--s6); }
+  .vtema__eyebrow { color: var(--tx); }
+  .vtema__tabs { display: flex; flex-wrap: wrap; gap: var(--s2); margin: var(--s3) 0; }
+  .vtema__tabs a { min-width: 44px; min-height: 40px; display: inline-grid; place-items: center; padding: 0 10px; border-radius: 999px; border: 1px solid var(--rule); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 14px; background: var(--paper); }
+  .vtema__tabs a:hover { border-color: var(--c); }
+  .vtema__tabs a[aria-current] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .vtema__prog { display: flex; align-items: center; gap: var(--s3); font-weight: 600; margin: var(--s3) 0 var(--s5); }
+  .vbar { flex: 0 1 220px; height: 8px; border-radius: 8px; background: var(--rule); overflow: hidden; display: block; }
+  .vbar span { display: block; height: 100%; background: var(--good); transform: scaleX(0); transform-origin: left; transition: transform 400ms var(--ease); }
+  .vtema__lista { display: grid; gap: var(--s5); }
+  .vtema__pn { display: flex; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; margin-top: var(--s6); padding-top: var(--s4); border-top: 1px solid var(--rule); }
+</style>

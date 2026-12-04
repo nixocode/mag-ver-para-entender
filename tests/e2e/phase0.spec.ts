@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const pages = ['/', '/kit/', '/visuales/', '/ejercicios/', '/ejercicios/E5.6/', '/temas/', '/temas/5/', '/temas/5/segunda-derivada-optimizacion/', '/temas/8/sistemas-gauss/', '/metodo/', '/formulario/', '/examen/', '/glosario/', '/buscar/', '/acerca/', '/progreso/', '/imprimir/5/'];
+const pages = ['/', '/kit/', '/visuales/', '/visuales/5/', '/ejercicios/', '/ejercicios/E5.6/', '/temas/', '/temas/5/', '/temas/5/segunda-derivada-optimizacion/', '/temas/8/sistemas-gauss/', '/metodo/', '/formulario/', '/examen/', '/glosario/', '/buscar/', '/acerca/', '/progreso/', '/imprimir/5/'];
 
 async function axe(page: Page) {
   const r = await new AxeBuilder({ page: page as never }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
@@ -178,7 +178,7 @@ test('home story deck: one card at a time, next/prev, arrow keys, dot jump and w
 });
 
 test('visual challenge: moving the explorable to the target marks it done and saves it', async ({ page }) => {
-  await page.goto('/visuales/');
+  await page.goto('/visuales/5/');
   const card = page.locator('[data-reto="V5.1"]');
   await card.scrollIntoViewIfNeeded();
   await page.waitForSelector('[data-reto="V5.1"] astro-island:not([ssr])');

@@ -94,7 +94,7 @@ export function readUrl(id: string, cfg: PlotConfig): Partial<P> {
   return out;
 }
 
-/** Optional props shared by Plot and the per-tema Host components. `reto` hides presets and action buttons (they could give the answer away), hides the title and folds the reading. */
+/** Optional props shared by Plot and the per-tema Host components. `reto` hides presets and action buttons (they could give the answer away), hides the title and the «Prueba tú» line (the reto's task replaces it) and folds the reading. */
 export type PlotExtra = { initial?: Partial<P>; controlled?: Partial<P>; compact?: boolean; onChange?: (p: P) => void; reto?: boolean };
 export default function Plot({ cfg, initial: init, controlled, compact, onChange, reto }: { cfg: PlotConfig } & PlotExtra) {
   const uid = useId().replace(/:/g, '');
@@ -244,7 +244,7 @@ export default function Plot({ cfg, initial: init, controlled, compact, onChange
   return (
     <figure className="explorable" aria-labelledby={`${uid}-cap`} data-viz={cfg.id}>
       <figcaption id={`${uid}-cap`} className={reto ? 'sr-only' : 'explorable__title'}>{cfg.titulo}</figcaption>
-      <p className="explorable__prueba"><span className="explorable__prueba-l">Prueba tú</span> {cfg.prueba}</p>
+      {!reto && <p className="explorable__prueba"><span className="explorable__prueba-l">Prueba tú</span> {cfg.prueba}</p>}
       <div className={`plot__panels${cfg.panels.length > 1 ? ' plot__panels--multi' : ''}`}>{cfg.panels.map(renderPanel)}</div>
       {reads.length > 0 && <div className="explorable__readout readout" aria-hidden="true">{reads.map((r, i) => <span key={i} className={r.accent ? 'readout--accent' : ''}>{r.k} = {r.v}</span>)}</div>}
       {cfg.extra && <div className="plot__extra">{cfg.extra(p, set)}</div>}

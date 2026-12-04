@@ -33,8 +33,8 @@ const H = nivel === 2 ? 'h2' : 'h3';
 ) : (
   <article class="reto-card" id={anclaReto(r.id)} data-reto={r.id} style={`--c: var(--t${r.tema}); --tx: var(--t${r.tema}-text); --tema: var(--t${r.tema})`}>
     <header class="reto-card__head">
-      <p class="reto-card__meta ui"><span class="reto-card__pill">{r.id}</span> Tema {r.tema}<span class="reto-card__hecho" data-hecho hidden> · ✓ conseguido</span></p>
       <H class="reto-card__titulo">{r.titulo}</H>
+      <span class="reto-card__meta ui"><span class="reto-card__hecho" data-hecho hidden>✓ </span>{r.id}</span>
     </header>
     {r.tema === 1 && <R1 client:visible id={r.id} />}
     {r.tema === 2 && <R2 client:visible id={r.id} />}
@@ -56,9 +56,8 @@ const H = nivel === 2 ? 'h2' : 'h3';
   .reto-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, var(--c), color-mix(in srgb, var(--c) 40%, var(--accent))); }
   .reto-card :global(.explorable) { margin: 0; padding: 0; border: 0; box-shadow: none; border-radius: 0; }
   .reto-card :global(.explorable)::before { display: none; }
-  .reto-card__head { display: grid; gap: 2px; }
-  .reto-card__meta { margin: 0; color: var(--tx); font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
-  .reto-card__pill { background: var(--c); color: var(--paper); border-radius: 999px; padding: 1px 10px; font-size: 12px; letter-spacing: 0.04em; }
+  .reto-card__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); }
+  .reto-card__meta { flex: none; color: var(--tx); font-weight: 600; font-size: 13px; }
   .reto-card__hecho { color: var(--good); }
   .reto-card__titulo { margin: 0; font-size: 1.3em; }
   .reto-card__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); border-top: 1px solid var(--rule); padding-top: var(--s3); font-size: 15px; }
