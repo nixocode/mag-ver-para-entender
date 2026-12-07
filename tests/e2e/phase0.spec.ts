@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const pages = ['/', '/kit/', '/visuales/', '/visuales/5/', '/ejercicios/', '/ejercicios/E5.6/', '/temas/', '/temas/5/', '/temas/5/segunda-derivada-optimizacion/', '/temas/8/sistemas-gauss/', '/metodo/', '/formulario/', '/examen/', '/glosario/', '/buscar/', '/acerca/', '/progreso/', '/imprimir/5/'];
+const pages = ['/', '/kit/', '/visuales/', '/visuales/5/', '/juegos/', '/juegos/gauss/', '/juegos/mercado/', '/ejercicios/', '/ejercicios/E5.6/', '/temas/', '/temas/5/', '/temas/5/segunda-derivada-optimizacion/', '/temas/8/sistemas-gauss/', '/metodo/', '/formulario/', '/examen/', '/glosario/', '/buscar/', '/acerca/', '/progreso/', '/imprimir/5/'];
 
 async function axe(page: Page) {
   const r = await new AxeBuilder({ page: page as never }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
@@ -195,4 +195,38 @@ test('visual challenge: moving the explorable to the target marks it done and sa
   await other.getByRole('button', { name: 'Ver la solución' }).click();
   await expect(other.locator('.reto')).toHaveAttribute('data-ok', 'true');
   expect(await page.evaluate(() => localStorage.getItem('mag:v1:retos'))).not.toContain('V5.4');
+});
+
+test('games: every game renders a round and an answer moves to the next round', async ({ page }) => {
+  const accion: Record<string, (p: Page) => Promise<void>> = {
+    derivada: (p) => p.locator('.jg-opciones button').first().click(),
+    extremo: (p) => p.locator('.jg-opciones button').first().click(),
+    limite: (p) => p.locator('.jg-opciones button').first().click(),
+    area: (p) => p.getByRole('button', { name: 'Comprobar' }).click(),
+    mercado: (p) => p.getByRole('button', { name: 'Fijar precio' }).click(),
+    gauss: (p) => p.getByRole('button', { name: 'Me rindo' }).click(),
+  };
+  for (const [id, act] of Object.entries(accion)) {
+    await page.goto(`/juegos/${id}/`);
+    await expect(page.locator('.jg-marcador')).toContainText('Ronda 1');
+    await act(page);
+    const sig = page.getByRole('button', { name: /Siguiente ronda/ });
+    await expect(sig).toBeFocused();
+    await sig.click();
+    await expect(page.locator('.jg-marcador')).toContainText('Ronda 2');
+  }
+});
+
+test('games: a full game ends with a score and saves the record', async ({ page }) => {
+  await page.goto('/juegos/extremo/');
+  for (let k = 0; k < 10; k++) {
+    await page.locator('.jg-opciones button').first().click();
+    await page.getByRole('button', { name: /Siguiente ronda|Ver resultado/ }).click();
+  }
+  await expect(page.locator('.jg-final')).toBeVisible();
+  const n = Number((await page.locator('.jg-final__n').innerText()).split(/\s/)[0]);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('mag:v1:juegos') ?? '{}').extremo ?? 0);
+  expect(saved).toBe(n);
+  await page.goto('/juegos/');
+  if (n > 0) await expect(page.locator('[data-mejor="extremo"]')).toContainText(`Récord ${n}`);
 });

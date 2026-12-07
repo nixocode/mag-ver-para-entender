@@ -1,0 +1,28 @@
+---
+import Base from '@/layouts/Base.astro';
+import { juegos } from '@/config/juegos';
+import '@/games/juegos.css';
+---
+<Base title="Juegos visuales" description={`${juegos.length} juegos cortos para practicar derivadas, límites, extremos, áreas, equilibrio de mercado y Gauss.`}>
+  <div class="container jg-idx">
+    <p class="eyebrow">Juegos visuales</p>
+    <h1>Practica a golpe de vista</h1>
+    <p class="jg-idx__intro">Partidas cortas con rondas al azar. Cada juego entrena un paso que sale en el examen: leer una gráfica, clasificar un punto o reducir una matriz.</p>
+    <ul class="jg-idx__lista">
+      {juegos.map((j) => (
+        <li class="jg-card">
+          <a href={`/juegos/${j.id}/`} class="jg-card__a">
+            <svg class="jg-card__ic" viewBox="0 0 32 32" aria-hidden="true"><path d={j.icono} /></svg>
+            <span class="jg-card__t">{j.titulo}</span>
+            <span class="jg-card__r">{j.resumen}</span>
+            <span class="jg-card__m ui">{j.temas.map((t) => `Tema ${t}`).join(' · ')}<span data-mejor={j.id}></span></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>
+<script>
+  import { mejor } from '@/games/ui';
+  document.querySelectorAll<HTMLElement>('[data-mejor]').forEach((el) => { const m = mejor(el.dataset.mejor!); if (m > 0) el.textContent = ` · Récord ${m}`; });
+</script>

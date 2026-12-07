@@ -1,0 +1,39 @@
+---
+import Base from '@/layouts/Base.astro';
+import { juegos } from '@/config/juegos';
+import Derivada from '@/games/Derivada';
+import Extremo from '@/games/Extremo';
+import Limite from '@/games/Limite';
+import Area from '@/games/Area';
+import Mercado from '@/games/Mercado';
+import Gauss from '@/games/Gauss';
+import '@/games/juegos.css';
+export function getStaticPaths() { return juegos.map((j) => ({ params: { id: j.id } })); }
+const j = juegos.find((x) => x.id === Astro.params.id)!;
+const otros = juegos.filter((x) => x.id !== j.id);
+---
+<Base title={`${j.titulo} · Juegos`} description={j.resumen}>
+  <div class="container jg-pag">
+    <p class="ui"><a href="/juegos/">← Todos los juegos</a></p>
+    <p class="eyebrow">Juego · {j.temas.map((t) => `Tema ${t}`).join(' · ')}</p>
+    <h1>{j.titulo}</h1>
+    <p class="jg-pag__r">{j.resumen}</p>
+    <details class="jg-como">
+      <summary>Cómo se juega</summary>
+      <p>{j.como}</p>
+    </details>
+    <div class="jg-juego">
+      {j.id === 'derivada' && <Derivada client:load />}
+      {j.id === 'extremo' && <Extremo client:load />}
+      {j.id === 'limite' && <Limite client:load />}
+      {j.id === 'area' && <Area client:load />}
+      {j.id === 'mercado' && <Mercado client:load />}
+      {j.id === 'gauss' && <Gauss client:load />}
+    </div>
+    <p class="ui jg-pag__lec"><a href={j.leccion}>Repasar la teoría en la lección →</a></p>
+    <nav class="jg-otros ui" aria-label="Otros juegos">
+      <h2>Otros juegos</h2>
+      <ul>{otros.map((o) => <li><a href={`/juegos/${o.id}/`}>{o.titulo}</a></li>)}</ul>
+    </nav>
+  </div>
+</Base>
