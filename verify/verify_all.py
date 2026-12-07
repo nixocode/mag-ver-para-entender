@@ -5,7 +5,7 @@ Run:  python3 verify_all.py      → prints PASS/FAIL per item and a summary. Ex
 Claude Code should port this file into the repo (e.g. /verify/verify_all.py) and run it in CI.
 """
 import sys
-from sympy import (symbols, Rational as R, sqrt, simplify, expand, factor, diff, integrate, limit, oo,
+from sympy import (Integer, symbols, Rational as R, sqrt, simplify, expand, factor, diff, integrate, limit, oo,
                    solve, Eq, exp, log, sin, cos, Matrix, eye, nsimplify, N, Abs, Interval, Union,
                    solveset, S, apart, Sum, together, cancel, E, pi, reduce_inequalities)
 
@@ -313,6 +313,30 @@ Ae = Matrix([[2, 0, 0], [0, 3, 4], [0, 4, -3]])
 check_true('T8.EJ10a', set(Ae.eigenvals().keys()) == {2, 5, -5})
 check_true('T8.EJ10b', Ae*Matrix([0, 2, 1]) == 5*Matrix([0, 2, 1]) and Ae*Matrix([0, 1, -2]) == -5*Matrix([0, 1, -2]))
 check_true('T8.EJ10c', set(Matrix([[2, 1], [1, 2]]).eigenvals().keys()) == {1, 3})
+# Intermediate arithmetic shown in the worked examples of T7 and T8 (ids *p)
+check_true('T7.EJ1p', R(5, 100)*100**2 == 500 and 40*100 == 4000 and 60*50 == 3000 and 500 + 4000 + 3000 + 3000 == 10500)
+check_true('T7.EJ3p', R(6, 10)*20 == 12 and Integer(243)**R(2, 5) == 9 and Integer(32)**R(2, 5) == 4 and Integer(32)**R(3, 5) == 8 and Integer(243)**R(3, 5) == 27 and R(4, 10)*20 == 8 and 32*27 == 864 and 243*R(64, 27) == 576 and 864 + 576 == 1440)
+check_true('T7.EJ13p', (2*X*Y).subs({X: 2, Y: 2})*2 == 16 and (X**2).subs(X, 2)*1 == 4 and 16 + 4 == 20)
+check_true('T7.EJ5p', expand(diff(f75, X).subs(Y, X - 1)) == 2*X - 2 and 4*2 - (-2)**2 == 4 and 2 - 4 + 5 == 3)
+check_true('T7.EJ6p', 1 - 3 + 4 - 8 == -6 and -1 + 3 + 4 - 8 == -2)
+check_true('T7.EJ7p', expand(diff(B77, Y).subs(Y, 40 - 2*X)) == 3*X - 30 and (-2)*(-2) - (-1)**2 == 3 and 40*10 + 50*20 == 1400 and 10**2 + 10*20 + 20**2 == 700)
+check_true('T7.EJ8p', expand(diff(B78, qa)) == 100 - 4*qa and expand(diff(B78, qb)) == 70 - 2*qb and 70*25 == 1750 and 55*35 == 1925 and 20*60 == 1200)
+check_true('T7.EJ9p', 2*200 == 400 and 200**2 == 40000 and 2*100**2 == 20000)
+check_true('T7.EJ10p', 20*4*100 + 80*100 == 16000 and 160*100 == 16000 and 50*sqrt(400*100) == 10000 and 25*sqrt(100)/sqrt(400) == R(25, 2) and R(25, 2)/20 == R(5, 8))
+check_true('T7.EJ11p', 5*108 == 540 and 15*31 == 465 and 5*55 == 275 and 15**2 == 225 and R(75, 50) == R(3, 2) and R(31, 5) - R(3, 2)*3 == R(17, 10))
+check_true('T8.EJ4p', expand((X + 2*(X + 10) + (30 - X))) == 2*X + 50 and 15 + 10 == 25 and 30 - 15 == 15)
+av = symbols('a')
+check_true('T8.EJ5p', expand(Matrix([[1, 1, 1], [1, 2, 3], [2, 3, av]]).det() - (1*(2*av - 9) - 1*(av - 6) + 1*(3 - 4))) == 0 and expand(1*(2*av - 9) - 1*(av - 6) + 1*(3 - 4)) == av - 4)
+check_true('T8.EJ6p', 2*(-1)*0 + 1*4*1 + 3*0*2 == 4 and 3*(-1)*1 + 2*4*2 + 1*0*0 == 13)
+check_true('T8.EJ7p', 3*7 - 18 == 3 and -5*7 + 2*18 == 1)
+GJ = Matrix([[1, 2, 3, 1, 0, 0], [0, 1, 4, 0, 1, 0], [5, 6, 0, 0, 0, 1]])
+GJ[2, :] = GJ[2, :] - 5*GJ[0, :]; okA = list(GJ[2, :]) == [0, -4, -15, -5, 0, 1]
+GJ[2, :] = GJ[2, :] + 4*GJ[1, :]; okB = list(GJ[2, :]) == [0, 0, 1, -5, 4, 1]
+GJ[1, :] = GJ[1, :] - 4*GJ[2, :]; GJ[0, :] = GJ[0, :] - 3*GJ[2, :]; okC = list(GJ[1, :]) == [0, 1, 0, 20, -15, -4] and list(GJ[0, :]) == [1, 2, 0, 16, -12, -3]
+GJ[0, :] = GJ[0, :] - 2*GJ[1, :]; okD = list(GJ[0, :]) == [1, 0, 0, -24, 18, 5]
+check_true('T8.EJ7f', okA and okB and okC and okD)
+check_true('T8.EJ8p', 3*4 - (-2)*1 == 14 and 4*4 - (-2)*6 == 28 and 16 + 12 == 28 and 3*6 - 4*1 == 14)
+check_true('T8.EJ9p', R(8, 10)*R(9, 10) - R(3, 10)*R(4, 10) == R(6, 10) and R(9, 10)*120 + R(3, 10)*90 == 135 and R(4, 10)*120 + R(8, 10)*90 == 120 and R(135, 1)/R(6, 10) == 225 and R(120, 1)/R(6, 10) == 200)
 # practice T8
 Ap = Matrix([[1, -2], [3, 0]]); Bp = Matrix([[4, 1], [-1, 2]])
 check_true('P8.1a', 2*Ap - Bp == Matrix([[-2, -5], [7, -2]]))
