@@ -46,7 +46,7 @@ export default function Ejercicio({ e }: { e: EjercicioT }) {
 
       {!papel ? (
         <div className="ejercicio__gate">
-          <p><span aria-hidden="true">📝</span> <strong>Hazlo en papel primero.</strong> Así es el examen: papel, lápiz y calculadora.</p>
+          <p><span aria-hidden="true">📝</span> <strong>Primero en papel</strong>, como en el examen.</p>
           <div className="row">
             <button type="button" className="btn btn--primary" onClick={() => { setPapel(true); update({ estado: reg.estado === 'sin-empezar' ? 'en-papel' : reg.estado }); }}>Ya lo tengo en papel</button>
             <button type="button" className="btn" onClick={pista}>Necesito una pista</button>

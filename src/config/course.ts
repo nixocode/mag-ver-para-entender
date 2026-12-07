@@ -14,12 +14,12 @@ export const course = {
 
 export type TemaMeta = { n: number; slug: string; titulo: string; promesa: string; propuesto: boolean };
 export const temas: TemaMeta[] = [
-  { n: 1, slug: '1', titulo: 'Números reales', promesa: 'El álgebra que sostiene todo lo demás.', propuesto: false },
-  { n: 2, slug: '2', titulo: 'Funciones y gráficas', promesa: 'De la fórmula a la imagen.', propuesto: false },
-  { n: 3, slug: '3', titulo: 'Límites y continuidad', promesa: 'Acercarse sin tocar.', propuesto: false },
-  { n: 4, slug: '4', titulo: 'Diferenciación', promesa: 'De la secante a la tangente: el coste marginal.', propuesto: false },
-  { n: 5, slug: '5', titulo: 'Optimización', promesa: 'Dónde una función alcanza su mejor valor.', propuesto: false },
-  { n: 6, slug: '6', titulo: 'Cálculo integral', promesa: 'De los rectángulos al área exacta.', propuesto: false },
-  { n: 7, slug: '7', titulo: 'Funciones de varias variables', promesa: 'Superficies, parciales y Lagrange.', propuesto: true },
-  { n: 8, slug: '8', titulo: 'Sistemas matriciales', promesa: 'Matrices, Gauss y Leontief.', propuesto: true },
+  { n: 1, slug: '1', titulo: 'Números reales', promesa: 'Álgebra, desigualdades y valor absoluto.', propuesto: false },
+  { n: 2, slug: '2', titulo: 'Funciones y gráficas', promesa: 'Dominio, gráficas, rectas, parábolas, exponenciales y logaritmos.', propuesto: false },
+  { n: 3, slug: '3', titulo: 'Límites y continuidad', promesa: 'Límites, continuidad y desigualdades no lineales.', propuesto: false },
+  { n: 4, slug: '4', titulo: 'Diferenciación', promesa: 'Derivada, reglas de derivación y análisis marginal.', propuesto: false },
+  { n: 5, slug: '5', titulo: 'Optimización', promesa: 'Extremos, concavidad, asíntotas y problemas de optimización.', propuesto: false },
+  { n: 6, slug: '6', titulo: 'Cálculo integral', promesa: 'Integral indefinida y definida, áreas y excedentes.', propuesto: false },
+  { n: 7, slug: '7', titulo: 'Funciones de varias variables', promesa: 'Derivadas parciales, extremos y Lagrange.', propuesto: true },
+  { n: 8, slug: '8', titulo: 'Sistemas matriciales', promesa: 'Matrices, sistemas lineales, determinantes y Leontief.', propuesto: true },
 ];

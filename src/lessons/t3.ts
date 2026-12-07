@@ -6,7 +6,7 @@ export const t3: Leccion[] = [
   {
     tema: 3, slug: 'limites', sesion: 1, minutos: 90, fuente: 'slides', haeussler: '10.1–10.2',
     titulo: 'Límites',
-    subtitulo: 'Qué le ocurre a una función cuando su entrada se acerca, sin llegar a tocarlo, a un valor concreto.',
+    subtitulo: 'Límites por sustitución, la forma 0/0, límites laterales, límites infinitos y al infinito.',
     libroBase: `${HAE} Capítulo 10, secciones 10.1 «Límites» y 10.2 «Límites (continuación)», pp. 451–468.`,
     objetivos: [
       'Estimar un límite con una tabla de valores por la izquierda y por la derecha.',
@@ -90,7 +90,7 @@ export const t3: Leccion[] = [
   {
     tema: 3, slug: 'continuidad', sesion: 2, minutos: 90, fuente: 'slides', haeussler: '10.3–10.4',
     titulo: 'Continuidad (y desigualdades no lineales)',
-    subtitulo: 'Cuándo una función «no da saltos»: la definición precisa que conecta el límite con el valor real de la función.',
+    subtitulo: 'Las tres condiciones de continuidad, tipos de discontinuidad y desigualdades no lineales.',
     libroBase: `${HAE} Capítulo 10, secciones 10.3 «Continuidad» y 10.4 «Continuidad aplicada a desigualdades», pp. 469–479.`,
     objetivos: ['Aplicar las tres condiciones de continuidad en un punto.', 'Clasificar discontinuidades: evitable, de salto e infinita.', 'Estudiar la continuidad de funciones a trozos y ajustar un parámetro.', 'Resolver desigualdades no lineales con el método de los puntos de prueba.', 'Interpretar continuidad y discontinuidad en tarifas y modelos económicos.'],
     paraEmpezar: '¿Puede costarte más barato comprar más?',

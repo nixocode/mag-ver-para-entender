@@ -6,7 +6,7 @@ export const t2: Leccion[] = [
   {
     tema: 2, slug: 'funciones', sesion: 1, minutos: 90, fuente: 'slides', haeussler: '2.1–2.4',
     titulo: 'Funciones y gráficas: del concepto a la composición y las inversas',
-    subtitulo: 'Del concepto de función a la composición y las funciones inversas: el lenguaje matemático de la toma de decisiones.',
+    subtitulo: 'Dominio, evaluación, cociente de diferencias, funciones a trozos, composición e inversa.',
     libroBase: `${HAE} Capítulo 2, «Funciones y gráficas», pp. 74–93.`,
     objetivos: ['Comprender una función como una regla que asigna a cada entrada exactamente una salida.', 'Determinar dominio y rango, incluidas las restricciones del contexto económico.', 'Usar la notación $f(x)$ y calcular el cociente de diferencias.', 'Trabajar con funciones especiales: constantes, polinómicas, racionales, a trozos, valor absoluto.', 'Combinar funciones con operaciones y composición.', 'Determinar si una función tiene inversa y calcularla.'],
     paraEmpezar: 'Funciones: el lenguaje matemático de la empresa.',
@@ -61,7 +61,7 @@ export const t2: Leccion[] = [
   {
     tema: 2, slug: 'graficas-simetria', sesion: 2, minutos: 90, fuente: 'slides', haeussler: '2.5–2.6',
     titulo: 'Gráficas y simetría de funciones',
-    subtitulo: 'De la fórmula a la imagen: cómo representar funciones en el plano cartesiano y reconocer su simetría.',
+    subtitulo: 'Cortes con los ejes, simetría respecto al eje y, al eje x y al origen, y gráficas básicas.',
     libroBase: `${HAE} Capítulo 2, secciones 2.5 «Gráficas en coordenadas rectangulares» y 2.6 «Simetría», pp. 94–109.`,
     objetivos: ['Representar funciones con una tabla de valores y sus intersecciones con los ejes.', 'Aplicar la prueba de la recta vertical.', 'Reconocer simetría respecto al eje y, al eje x y al origen.', 'Usar la simetría para dibujar con la mitad de trabajo.', 'Interpretar cortes con los ejes en modelos de beneficio.'],
     paraEmpezar: '¿Cuántos puntos hacen falta para dibujar una curva?',
@@ -106,7 +106,7 @@ export const t2: Leccion[] = [
   {
     tema: 2, slug: 'rectas-parabolas-sistemas', sesion: 3, minutos: 90, fuente: 'propuesto', propuesto: true, haeussler: '2.7, 3.1–3.6',
     titulo: 'Rectas, parábolas y sistemas',
-    subtitulo: 'Modelos lineales de coste e ingreso, la parábola del ingreso máximo y el equilibrio de mercado con y sin impuestos.',
+    subtitulo: 'Rectas de coste e ingreso, vértice de una parábola y equilibrio de mercado con y sin impuesto.',
     libroBase: `${HAE} Secciones 2.7 y 3.1–3.6, pp. 110–160.`,
     objetivos: ['Calcular la pendiente y la ecuación de una recta.', 'Construir modelos lineales de coste e ingreso.', 'Hallar vértice, apertura y raíces de una función cuadrática.', 'Resolver sistemas 2×2 por sustitución o reducción.', 'Calcular el equilibrio de mercado y el efecto de un impuesto.', 'Calcular el punto de equilibrio (break-even).', 'Aplicar traslaciones y reflexiones.'],
     paraEmpezar: '¿Dónde se cruzan lo que los consumidores quieren y lo que las empresas ofrecen?',
@@ -160,7 +160,7 @@ export const t2: Leccion[] = [
   {
     tema: 2, slug: 'exponenciales-logaritmos', sesion: 4, minutos: 75, fuente: 'propuesto', propuesto: true, haeussler: '4.1–4.4',
     titulo: 'Funciones exponenciales y logarítmicas',
-    subtitulo: 'Interés compuesto, capitalización continua y el logaritmo como herramienta para despejar el tiempo.',
+    subtitulo: 'Interés compuesto y continuo, propiedades del logaritmo y cómo despejar el tiempo.',
     libroBase: `${HAE} Capítulo 4, secciones 4.1–4.4, pp. 170–206.`,
     objetivos: ['Reconocer funciones exponenciales y sus gráficas.', 'Calcular interés compuesto y continuo.', 'Entender el número e.', 'Usar el logaritmo como inversa de la exponencial.', 'Aplicar las propiedades de los logaritmos.', 'Resolver ecuaciones exponenciales (tiempo de duplicación).'],
     paraEmpezar: '¿Cuánto tarda en duplicarse tu dinero?',

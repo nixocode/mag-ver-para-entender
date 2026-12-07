@@ -6,7 +6,7 @@ export const t6: Leccion[] = [
   {
     tema: 6, slug: 'diferenciales-integral-indefinida', sesion: 1, minutos: 90, fuente: 'slides', haeussler: '14.1–14.3',
     titulo: 'Diferenciales e integración inmediata',
-    subtitulo: 'Del cambio aproximado con la diferencial a recuperar una función a partir de su derivada: el coste total desde el coste marginal.',
+    subtitulo: 'Diferenciales, integral indefinida, reglas básicas de integración y condición inicial.',
     libroBase: `${HAE} Capítulo 14, secciones 14.1 «Diferenciales», 14.2 «La integral indefinida» y 14.3 «Integración con condiciones iniciales», pp. 612–633.`,
     objetivos: ['Calcular la diferencial $dy = f\'(x)\\,dx$ y usarla para aproximar cambios.', 'Entender la antiderivada como operación inversa de la derivada.', 'Aplicar las reglas de integración inmediata (potencia, constante, suma, $1/x$, $e^x$).', 'Hallar la constante de integración con una condición inicial.', 'Obtener el coste total a partir del coste marginal y los costes fijos.'],
     paraEmpezar: 'Si conoces cuánto cuesta cada unidad extra, ¿puedes reconstruir el coste total?',
@@ -61,7 +61,7 @@ export const t6: Leccion[] = [
   {
     tema: 6, slug: 'teorema-fundamental', sesion: 2, minutos: 90, fuente: 'slides', haeussler: '14.4–14.7',
     titulo: 'Más integración inmediata y el teorema fundamental',
-    subtitulo: 'Sustitución, manipulación previa y el teorema que convierte el área bajo una curva en una resta de dos números.',
+    subtitulo: 'Integración por sustitución, manipulación previa, integral definida y teorema fundamental.',
     libroBase: `${HAE} Capítulo 14, secciones 14.4 a 14.7, pp. 634–664.`,
     objetivos: ['Integrar por sustitución reconociendo $u$ y $du$.', 'Ajustar factores constantes (nunca variables).', 'Hacer manipulación previa: dividir, expandir o factorizar antes de integrar.', 'Aproximar un área con sumas de rectángulos.', 'Aplicar el teorema fundamental del cálculo para integrales definidas.', 'Interpretar la integral definida como acumulación.'],
     paraEmpezar: '¿Cómo se calcula el área de algo que no es un rectángulo?',
@@ -114,7 +114,7 @@ export const t6: Leccion[] = [
   {
     tema: 6, slug: 'aplicaciones-integral', sesion: 3, minutos: 90, fuente: 'slides', haeussler: '14.8–14.11',
     titulo: 'Aplicaciones de la integral definida',
-    subtitulo: 'De la integración aproximada al área entre curvas y los excedentes del consumidor y del productor.',
+    subtitulo: 'Área bajo una curva y entre curvas, excedentes del consumidor y del productor, y la regla del trapecio.',
     libroBase: `${HAE} Capítulo 14, secciones 14.8 a 14.11, pp. 665–690.`,
     objetivos: ['Calcular áreas revisando el signo de la función.', 'Calcular el área entre dos curvas.', 'Calcular los excedentes del consumidor y del productor.', 'Aproximar integrales con trapecios y Simpson a partir de datos.'],
     paraEmpezar: '¿Cuánto ganan los consumidores que habrían pagado más?',
@@ -169,7 +169,7 @@ export const t6: Leccion[] = [
   {
     tema: 6, slug: 'partes-y-racionales', sesion: 4, minutos: 75, fuente: 'propuesto', propuesto: true, haeussler: '15.1–15.2',
     titulo: 'Integración por partes y de funciones racionales',
-    subtitulo: 'La regla del producto al revés, y cómo partir una fracción en trozos que se integran solos.',
+    subtitulo: 'Integración por partes y por fracciones simples.',
     libroBase: `${HAE} Capítulo 15, secciones 15.1 «Integración por partes» y 15.2 «Integración por fracciones parciales», pp. 694–708.`,
     objetivos: ['Elegir $u$ y $dv$ (criterio ILATE).', 'Calcular $\\int x e^x dx$, $\\int \\ln x\\,dx$ y $\\int x \\ln x\\,dx$.', 'Dividir antes de integrar cuando el grado del numerador es mayor o igual.', 'Descomponer en fracciones simples con raíces reales simples y múltiples.'],
     paraEmpezar: '¿Cómo se divide un polinomio? (y por qué hace falta para integrar)',

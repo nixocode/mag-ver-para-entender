@@ -6,7 +6,7 @@ export const t1: Leccion[] = [
   {
     tema: 1, slug: 'repaso-algebra', sesion: 1, minutos: 90, fuente: 'propuesto', propuesto: true, haeussler: '0.1–0.8',
     titulo: 'Repaso de álgebra',
-    subtitulo: 'Números reales, exponentes, factorización, fracciones y ecuaciones: las herramientas que sostienen todo el curso.',
+    subtitulo: 'Exponentes, radicales, factorización, fracciones algebraicas y ecuaciones lineales y cuadráticas.',
     libroBase: `${HAE} Capítulo 0, secciones 0.1–0.8, pp. 1–46.`,
     objetivos: ['Clasificar números en ℕ, ℤ, ℚ y ℝ.', 'Aplicar las leyes de los exponentes y simplificar radicales.', 'Factorizar: factor común, diferencia de cuadrados y trinomios.', 'Simplificar fracciones algebraicas indicando las restricciones.', 'Resolver ecuaciones lineales, también con fracciones.', 'Resolver ecuaciones cuadráticas por factorización y con la fórmula general.'],
     paraEmpezar: '¿Por qué (−2)² no es lo mismo que −2²?',
@@ -65,7 +65,7 @@ export const t1: Leccion[] = [
   {
     tema: 1, slug: 'aplicaciones-desigualdades', sesion: 2, minutos: 90, fuente: 'propuesto', propuesto: true, haeussler: '1.1–1.5',
     titulo: 'Aplicaciones, desigualdades, valor absoluto y sumatoria',
-    subtitulo: 'Plantear problemas de empresa, resolver desigualdades sin equivocarse con el signo, y medir tolerancias con el valor absoluto.',
+    subtitulo: 'Plantear problemas de coste e ingreso, resolver desigualdades lineales, valor absoluto y sumatorias.',
     libroBase: `${HAE} Capítulo 1, secciones 1.1–1.5, pp. 47–69.`,
     objetivos: ['Plantear ecuaciones a partir de problemas de ingreso, coste y beneficio.', 'Resolver desigualdades lineales y expresar la solución como intervalo.', 'Entender por qué se invierte la desigualdad al multiplicar por un negativo.', 'Resolver ecuaciones y desigualdades con valor absoluto.', 'Usar la notación de sumatoria.'],
     paraEmpezar: '¿Cuántas unidades hay que vender para ganar al menos 3000 €?',

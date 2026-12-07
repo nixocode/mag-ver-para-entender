@@ -2,8 +2,6 @@
 import Base from '@/layouts/Base.astro';
 import LessonHero from '@/components/method/LessonHero.astro';
 import Objectives from '@/components/method/Objectives.astro';
-import SessionIndex from '@/components/method/SessionIndex.astro';
-import ParaEmpezar from '@/components/method/ParaEmpezar.astro';
 import PreguntaDeHoy from '@/components/method/PreguntaDeHoy.astro';
 import Bloque from '@/components/method/Bloque.astro';
 import Definicion from '@/components/method/Definicion.astro';
@@ -28,7 +26,7 @@ import '@/components/method/step-reveal.css';
 import '@/components/exercise/ejercicio.css';
 import { getCollection } from 'astro:content';
 import { mathHtml } from '@/lib/math';
-import { lecciones, ejemplosDe, vizDe } from '@/lessons';
+import { lecciones, ejemplosDe } from '@/lessons';
 import type { Leccion } from '@/lessons/types';
 import { temas } from '@/config/course';
 
@@ -43,33 +41,15 @@ const ejercicios = todos.filter((e) => e.leccion === l.slug && !usados.has(e.id)
 const basicos = ejercicios.filter((e) => e.nivel === 'basico' || e.nivel === 'intermedio');
 const avanzados = ejercicios.filter((e) => e.nivel === 'avanzado' || e.nivel === 'examen');
 const tema = temas.find((t) => t.n === l.tema)!;
-const index = [
-  { id: 'empezar', titulo: 'Para empezar' },
-  ...l.bloques.map((b, i) => ({ id: `bloque-${i + 1}`, titulo: b.titulo })),
-  { id: 'practica', titulo: 'Práctica en el aula' },
-  { id: 'sintesis', titulo: 'Síntesis y caso práctico' },
-  { id: 'errores', titulo: 'Errores frecuentes y resumen' },
-  { id: 'ejercicios', titulo: `Ejercicios (${ejercicios.length})` },
-  { id: 'saber-mas', titulo: 'Para saber más' },
-];
 let nEj = 0;
 ---
 <Base title={`${l.titulo} · Tema ${l.tema}`} description={l.subtitulo}>
   <div style={`--tema: var(--t${l.tema}); --tema-tint: var(--t${l.tema}-tint)`}>
-    <LessonHero titulo={l.titulo} subtitulo={l.subtitulo} tema={l.tema} sesion={l.sesion} minutos={l.minutos} explorables={vizDe(l).length} ejercicios={ejercicios.length} ejemplos={l.bloques.flatMap((b) => b.items).filter((it) => it.k === 'ejemplo' || it.k === 'ejemplo2').length} propuesto={l.propuesto} />
+    <LessonHero titulo={l.titulo} subtitulo={l.subtitulo} tema={l.tema} sesion={l.sesion} propuesto={l.propuesto} />
     <div class="container leccion">
       <nav class="ui migas" aria-label="Ruta"><a href="/temas/">Temas</a> › <a href={`/temas/${l.tema}/`}>Tema {l.tema} · {tema.titulo}</a> › <span aria-current="page">Sesión {l.sesion}</span></nav>
       {l.propuesto && <PropuestoBadge />}
-      <div class="leccion__antes">
-        <Objectives items={l.objetivos} />
-        <SessionIndex items={index} />
-      </div>
-      <section id="empezar">
-        <ParaEmpezar>{l.paraEmpezar}</ParaEmpezar>
-        <p class="eyebrow">Introducción</p>
-        <p class="narr" set:html={mathHtml(l.introduccion)} />
-        <PreguntaDeHoy><span set:html={mathHtml(l.pregunta)} /></PreguntaDeHoy>
-      </section>
+      <PreguntaDeHoy><span set:html={mathHtml(l.pregunta)} /></PreguntaDeHoy>
       {l.bloques.map((b, bi) => (
         <Bloque n={bi + 1} titulo={b.titulo} promesa={b.promesa}>
           {b.items.map((it) => {
@@ -83,60 +63,64 @@ let nEj = 0;
             if (it.k === 'ejemplo') {
               const e = byId.get(it.desde); nEj++;
               if (!e) throw new Error(`Ejemplo ${it.desde} no existe en el banco`);
-              return <EjemploResuelto n={nEj} id={`ejemplo-${nEj}`} titulo={it.titulo} enunciado={e.enunciado} planteamiento={e.planteamiento} pasos={e.pasos} resultado={e.resultado} interpretacion={it.interpretacion ?? e.interpretacion} economica={it.economica ?? true} otrasVias={it.otrasVias ?? e.otrasVias} fuente={`Ejercicio ${e.id} del banco · verificado en verify_all.py (${e.verify.join(', ')})`} />;
+              return <EjemploResuelto n={nEj} id={`ejemplo-${nEj}`} titulo={it.titulo} enunciado={e.enunciado} planteamiento={e.planteamiento} pasos={e.pasos} resultado={e.resultado} interpretacion={it.interpretacion ?? e.interpretacion} economica={it.economica ?? true} otrasVias={it.otrasVias ?? e.otrasVias} />;
             }
-            if (it.k === 'ejemplo2') { nEj++; return <EjemploResuelto n={nEj} id={`ejemplo-${nEj}`} titulo={it.titulo} enunciado={it.enunciado} planteamiento={it.planteamiento} pasos={it.pasos} resultado={it.resultado} interpretacion={it.interpretacion} economica={it.economica ?? true} otrasVias={it.otrasVias ?? []} fuente={`Verificado en verify_all.py (${it.verify.join(', ')})`} />; }
+            if (it.k === 'ejemplo2') { nEj++; return <EjemploResuelto n={nEj} id={`ejemplo-${nEj}`} titulo={it.titulo} enunciado={it.enunciado} planteamiento={it.planteamiento} pasos={it.pasos} resultado={it.resultado} interpretacion={it.interpretacion} economica={it.economica ?? true} otrasVias={it.otrasVias ?? []} />; }
             return null;
           })}
         </Bloque>
       ))}
       <section id="practica" class="seccion">
         <PracticaAula ejercicios={l.practica} minutos={Math.max(4, l.practica.length * 3)} />
-        {l.consolidacion && (
-          <div class="consolidacion">
-            <p class="eyebrow">Consolidación</p>
-            <h2>Repaso exprés</h2>
-            <ul class="narr">{l.consolidacion.repaso.map((t) => <li set:html={mathHtml(t)} />)}</ul>
-            <h3>Puesta en común: preguntas para el debate</h3>
-            <ul class="narr">{l.consolidacion.debate.map((t) => <li set:html={mathHtml(t)} />)}</ul>
-          </div>
-        )}
-      </section>
-      <section id="sintesis" class="seccion">
-        <MapaSesion items={l.mapa} />
-        <CasoPractico {...l.caso} />
-        <AplicacionPractica items={l.aplicacion} />
-        <Curiosidad titulo={l.curiosidad.titulo}><p set:html={mathHtml(l.curiosidad.t)} /></Curiosidad>
       </section>
       <section id="errores" class="seccion">
         <ErroresFrecuentes items={l.errores} />
         {l.encuentra && <EncuentraElError client:visible {...l.encuentra} />}
+      </section>
+      <section id="sintesis" class="seccion">
+        <MapaSesion items={l.mapa} />
         <Resumen items={l.resumen} />
       </section>
       <section id="ejercicios" class="seccion" aria-labelledby="ej-h">
-        <p class="eyebrow">Ejercicios propuestos y soluciones desarrolladas</p>
-        <h2 id="ej-h">Ahora tú, en papel</h2>
-        <p class="narr">Haz cada ejercicio en papel antes de mirar nada. Usa las pistas de una en una; el objetivo es resolverlo con una pista como mucho.</p>
-        {ejercicios.length === 0 && <p class="ui">Los ejercicios de esta sesión están dentro de los ejemplos resueltos. Encontrarás más en el <a href={`/ejercicios/?tema=${l.tema}`}>banco del tema {l.tema}</a>.</p>}
-        {basicos.length > 0 && <h3>Nivel básico–intermedio</h3>}
-        {basicos.map((e) => <div class="ej-wrap" id={`ej-${e.id}`}><h4 class="ui">Ejercicio {e.id}</h4><Ejercicio client:visible e={e} /></div>)}
-        {avanzados.length > 0 && <h3>Nivel intermedio–avanzado (tipo examen)</h3>}
-        {avanzados.map((e) => <div class="ej-wrap" id={`ej-${e.id}`}><h4 class="ui">Ejercicio {e.id}</h4><Ejercicio client:visible e={e} /></div>)}
+        <h2 id="ej-h">Ejercicios en papel</h2>
+        <p class="narr">Usa las pistas de una en una. El objetivo es resolverlo con una pista como mucho.</p>
+        {ejercicios.length === 0 && <p class="ui">Los ejercicios de esta sesión están en los ejemplos resueltos. Hay más en el <a href={`/ejercicios/?tema=${l.tema}`}>banco del tema {l.tema}</a>.</p>}
+        {basicos.length > 0 && <h3>Básico–intermedio</h3>}
+        {basicos.map((e) => <div class="ej-wrap" id={`ej-${e.id}`}><Ejercicio client:visible e={e} /></div>)}
+        {avanzados.length > 0 && <h3>Intermedio–avanzado (tipo examen)</h3>}
+        {avanzados.map((e) => <div class="ej-wrap" id={`ej-${e.id}`}><Ejercicio client:visible e={e} /></div>)}
       </section>
-      <section id="saber-mas" class="seccion">
-        <Bibliografia libroBase={l.libroBase} />
-        <ProximaParada cierre={`Gracias. Hemos completado la sesión ${l.sesion} del tema ${l.tema}.`} titulo={l.proxima.titulo} href={l.proxima.href} descripcion={l.proxima.descripcion} />
-      </section>
+      <details class="seccion mas" id="mas">
+        <summary><span class="mas__t">Más sobre esta sesión</span> <span class="mas__d ui">objetivos, caso de empresa, aplicaciones, curiosidad, debate y bibliografía</span></summary>
+        <div class="mas__body">
+          <Objectives items={l.objetivos} />
+          <p class="eyebrow">Para empezar</p>
+          <p class="narr"><strong>{l.paraEmpezar}</strong> <span set:html={mathHtml(l.introduccion)} /></p>
+          <CasoPractico {...l.caso} />
+          <AplicacionPractica items={l.aplicacion} />
+          <Curiosidad titulo={l.curiosidad.titulo}><p set:html={mathHtml(l.curiosidad.t)} /></Curiosidad>
+          {l.consolidacion && l.consolidacion.debate.length > 0 && (
+            <div>
+              <h3>Preguntas para el debate</h3>
+              <ul class="narr">{l.consolidacion.debate.map((t) => <li set:html={mathHtml(t)} />)}</ul>
+            </div>
+          )}
+          <Bibliografia libroBase={l.libroBase} />
+        </div>
+      </details>
+      <ProximaParada titulo={l.proxima.titulo} href={l.proxima.href} descripcion={l.proxima.descripcion} />
     </div>
   </div>
 </Base>
 <style>
   .leccion { padding-block: var(--s5) var(--s8); }
   .migas { margin-bottom: var(--s4); color: var(--ink-2); }
-  .leccion__antes { display: grid; gap: var(--s6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); padding-block: var(--s5); }
   .narr { max-width: var(--narrative); }
   .seccion { padding-block: var(--s6); border-top: 1px solid var(--rule); }
   .ej-wrap { margin-block: var(--s5); }
   .ej-wrap h4 { margin-bottom: var(--s2); color: var(--ink-2); }
-  .consolidacion { margin-top: var(--s6); }
+  .mas > summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s2) var(--s3); min-height: 48px; list-style-position: outside; }
+  .mas__t { font-family: var(--font-serif); font-weight: 600; font-size: 1.3em; }
+  .mas__d { color: var(--ink-2); font-size: 14px; }
+  .mas__body { display: grid; gap: var(--s5); padding-top: var(--s4); }
 </style>

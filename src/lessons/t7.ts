@@ -6,7 +6,7 @@ export const t7: Leccion[] = [
   {
     tema: 7, slug: 'varias-variables-parciales', sesion: 1, minutos: 90, fuente: 'propuesto', propuesto: true, haeussler: '17.1–17.3',
     titulo: 'Funciones de varias variables y derivadas parciales',
-    subtitulo: 'Cuando el coste no depende de una sola cosa: cómo medir el efecto de cada variable manteniendo las demás fijas.',
+    subtitulo: 'Funciones de dos variables, curvas de nivel y derivadas parciales.',
     libroBase: `${HAE} Capítulo 17, secciones 17.1 «Funciones de varias variables», 17.2 «Derivadas parciales» y 17.3 «Aplicaciones de las derivadas parciales», pp. 745–760.`,
     objetivos: ['Evaluar una función de dos o más variables e interpretar su dominio en un contexto empresarial.', 'Representar $z = f(x, y)$ con su superficie y sus curvas de nivel (isocuantas, curvas de indiferencia).', 'Calcular derivadas parciales tratando las demás variables como constantes.', 'Interpretar $\\partial c/\\partial x$ y $\\partial c/\\partial y$ como costes marginales, y $P_L$, $P_K$ como productividades marginales.', 'Trabajar con la función Cobb–Douglas y sus rendimientos a escala.', 'Clasificar dos productos como competitivos o complementarios.'],
     paraEmpezar: 'Si mañana la fábrica hace una bici eléctrica más, ¿cuánto sube el coste?',
@@ -56,7 +56,7 @@ export const t7: Leccion[] = [
   {
     tema: 7, slug: 'extremos-dos-variables', sesion: 2, minutos: 90, fuente: 'propuesto', propuesto: true, haeussler: '17.5–17.7',
     titulo: 'Derivadas de orden superior, regla de la cadena y extremos libres',
-    subtitulo: 'Del punto más alto de una colina al mix de producción que maximiza el beneficio.',
+    subtitulo: 'Derivadas parciales de segundo orden, puntos críticos y la prueba D para máximos, mínimos y sillas.',
     libroBase: `${HAE} Capítulo 17, secciones 17.5 «Derivadas parciales de orden superior», 17.6 «Regla de la cadena» y 17.7 «Máximos y mínimos para funciones de dos variables», pp. 763–777.`,
     objetivos: ['Calcular derivadas parciales de segundo orden y la derivada mixta.', 'Aplicar la regla de la cadena para funciones de varias variables.', 'Encontrar puntos críticos resolviendo $f_x = 0$ y $f_y = 0$.', 'Aplicar la prueba $D = f_{xx}f_{yy} - f_{xy}^2$.', 'Reconocer un punto silla.', 'Resolver problemas de beneficio con dos productos y de discriminación de precios.'],
     paraEmpezar: 'Una empresa vende dos productos. ¿Cuánto debe fabricar de cada uno?',
@@ -108,7 +108,7 @@ export const t7: Leccion[] = [
   {
     tema: 7, slug: 'lagrange', sesion: 3, minutos: 90, fuente: 'propuesto', propuesto: true, haeussler: '17.8 (+17.9, 17.10)',
     titulo: 'Optimización con restricciones: multiplicadores de Lagrange',
-    subtitulo: 'Cuando no se puede tener todo: optimizar con un presupuesto, un pedido o una valla fija.',
+    subtitulo: 'Optimización con una restricción por multiplicadores de Lagrange y el significado de λ.',
     libroBase: `${HAE} Capítulo 17, secciones 17.8 «Multiplicadores de Lagrange» (pp. 778–784), 17.9 «Rectas de regresión» (pp. 785–789) y 17.10 «Integrales múltiples» (pp. 790–793).`,
     objetivos: ['Plantear un problema de optimización con restricción de igualdad.', 'Construir $L = f - \\lambda(g - k)$ y resolver su sistema.', 'Interpretar $\\lambda$ como precio sombra.', 'Resolver problemas de coste mínimo y de producción máxima con presupuesto.', 'Comparar Lagrange con la sustitución de la restricción (Tema 5).', '(Opcional) Ajustar una recta de regresión por mínimos cuadrados.'],
     paraEmpezar: 'Tienes 16 000 € para trabajo y capital. ¿Cuánto de cada uno?',

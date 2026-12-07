@@ -7,7 +7,7 @@ export const t8: Leccion[] = [
   {
     tema: 8, slug: 'matrices-operaciones', sesion: 1, minutos: 90, fuente: 'propuesto', propuesto: true, haeussler: '6.1–6.3',
     titulo: 'Matrices y operaciones',
-    subtitulo: 'Una tabla de datos que se puede sumar, multiplicar y poner a trabajar: pedidos, costes e ingresos en una sola operación.',
+    subtitulo: 'Tipos de matrices, suma, producto por escalar, producto de matrices y traspuesta.',
     libroBase: `${HAE} Capítulo 6, secciones 6.1–6.3, pp. 227–248. ${ARYA} Secciones 8-1 y 8-2, pp. 317–333.`,
     objetivos: ['Reconocer una matriz, su tamaño $m \\times n$ y sus tipos (fila, columna, cuadrada, identidad, nula, triangular, transpuesta).', 'Sumar matrices y multiplicarlas por un escalar.', 'Multiplicar matrices (fila × columna), comprobando primero si el producto está definido.', 'Comprobar que el producto de matrices **no** es conmutativo.', 'Usar productos de matrices para calcular costes e ingresos totales.', 'Escribir un sistema lineal en forma matricial $AX = B$.'],
     paraEmpezar: 'Una tienda de muebles recibe pedidos de sofás, mesas y sillas. Cada producto necesita madera, tela y horas de trabajo. ¿Cuánto cuesta el pedido completo? Una sola multiplicación lo responde.',
@@ -55,7 +55,7 @@ export const t8: Leccion[] = [
   {
     tema: 8, slug: 'sistemas-gauss', sesion: 2, minutos: 90, fuente: 'propuesto', propuesto: true, haeussler: '3.4, 6.4–6.5',
     titulo: 'Sistemas lineales: Gauss-Jordan y Rouché–Frobenius',
-    subtitulo: 'Tres ecuaciones, tres incógnitas y un método que no falla: reducir filas hasta leer la solución.',
+    subtitulo: 'Resolver sistemas por Gauss-Jordan y clasificarlos con Rouché–Frobenius.',
     libroBase: `${HAE} Secciones 3.4 (pp. 138–147) y 6.4–6.5 (pp. 249–262). ${ARYA} Secciones 8-3 y 8-4, pp. 334–347.`,
     objetivos: ['Escribir la matriz ampliada $(A|B)$ de un sistema.', 'Aplicar operaciones elementales de fila.', 'Resolver por Gauss (escalonada) y Gauss-Jordan (escalonada reducida).', 'Clasificar un sistema (SCD, SCI, SI) con el teorema de Rouché–Frobenius.', 'Expresar la solución general con parámetros.', 'Resolver problemas de asignación de recursos.'],
     paraEmpezar: 'Tres departamentos, tres productos y unas horas disponibles que hay que agotar. ¿Cuántos lotes de cada producto? Hay una sola respuesta, ninguna o infinitas, y la matriz lo dice antes de resolver.',
@@ -103,7 +103,7 @@ export const t8: Leccion[] = [
   {
     tema: 8, slug: 'determinantes-inversa-leontief', sesion: 3, minutos: 90, fuente: 'propuesto', propuesto: true, haeussler: '6.6–6.7',
     titulo: 'Determinantes, matriz inversa y modelo de Leontief',
-    subtitulo: 'Un número que dice si una matriz se puede invertir, una matriz que deshace a otra, y la economía de un país en una ecuación.',
+    subtitulo: 'Determinantes, matriz inversa, regla de Cramer y el modelo de Leontief.',
     libroBase: `${HAE} Secciones 6.6 «Inversas» (pp. 263–270) y 6.7 «Análisis de insumo-producto de Leontief» (pp. 271–274). ${ARYA} Secciones 9-1, 9-2, 9-4 y 9-5, pp. 355–368 y 380–393.`,
     objetivos: ['Calcular determinantes 2×2 y 3×3 (Sarrus y cofactores).', 'Interpretarlos geométricamente (área y volumen).', 'Saber que $A$ es invertible si y solo si $|A| \\neq 0$.', 'Calcular la inversa (fórmula 2×2, Gauss-Jordan sobre $[A|I]$).', 'Resolver sistemas con la inversa y con la regla de Cramer.', 'Aplicar el modelo insumo-producto de Leontief $X = (I - A)^{-1}D$.'],
     paraEmpezar: 'Para producir electricidad hace falta acero, y para producir acero hace falta electricidad. ¿Cuánto debe producir cada sector para que, además, sobre lo que piden los consumidores?',

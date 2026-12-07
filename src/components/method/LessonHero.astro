@@ -7,15 +7,15 @@ const { titulo, subtitulo, tema, sesion, minutos, explorables, ejercicios, ejemp
 <header class="lesson-hero" style={`--c: var(--t${tema}); --tx: var(--t${tema}-text); --tint: var(--t${tema}-tint)`}>
   <div class="container lesson-hero__inner">
     <div class="lesson-hero__copy">
-      <p class="lesson-hero__eyebrow"><span class="lesson-hero__pill">Tema {tema}</span> Sesión {sesion} · Matemáticas aplicadas a la gestión</p>
+      <p class="lesson-hero__eyebrow"><span class="lesson-hero__pill">Tema {tema}</span> Sesión {sesion}</p>
       <h1 class="lesson-hero__title">{titulo}</h1>
       <p class="lesson-hero__sub">{subtitulo}</p>
-      <ul class="lesson-hero__meta ui" aria-label="Datos de la sesión">
+      {(minutos || explorables || ejercicios || ejemplos) ? <ul class="lesson-hero__meta ui" aria-label="Datos de la sesión">
         {minutos && <li><span aria-hidden="true">◷</span> ≈ {minutos} min</li>}
         {explorables ? <li><span aria-hidden="true">◎</span> {explorables} explorables</li> : null}
         {ejemplos ? <li><span aria-hidden="true">✎</span> {ejemplos} {ejemplos === 1 ? 'ejemplo resuelto' : 'ejemplos resueltos'}</li> : null}
         {ejercicios ? <li><span aria-hidden="true">▢</span> {ejercicios} {ejercicios === 1 ? 'ejercicio' : 'ejercicios'}</li> : null}
-      </ul>
+      </ul> : null}
       {propuesto && <PropuestoBadge />}
     </div>
     <div class="lesson-hero__art" aria-hidden="true"><span class="lesson-hero__num">{tema}</span><TemaGlyph n={tema} vivo class="lesson-hero__glyph" /></div>

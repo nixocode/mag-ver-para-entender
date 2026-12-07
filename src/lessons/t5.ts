@@ -6,7 +6,7 @@ export const t5: Leccion[] = [
   {
     tema: 5, slug: 'extremos-concavidad', sesion: 1, minutos: 90, fuente: 'slides', haeussler: '13.1–13.3',
     titulo: 'Extremos relativos, extremos absolutos y concavidad',
-    subtitulo: 'Cómo usar la primera y la segunda derivada para saber, con certeza matemática, dónde una función alcanza su mejor (o peor) valor y qué forma tiene su gráfica.',
+    subtitulo: 'Crecimiento, valores críticos, prueba de la primera derivada, extremos absolutos en [a, b], concavidad e inflexión.',
     libroBase: `${HAE} Capítulo 13, secciones 13.1 a 13.3, «Extremos relativos», «Extremos absolutos en un intervalo cerrado» y «Concavidad», pp. 566–586.`,
     objetivos: [
       'Determinar cuándo una función es creciente o decreciente a partir del signo de su primera derivada.',
@@ -95,7 +95,7 @@ export const t5: Leccion[] = [
   {
     tema: 5, slug: 'segunda-derivada-optimizacion', sesion: 2, minutos: 90, fuente: 'slides', haeussler: '13.4, 13.6',
     titulo: 'Prueba de la segunda derivada y aplicación de máximos y mínimos',
-    subtitulo: 'De la teoría de extremos a las decisiones reales de gestión: cuánta cerca comprar, cuánto pedir a la vez y qué precio cobrar para maximizar el beneficio.',
+    subtitulo: 'Prueba de la segunda derivada, guía de 5 pasos y problemas de coste mínimo, ingreso y beneficio máximo.',
     libroBase: `${HAE} Capítulo 13, secciones 13.4 «Prueba de la segunda derivada» y 13.6 «Aplicación de máximos y mínimos», pp. 587–589 y 599–610.`,
     objetivos: [
       'Aplicar la prueba de la segunda derivada y reconocer cuándo NO es aplicable.',
@@ -183,7 +183,7 @@ export const t5: Leccion[] = [
   {
     tema: 5, slug: 'asintotas', sesion: 3, minutos: 60, fuente: 'propuesto', propuesto: true, haeussler: '13.5',
     titulo: 'Asíntotas y trazado completo',
-    subtitulo: 'Qué hace una curva cuando x se acerca a un valor prohibido o se va al infinito, y cómo completa eso el mapa de fórmulas.',
+    subtitulo: 'Asíntotas verticales, horizontales y oblicuas, y el trazado completo de una curva.',
     libroBase: `${HAE} Capítulo 13, sección 13.5 «Asíntotas», pp. 590–598.`,
     objetivos: ['Encontrar asíntotas verticales de funciones racionales.', 'Encontrar asíntotas horizontales con la regla de los términos dominantes.', 'Encontrar asíntotas oblicuas mediante la división de polinomios.', 'Añadir las asíntotas al trazado completo de una curva.', 'Interpretar asíntotas en modelos de coste promedio.'],
     paraEmpezar: '¿Hasta dónde puede bajar el coste por cliente si captamos millones?',

@@ -6,7 +6,7 @@ export const t4: Leccion[] = [
   {
     tema: 4, slug: 'derivada-y-reglas', sesion: 1, minutos: 90, fuente: 'slides', haeussler: '11.1–11.2',
     titulo: 'La derivada y las reglas de diferenciación',
-    subtitulo: 'De la pendiente de una recta secante a las reglas mecánicas que permiten calcular, en segundos, el coste o el ingreso marginal de una empresa.',
+    subtitulo: 'Definición de derivada como límite y reglas básicas: constante, potencia, factor constante y suma.',
     libroBase: `${HAE} Capítulo 11, secciones 11.1 «La derivada» y 11.2 «Reglas para la diferenciación», pp. 480–496.`,
     objetivos: [
       'Interpretar la pendiente de una recta secante y su paso al límite hacia la recta tangente.',
@@ -72,7 +72,7 @@ export const t4: Leccion[] = [
   {
     tema: 4, slug: 'razon-de-cambio-producto-cociente', sesion: 2, minutos: 90, fuente: 'slides', haeussler: '11.3–11.4',
     titulo: 'La derivada como razón de cambio; producto y cociente',
-    subtitulo: 'Del crecimiento «este trimestre» al ritmo de cambio en este instante, y cómo derivar productos y cocientes sin expandirlos.',
+    subtitulo: 'Razón de cambio, coste e ingreso marginal, y las reglas del producto y del cociente.',
     libroBase: `${HAE} Capítulo 11, secciones 11.3 «La derivada como una razón de cambio» y 11.4 «La regla del producto y la regla del cociente», pp. 497–514.`,
     objetivos: [
       'Distinguir la razón de cambio instantánea de la razón de cambio promedio.',
@@ -144,7 +144,7 @@ export const t4: Leccion[] = [
   {
     tema: 4, slug: 'regla-de-la-cadena', sesion: 3, minutos: 90, fuente: 'slides', haeussler: '11.5',
     titulo: 'La regla de la cadena y la regla de la potencia',
-    subtitulo: 'Cómo derivar una función que está dentro de otra, y por qué ese único procedimiento es también la base del aprendizaje automático moderno.',
+    subtitulo: 'La regla de la cadena y la regla de la potencia para funciones compuestas.',
     libroBase: `${HAE} Capítulo 11, sección 11.5 «La regla de la cadena y la regla de la potencia», pp. 515–522.`,
     objetivos: [
       'Reconocer cuándo una función es una composición y necesita la regla de la cadena.',
@@ -204,7 +204,7 @@ export const t4: Leccion[] = [
   {
     tema: 4, slug: 'exponenciales-elasticidad', sesion: 4, minutos: 75, fuente: 'propuesto', propuesto: true, haeussler: '12.1–12.4, 12.7',
     titulo: 'Derivadas de ln y eˣ, elasticidad, implícita y orden superior',
-    subtitulo: 'Las derivadas del formulario que faltan, y la herramienta con la que una empresa decide si subir o bajar el precio.',
+    subtitulo: 'Derivadas de Ln x y eˣ, elasticidad de la demanda, derivación implícita y derivadas de orden superior.',
     libroBase: `${HAE} Capítulo 12, secciones 12.1–12.4 y 12.7, pp. 530–562.`,
     objetivos: ['Derivar $\\ln f$, $e^f$, $a^f$ y $\\log_a f$.', 'Calcular la elasticidad puntual de la demanda e interpretarla.', 'Relacionar la elasticidad con el ingreso máximo ($|\\eta| = 1$).', 'Derivar implícitamente.', 'Calcular derivadas de orden superior.'],
     paraEmpezar: 'Si subo el precio un 1 %, ¿cuánto cae la demanda?',

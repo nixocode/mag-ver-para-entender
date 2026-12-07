@@ -3,6 +3,12 @@ import Base from '@/layouts/Base.astro';
 import { temas } from '@/config/course';
 import { leccionesDe, leccionHref } from '@/lessons';
 import TemaGlyph from '@/components/ui/TemaGlyph.astro';
+const nodos = [
+  { n: 1, x: 70, y: 50, t: 'Álgebra' }, { n: 2, x: 210, y: 50, t: 'Funciones' }, { n: 3, x: 350, y: 50, t: 'Límites' }, { n: 4, x: 490, y: 50, t: 'Derivada' },
+  { n: 5, x: 630, y: 50, t: 'Optimización' }, { n: 8, x: 210, y: 180, t: 'Matrices' }, { n: 7, x: 420, y: 180, t: 'Lagrange' }, { n: 6, x: 630, y: 180, t: 'Integral' },
+];
+const aristas: [number, number, string?][] = [[1, 2], [2, 3], [3, 4], [4, 5], [4, 6, 'TFC'], [4, 7], [2, 8, 'sistemas'], [8, 7]];
+const pos = (n: number) => nodos.find((d) => d.n === n)!;
 ---
 <Base title="Temas" description="Los 8 temas de Matemáticas Aplicadas a la Gestión, sesión a sesión.">
   <div class="container idx">
@@ -18,6 +24,16 @@ import TemaGlyph from '@/components/ui/TemaGlyph.astro';
         </li>
       ))}
     </ol>
+  <section class="idx__mapa" aria-labelledby="h-mapa">
+      <h2 id="h-mapa">Cómo se apoyan los temas</h2>
+      <div class="mapa-wrap">
+        <svg class="mapa" viewBox="0 0 700 230" role="group" aria-label="Mapa de dependencias entre temas">
+          <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="mapa__head" /></marker></defs>
+          {aristas.map(([a, b, lab]) => { const A = pos(a), B = pos(b); const dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy); const k1 = (A.y === B.y ? 58 : 30) / d, k2 = (A.y === B.y ? 58 : 30) / d; return <g><line x1={A.x + dx * k1} y1={A.y + dy * k1} x2={B.x - dx * k2} y2={B.y - dy * k2} class="mapa__e" marker-end="url(#arr)" marker-start={lab === 'TFC' || (a === 8 && b === 7) ? 'url(#arr)' : undefined} />{lab && <text x={(A.x + B.x) / 2 + 8} y={(A.y + B.y) / 2} class="mapa__lab">{lab}</text>}</g>; })}
+          {nodos.map((d) => <a href={`/temas/${d.n}/`}><g class="mapa__n" style={`--c: var(--t${d.n})`}><rect x={d.x - 58} y={d.y - 24} width="116" height="48" rx="8" /><text x={d.x} y={d.y - 3} text-anchor="middle" class="mapa__num">Tema {d.n}</text><text x={d.x} y={d.y + 15} text-anchor="middle" class="mapa__t">{d.t}</text></g></a>)}
+        </svg>
+      </div>
+    </section>
   </div>
 </Base>
 <style>
@@ -37,4 +53,15 @@ import TemaGlyph from '@/components/ui/TemaGlyph.astro';
   .idx__ls a:hover { color: var(--tx); text-decoration: underline; }
   .idx__ls li { min-height: 36px; display: flex; gap: var(--s2); align-items: center; flex-wrap: wrap; }
   .chip { font-size: 12px; }
+  .idx__mapa { margin-top: var(--s7); }
+  .mapa-wrap { overflow-x: auto; }
+  .mapa { min-width: 560px; width: 100%; max-width: 900px; height: auto; }
+  .mapa__e { stroke: var(--ink-2); stroke-width: 1.6; }
+  .mapa__head { fill: var(--ink-2); }
+  .mapa__lab { font: 600 12px var(--font-sans); fill: var(--ink-2); }
+  .mapa__n rect { fill: var(--paper); stroke: var(--c); stroke-width: 2.5; transition: fill 150ms, stroke-width 150ms; }
+  .mapa__num { font: 600 11px var(--font-sans); fill: var(--ink-2); letter-spacing: 0.04em; text-transform: uppercase; }
+  .mapa__t { font: 600 14px var(--font-sans); fill: var(--ink); }
+  .mapa a:hover rect, .mapa a:focus rect { fill: var(--paper-2); stroke-width: 4; }
+
 </style>

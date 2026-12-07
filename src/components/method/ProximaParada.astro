@@ -1,9 +1,9 @@
 ---
-interface Props { cierre: string; titulo: string; href: string; descripcion?: string }
+interface Props { cierre?: string; titulo: string; href: string; descripcion?: string }
 const { cierre, titulo, href, descripcion } = Astro.props;
 ---
 <section class="proxima">
-  <p class="proxima__gracias">{cierre}</p>
+  {cierre && <p class="proxima__gracias">{cierre}</p>}
   <a class="proxima__card" href={href}>
     <span class="eyebrow">Próxima parada</span>
     <span class="proxima__t">{titulo} →</span>
