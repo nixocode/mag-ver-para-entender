@@ -469,6 +469,52 @@ check('L7.2.p1', (s72p[X], s72p[Y], f72p.subs(s72p), diff(f72p, X, 2)*diff(f72p,
 s73p = solve([Y - lam, X - lam, X + Y - 20], [X, Y, lam], dict=True)[0]
 check('L7.3.p1', (s73p[X], s73p[Y], (X*Y).subs(s73p), s73p[lam]), (10, 10, 100, 10))
 # T8
+# T7 sesiones 1–2 (material del profesor, ejemplos propios)
+Z3 = symbols('z', real=True)
+w71 = X**3*exp(X + 2*Y)
+check_true('L7.1.e1', simplify(diff(w71, X) - X**2*(X + 3)*exp(X + 2*Y)) == 0 and simplify(diff(w71, Y) - 2*X**3*exp(X + 2*Y)) == 0 and diff(w71, X).subs({X: 1, Y: R(-1, 2)}) == 4 and diff(w71, Y).subs({X: 1, Y: R(-1, 2)}) == 2)
+f713 = X*Y**2 + Y*Z3**3 + 2*X**2*Z3
+pt = {X: 1, Y: 2, Z3: 1}
+check_true('L7.1.e2', diff(f713, X) == Y**2 + 4*X*Z3 and diff(f713, Y) == 2*X*Y + Z3**3 and diff(f713, Z3) == 3*Y*Z3**2 + 2*X**2 and (diff(f713, X).subs(pt), diff(f713, Y).subs(pt), diff(f713, Z3).subs(pt)) == (8, 5, 8) and 4 + 4 == 8 and 4 + 1 == 5 and 6 + 2 == 8)
+check_true('L7.1.e3', diff(500 - 6*pA - 2*pB, pB) == -2 and diff(300 - 4*pB - R(1, 2)*pA, pA) == R(-1, 2))
+z714 = X**3*Y**2 - 2*X*Y**4 + 5*Y
+check_true('L7.1.p2', diff(z714, X) == 3*X**2*Y**2 - 2*Y**4 and diff(z714, Y) == 2*X**3*Y - 8*X*Y**3 + 5)
+f715 = X**2*Y*Z3 + Y*Z3**2
+check_true('L7.1.p3', diff(f715, X) == 2*X*Y*Z3 and diff(f715, Y) == X**2*Z3 + Z3**2 and diff(f715, Z3) == X**2*Y + 2*Y*Z3)
+c716 = R(3, 100)*X**2 + R(2, 100)*X*Y + 50*X + 70*Y + 4000
+check_true('L7.1.p4', diff(c716, X).subs({X: 100, Y: 200}) == 60 and diff(c716, Y).subs({X: 100, Y: 200}) == 72 and R(6, 100)*100 == 6 and R(2, 100)*200 == 4 and R(2, 100)*100 == 2)
+check_true('L7.1.p5', diff(400 - 5*pA + 3*pB, pB) == 3 and diff(250 - 2*pB - pA, pA) == -1)
+cS = R(3, 100)*X**2 + R(2, 100)*X*Y + R(4, 100)*Y**2 + 280*X + 420*Y + 60000
+check_true('L7.1.caso', diff(cS, X).subs({X: 1000, Y: 500}) == 350 and diff(cS, Y).subs({X: 1000, Y: 500}) == 480)
+f721 = X**3 + Y**3 - 3*X*Y
+c721 = solve([diff(f721, X), diff(f721, Y)], [X, Y], dict=True)
+c721 = sorted([(s[X], s[Y]) for s in c721 if s[X].is_real and s[Y].is_real])
+D721 = expand(diff(f721, X, 2)*diff(f721, Y, 2) - diff(f721, X, Y)**2)
+check_true('L7.2.e1', c721 == [(0, 0), (1, 1)] and D721 == 36*X*Y - 9 and D721.subs({X: 0, Y: 0}) == -9 and D721.subs({X: 1, Y: 1}) == 27 and f721.subs({X: 1, Y: 1}) == -1 and diff(f721, X, 2).subs(X, 1) == 6)
+f722 = X**2 + 6*X + 3*Y**2 - 6*Y + 20
+check_true('L7.2.e2', solve([diff(f722, X), diff(f722, Y)], [X, Y]) == {X: -3, Y: 1} and expand((X + 3)**2 + 3*(Y - 1)**2 + 8 - f722) == 0 and f722.subs({X: -3, Y: 1}) == 8 and 9 + 3 + 8 == 20)
+f723 = X**4 + Y**4
+check_true('L7.2.e3', (diff(f723, X, 2)*diff(f723, Y, 2) - diff(f723, X, Y)**2).subs({X: 0, Y: 0}) == 0 and (diff(X**4 - Y**4, X, 2)*diff(X**4 - Y**4, Y, 2)).subs({X: 0, Y: 0}) == 0)
+l_, k_ = symbols('l k', real=True)
+P724 = R(6, 10)*l_**2 - R(2, 100)*l_**3 + R(15, 10)*k_**2 - R(1, 10)*k_**3
+c724 = sorted((s[l_], s[k_]) for s in solve([diff(P724, l_), diff(P724, k_)], [l_, k_], dict=True))
+Pll, Pkk, Plk = diff(P724, l_, 2), diff(P724, k_, 2), diff(P724, l_, k_)
+D724 = lambda a_, b_: (Pll*Pkk - Plk**2).subs({l_: a_, k_: b_})
+check_true('L7.2.e4', c724 == [(0, 0), (0, 10), (20, 0), (20, 10)] and Plk == 0 and Pll.subs(l_, 20) == R(-6, 5) and Pkk.subs(k_, 10) == -3 and D724(20, 10) == R(18, 5) and D724(0, 0) == R(18, 5) and Pll.subs(l_, 0) == R(6, 5) and D724(0, 10) < 0 and D724(20, 0) < 0 and P724.subs({l_: 20, k_: 10}) == 130 and 240 - 160 + 150 - 100 == 130)
+C725 = X*Y + 64/Y + 64/X
+s725 = [s for s in solve([diff(C725, X), diff(C725, Y)], [X, Y], dict=True) if s[X].is_real and s[X] > 0]
+D725 = (diff(C725, X, 2)*diff(C725, Y, 2) - diff(C725, X, Y)**2).subs(s725[0])
+check_true('L7.2.e5', len(s725) == 1 and (s725[0][X], s725[0][Y]) == (4, 4) and R(32, 16) == 2 and C725.subs(s725[0]) == 48 and diff(C725, X, 2).subs(s725[0]) == 2 and D725 == 3)
+f72b = X**2 + Y**2 - 4*X + 10*Y + 30
+check_true('L7.2.p2', solve([diff(f72b, X), diff(f72b, Y)], [X, Y]) == {X: 2, Y: -5} and f72b.subs({X: 2, Y: -5}) == 1 and expand((X - 2)**2 + (Y + 5)**2 + 1 - f72b) == 0)
+f72c = X**2 - 2*Y**2 + 4*X + 8*Y
+check_true('L7.2.p3', solve([diff(f72c, X), diff(f72c, Y)], [X, Y]) == {X: -2, Y: 2} and diff(f72c, X, 2)*diff(f72c, Y, 2) - diff(f72c, X, Y)**2 == -8)
+cc, dd = symbols('c d', real=True)
+Q72 = 19*cc + 22*dd - 2*cc**2 - 3*dd**2 - cc*dd
+check_true('L7.2.p4', solve([diff(Q72, cc), diff(Q72, dd)], [cc, dd]) == {cc: 4, dd: 3} and diff(Q72, cc, 2)*diff(Q72, dd, 2) - diff(Q72, cc, dd)**2 == 23 and Q72.subs({cc: 4, dd: 3}) == 71)
+Pcf = (pA - 3)*200*(pB - pA) + (pB - 4)*200*(10 + pA - 2*pB)
+scf = solve([diff(Pcf, pA), diff(Pcf, pB)], [pA, pB])
+check_true('L7.2.caso', diff(Pcf, pA, 2) < 0 and (diff(Pcf, pA, 2)*diff(Pcf, pB, 2) - diff(Pcf, pA, pB)**2) > 0 and scf[pA] > 3 and scf[pB] > 4 and 200*(scf[pB] - scf[pA]) > 0 and 200*(10 + scf[pA] - 2*scf[pB]) > 0)
 check('L8.1.p1', Matrix([[1, 2], [0, 1]])*Matrix([[3, 0], [1, 2]]), Matrix([[5, 4], [1, 2]]))
 check('L8.2.p1', solve([x + y - 5, x - y - 1], [x, y]), {x: 3, y: 2})
 check('L8.2.err', (8 - 2*5, solve([x + y - 5, 2*x + y - 8], [x, y])), (-2, {x: 3, y: 2}))

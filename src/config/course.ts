@@ -20,6 +20,6 @@ export const temas: TemaMeta[] = [
   { n: 4, slug: '4', titulo: 'Diferenciación', promesa: 'Derivada, reglas de derivación y análisis marginal.', propuesto: false },
   { n: 5, slug: '5', titulo: 'Optimización', promesa: 'Extremos, concavidad, asíntotas y problemas de optimización.', propuesto: false },
   { n: 6, slug: '6', titulo: 'Cálculo integral', promesa: 'Integral indefinida y definida, áreas y excedentes.', propuesto: false },
-  { n: 7, slug: '7', titulo: 'Funciones de varias variables', promesa: 'Derivadas parciales, extremos y Lagrange.', propuesto: true },
+  { n: 7, slug: '7', titulo: 'Funciones de varias variables', promesa: 'Derivadas parciales, extremos y Lagrange.', propuesto: false },
   { n: 8, slug: '8', titulo: 'Sistemas matriciales', promesa: 'Matrices, sistemas lineales, determinantes y Leontief.', propuesto: true },
 ];
