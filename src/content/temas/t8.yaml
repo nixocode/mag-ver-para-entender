@@ -1,5 +1,5 @@
 n: 8
 titulo: Sistemas matriciales
-promesa: 'Matrices, sistemas lineales, determinantes y Leontief.'
-propuesto: true
+promesa: 'Matrices, determinantes y resolución de sistemas (Gauss-Jordan, inversa y Cramer).'
+propuesto: false
 objetivos: []

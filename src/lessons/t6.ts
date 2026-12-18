@@ -163,51 +163,7 @@ export const t6: Leccion[] = [
       { error: 'Usar Simpson con $n$ impar.', porque: 'Simpson agrupa intervalos de dos en dos.', evitar: 'Comprueba que $n$ es par.' },
     ],
     resumen: ['Área real: partir en las raíces y sumar valores absolutos.', 'Entre curvas: superior menos inferior.', 'EC y EP: áreas respecto al precio de equilibrio.', 'Con datos: trapecio o Simpson.'],
-    proxima: { titulo: 'Integración por partes y de funciones racionales', href: '/temas/6/partes-y-racionales/', descripcion: 'Las dos técnicas del formulario que faltan.' },
+    proxima: { titulo: 'Tema 7 · Funciones de varias variables', href: '/temas/7/varias-variables-parciales/', descripcion: 'Cuando el resultado depende de más de una decisión: las derivadas parciales.' },
     verify: ['L6.3.p1', 'L6.3.p2', 'L6.3.p3', 'L6.3.caso'],
-  },
-  {
-    tema: 6, slug: 'partes-y-racionales', sesion: 4, minutos: 75, fuente: 'propuesto', propuesto: true, haeussler: '15.1–15.2',
-    titulo: 'Integración por partes y de funciones racionales',
-    subtitulo: 'Integración por partes y por fracciones simples.',
-    libroBase: `${HAE} Capítulo 15, secciones 15.1 «Integración por partes» y 15.2 «Integración por fracciones parciales», pp. 694–708.`,
-    objetivos: ['Elegir $u$ y $dv$ (criterio ILATE).', 'Calcular $\\int x e^x dx$, $\\int \\ln x\\,dx$ y $\\int x \\ln x\\,dx$.', 'Dividir antes de integrar cuando el grado del numerador es mayor o igual.', 'Descomponer en fracciones simples con raíces reales simples y múltiples.'],
-    paraEmpezar: '¿Cómo se divide un polinomio? (y por qué hace falta para integrar)',
-    introduccion: 'El formulario del examen incluye dos técnicas que no aparecen en las sesiones: integración por partes y de funciones racionales. Esta lección propuesta las cubre en el estilo de las demás.',
-    pregunta: '¿Qué hago cuando el integrando es un producto que no encaja en ninguna sustitución, o una fracción de polinomios?',
-    bloques: [
-      {
-        titulo: 'Integración por partes', promesa: 'La regla del producto, leída al revés.',
-        items: [
-          { k: 'caja', etiqueta: 'Regla', titulo: 'Por partes', t: ['$\\int u\\,dv = u\\,v - \\int v\\,du$', 'ILATE para elegir $u$: Inversas trigonométricas, Logaritmos, Algebraicas, Trigonométricas, Exponenciales.'] },
-          { k: 'ejemplo', desde: 'E6.15', titulo: 'Tres integrales por partes', economica: false },
-          { k: 'adv', t: 'En $\\int x e^x dx$, elegir $u = e^x$ complica la integral ($\\int \\tfrac{x^2}{2} e^x dx$). Con $u = x$ se simplifica.' },
-        ],
-      },
-      {
-        titulo: 'Funciones racionales', promesa: 'Dividir si hace falta, y descomponer.',
-        items: [
-          { k: 'caja', etiqueta: 'Regla', titulo: 'Procedimiento', t: ['1. Si grado P ≥ grado Q, divide: $P/Q = c(x) + r(x)/Q$.', '2. Factoriza $Q$.', '3. Descompón: $\\dfrac{r}{(x - a)(x - b)} = \\dfrac{A}{x - a} + \\dfrac{B}{x - b}$ (raíz doble: $\\dfrac{A}{x-a} + \\dfrac{B}{(x-a)^2}$).', '4. Integra cada fracción: $\\int \\dfrac{dx}{x - a} = \\ln|x - a|$.'] },
-          { k: 'ejemplo', desde: 'E6.16', titulo: 'Fracciones simples y división previa', economica: false },
-        ],
-      },
-    ],
-    practica: [
-      { enunciado: '1. Calcula $\\int x e^{2x}\\,dx$.', correccion: '$u = x$, $dv = e^{2x}dx$, $v = e^{2x}/2$: $\\dfrac{x e^{2x}}{2} - \\dfrac{e^{2x}}{4} + C$.' },
-      { enunciado: '2. Calcula $\\int \\dfrac{dx}{(x - 1)(x + 1)}$.', correccion: '$\\dfrac{1}{(x-1)(x+1)} = \\dfrac{1/2}{x - 1} - \\dfrac{1/2}{x + 1}$: $\\tfrac{1}{2}\\ln|x - 1| - \\tfrac{1}{2}\\ln|x + 1| + C$.' },
-    ],
-    mapa: [{ concepto: 'Por partes', formula: '$\\int u\\,dv = uv - \\int v\\,du$' }, { concepto: 'ILATE', formula: 'orden de preferencia para $u$' }, { concepto: 'Fracciones simples', formula: '$\\dfrac{A}{x - a} + \\dfrac{B}{x - b}$' }, { concepto: 'Integral', formula: '$\\int \\dfrac{dx}{x - a} = \\ln|x - a|$' }],
-    caso: { empresa: 'BBVA', titulo: 'Valor presente de un flujo creciente', modelo: 'Un flujo de ingresos $f(t) = 1000t$ € al año descontado continuamente: $\\int t\\,e^{-rt}dt$ aparece al calcular su valor presente.', decision: 'La integral se resuelve por partes con $u = t$. Es la base de la valoración de proyectos con ingresos crecientes.', pregunta: '¿Por qué conviene $u = t$ y no $u = e^{-rt}$?' },
-    aplicacion: [{ pregunta: '¿Dónde aparecen estas técnicas?', respuesta: 'En valor presente de flujos, en modelos de crecimiento logístico y en cualquier integral que mezcle polinomios con exponenciales o logaritmos.' }],
-    curiosidad: { titulo: 'Por partes es la regla del producto al revés', t: 'Con la notación de Leibniz, $d(uv) = u\\,dv + v\\,du$; integrando ambos lados y despejando sale $\\int u\\,dv = uv - \\int v\\,du$. Brook Taylor la usó en forma moderna en 1715.' },
-    errores: [
-      { error: 'Elegir $u = e^x$ en $\\int x e^x dx$.', porque: 'No se aplica ILATE.', evitar: 'La parte algebraica ($x$) va antes que la exponencial.' },
-      { error: 'Olvidar el signo menos de $-\\int v\\,du$.', porque: 'Se copia la fórmula deprisa.', evitar: 'Escribe la fórmula completa antes de sustituir.' },
-      { error: 'Descomponer sin dividir antes.', porque: 'No se comparan los grados.', evitar: 'Si grado P ≥ grado Q, divide primero.' },
-      { error: 'Escribir $\\ln(x - a)$ sin valor absoluto.', porque: 'Se olvida el dominio.', evitar: '$\\ln|x - a|$.' },
-    ],
-    resumen: ['Por partes: $\\int u\\,dv = uv - \\int v\\,du$, con $u$ según ILATE.', 'Racionales: dividir si hace falta, factorizar, descomponer, integrar logaritmos.'],
-    proxima: { titulo: 'Tema 7 · Funciones de varias variables', href: '/temas/7/varias-variables-parciales/', descripcion: 'Cuando el coste depende de más de una cosa.' },
-    verify: ['L6.4.p1', 'L6.4.p2'],
   },
 ];

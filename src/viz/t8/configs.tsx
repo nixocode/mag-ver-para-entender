@@ -42,30 +42,4 @@ const det: PlotConfig = {
   lectura: (p) => { const D = num(p, 'a') * num(p, 'd') - num(p, 'b') * num(p, 'c'); return `A = [[${fmt(num(p, 'a'))}, ${fmt(num(p, 'b'))}], [${fmt(num(p, 'c'))}, ${fmt(num(p, 'd'))}]]: det = ${fmt(D)}. ${D === 0 ? 'Los vectores están alineados: el paralelogramo se aplasta, área 0, la matriz no tiene inversa.' : `El área es ${fmt(Math.abs(D))}; el signo ${D > 0 ? 'positivo indica orientación conservada' : 'negativo indica que la orientación se invierte'}.`}`; },
 };
 
-// ── leontief · A = [[0.2, 0.3], [0.4, 0.1]] ────────────────────────────────────────────
-const leon = (d1: number, d2: number) => { const a = 0.8, b = -0.3, c = -0.4, d = 0.9; const D = a * d - b * c; return [(d * d1 - b * d2) / D, (-c * d1 + a * d2) / D]; };
-const leontief: PlotConfig = {
-  id: 'leontief', titulo: 'Modelo insumo-producto de Leontief', tema: 8,
-  prueba: 'Mueve la demanda final de cada sector: la producción necesaria X = (I − A)⁻¹D se recalcula.',
-  params: [{ key: 'd1', label: 'demanda final sector 1', min: 0, max: 300, step: 10, init: 120 }, { key: 'd2', label: 'demanda final sector 2', min: 0, max: 300, step: 10, init: 90 }],
-  panels: [{ title: 'Producción de cada sector', x: [0, 3], y: [0, 700], height: 260, layers: [
-    { t: 'poly', cls: 'tema', pts: (p) => { const [x1] = leon(num(p, 'd1'), num(p, 'd2')); return [[0.4, 0], [1.2, 0], [1.2, x1], [0.4, x1]]; } },
-    { t: 'poly', cls: 'deriv', pts: (p) => { const [, x2] = leon(num(p, 'd1'), num(p, 'd2')); return [[1.8, 0], [2.6, 0], [2.6, x2], [1.8, x2]]; } },
-    { t: 'text', at: (p) => [0.8, leon(num(p, 'd1'), num(p, 'd2'))[0] + 20], text: (p) => `X₁ = ${fmt(leon(num(p, 'd1'), num(p, 'd2'))[0], 1)}`, anchor: 'middle' },
-    { t: 'text', at: (p) => [2.2, leon(num(p, 'd1'), num(p, 'd2'))[1] + 20], text: (p) => `X₂ = ${fmt(leon(num(p, 'd1'), num(p, 'd2'))[1], 1)}`, anchor: 'middle' },
-  ] }],
-  extra: () => <p className="ui">A = [[0.2, 0.3], [0.4, 0.1]]: para producir 1 € del sector 1 hacen falta 0.2 € del propio sector 1 y 0.4 € del sector 2.</p>,
-  lectura: (p) => { const [x1, x2] = leon(num(p, 'd1'), num(p, 'd2')); return `Para servir una demanda final de ${num(p, 'd1')} y ${num(p, 'd2')}, el sector 1 debe producir ${fmt(x1, 1)} y el sector 2 ${fmt(x2, 1)}: parte de lo producido se consume como insumo intermedio.`; },
-};
-
-// ── rouche-frobenius · x + y + z = 3, x + 2y + 3z = 6, 2x + 3y + az = b ─────────────────
-const rouche: PlotConfig = {
-  id: 'rouche-frobenius', titulo: 'Clasificar antes de resolver (Rouché–Frobenius)', tema: 8,
-  prueba: 'Mueve a y b: el veredicto cambia cuando a = 4 (y depende de si b = 9).',
-  params: [{ key: 'a', label: 'a', min: 0, max: 8, step: 0.5, init: 5 }, { key: 'b', label: 'b', min: 5, max: 13, step: 0.5, init: 9 }],
-  panels: [],
-  extra: (p) => { const a = num(p, 'a'), b = num(p, 'b'); const rA = a === 4 ? 2 : 3; const rAb = a === 4 ? (b === 9 ? 2 : 3) : 3; const v = rA === rAb ? (rA === 3 ? 'SCD: solución única' : 'SCI: infinitas soluciones') : 'SI: sin solución'; return <div className="ui"><p>x + y + z = 3 · x + 2y + 3z = 6 · 2x + 3y + {fmt(a)}z = {fmt(b)}</p><p>Tras F₂ ← F₂ − F₁ y F₃ ← F₃ − 2F₁ − F₂ (reducida): la última fila es [0 0 {fmt(a - 4)} | {fmt(b - 9)}]</p><p>rango A = {rA} · rango (A|b) = {rAb} · n = 3 → <strong>{v}</strong></p></div>; },
-  lectura: (p) => { const a = num(p, 'a'), b = num(p, 'b'); return a !== 4 ? `Con a = ${fmt(a)} ≠ 4 los dos rangos valen 3 = n: sistema compatible determinado.` : b === 9 ? 'Con a = 4 y b = 9 los dos rangos valen 2 < 3: compatible indeterminado.' : `Con a = 4 y b = ${fmt(b)} ≠ 9, rango A = 2 y rango (A|b) = 3: incompatible.`; },
-};
-
-export const configs: Record<string, PlotConfig> = { 'sistema-2x2-rectas': sistema, 'determinante-area': det, leontief, 'rouche-frobenius': rouche };
+export const configs: Record<string, PlotConfig> = { 'sistema-2x2-rectas': sistema, 'determinante-area': det };

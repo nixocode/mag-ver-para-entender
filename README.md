@@ -2,7 +2,7 @@
 
 Visual study site for **Matemáticas Aplicadas a la Gestión** (1.º ADE), based on the sessions of Prof. Dr. Luis Seguí. Live at https://nixocode.github.io/mag-ver-para-entender/.
 
-All eight temas are built (lessons, explorables, exercise bank, method cards, formulario, glossary, mock exam). Phase 0 notes: [`docs/PHASE0.md`](docs/PHASE0.md).
+All eight temas are built (lessons, explorables, exercise bank, method cards, formulario, glossary, mock exam), scoped to the teacher's *Guía de estudio autónomo* for the final exam. `/repaso/` turns that guide into an interactive plan: daily cycle, 15-day calendar, NotebookLM prompt bank, error log and the two simulacros with verified results. Phase 0 notes: [`docs/PHASE0.md`](docs/PHASE0.md).
 
 ## Commands
 | | |
@@ -23,6 +23,7 @@ All eight temas are built (lessons, explorables, exercise bank, method cards, fo
 - `src/viz/` — explorables; `t4/SecanteTangente.tsx` is the Phase 0 spike.
 - `src/content.config.ts`, `src/content/schemas.ts` — content collections.
 - `content-src/seed/ejercicios_seed.yaml` — source of the exercise bank; `src/content/ejercicios/` is generated (git-ignored).
+- `src/data/repaso.ts` — content of `/repaso/` (guide plan, prompts, simulacros; results checked as `SIM*` in the verifier).
 - `verify/verify_all.py` — sympy golden answers, run in CI.
 
 Unofficial student resource; not EAE material.

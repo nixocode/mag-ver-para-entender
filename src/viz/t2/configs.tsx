@@ -103,48 +103,6 @@ const simetrias: PlotConfig = {
   lectura: (p) => { const k = SM[p.fn as string]; const ok = p.r === 'y' ? k.par : p.r === 'o' ? k.impar : false; const test = p.r === 'y' ? 'f(−x) = f(x)' : p.r === 'o' ? 'f(−x) = −f(x)' : 'cambiar y por −y deja la ecuación igual'; return `${k.tex}: la prueba algebraica es ${test}. ${ok ? 'Se cumple: la copia coincide.' : 'No se cumple: la copia no coincide.'}${p.r === 'x' ? ' Una función (salvo y = 0) nunca es simétrica respecto al eje x.' : ''}`; },
 };
 
-// ── equilibrio-mercado · demanda p = 100 − 0.5q, oferta p = 20 + 1.5q + t ───────────────
-const equilibrio: PlotConfig = {
-  id: 'equilibrio-mercado', titulo: 'Oferta, demanda y un impuesto', tema: 2,
-  prueba: 'Sube el impuesto por unidad: la oferta se desplaza hacia arriba y el equilibrio se mueve.',
-  params: [{ key: 't', label: 'impuesto t (€/u)', min: 0, max: 30, step: 1, init: 0 }],
-  panels: [{ title: 'Demanda p = 100 − 0.5q · Oferta p = 20 + 1.5q + t', x: [0, 80], y: [0, 120], xLabel: 'q', yLabel: 'p', layers: [
-    { t: 'curve', f: (q) => 100 - 0.5 * q }, { t: 'curve', f: (q) => 20 + 1.5 * q, cls: 'muted', dash: true },
-    { t: 'curve', f: (q, p) => 20 + 1.5 * q + num(p, 't'), cls: 'accent' },
-    { t: 'point', at: (p) => { const q = (80 - num(p, 't')) / 2; return [q, 100 - 0.5 * q]; }, label: (p) => { const q = (80 - num(p, 't')) / 2; return `(${nice(q)}, ${nice(100 - 0.5 * q)})`; } },
-  ] }],
-  presets: [{ label: 'Sin impuesto', values: { t: 0 } }, { label: 'Impuesto de 8 €/u', values: { t: 8 } }],
-  readouts: (p) => { const t = num(p, 't'); const q = (80 - t) / 2; const pc = 100 - 0.5 * q; return [{ k: 'q', v: fmt(q) }, { k: 'paga el consumidor', v: `${fmt(pc)} €` }, { k: 'recibe el productor', v: `${fmt(pc - t)} €` }]; },
-  lectura: (p) => { const t = num(p, 't'); const q = (80 - t) / 2; const pc = 100 - 0.5 * q; return t === 0 ? 'Sin impuesto el equilibrio es q = 40, p = 80 €.' : `Con un impuesto de ${fmt(t)} €/u el equilibrio pasa a q = ${fmt(q)}, p = ${fmt(pc)} €: el consumidor paga ${fmt(pc - 80)} € más y el productor absorbe ${fmt(t - (pc - 80))} €.`; },
-};
-
-// ── parabola-vertice ───────────────────────────────────────────────────────────────────
-const parabola: PlotConfig = {
-  id: 'parabola-vertice', titulo: 'Parábolas: vértice y apertura', tema: 2,
-  prueba: 'Mueve a y b: el vértice está siempre en q = −b/(2a).',
-  params: [{ key: 'a', label: 'a', min: -4, max: -0.5, step: 0.5, init: -2 }, { key: 'b', label: 'b', min: 40, max: 200, step: 10, init: 120 }],
-  panels: [{ title: (p) => `r(q) = ${num(p, 'b')}q − ${Math.abs(num(p, 'a'))}q²`, x: [0, 110], y: [0, 6000], xLabel: 'q', yLabel: '€', layers: [
-    { t: 'curve', f: (q, p) => num(p, 'b') * q + num(p, 'a') * q * q },
-    { t: 'point', at: (p) => { const v = -num(p, 'b') / (2 * num(p, 'a')); return [v, num(p, 'b') * v + num(p, 'a') * v * v]; }, cls: 'accent', label: (p) => { const v = -num(p, 'b') / (2 * num(p, 'a')); return `vértice (${nice(v)}, ${nice(num(p, 'b') * v + num(p, 'a') * v * v)})`; } },
-  ] }],
-  lectura: (p) => { const a = num(p, 'a'), b = num(p, 'b'); const v = -b / (2 * a); return `Con a = ${fmt(a)} (< 0, abre hacia abajo) el vértice está en q = −b/2a = ${fmt(v)}, con ingreso máximo ${fmt(b * v + a * v * v)} €. En el Tema 5 la derivada dirá lo mismo: r′(q) = 0.`; },
-};
-
-// ── exponencial-log ────────────────────────────────────────────────────────────────────
-const expo: PlotConfig = {
-  id: 'exponencial-log', titulo: 'Interés compuesto y continuo', tema: 2,
-  prueba: 'Mueve el tipo, los años y la frecuencia: compara compuesto con continuo.',
-  params: [{ key: 'r', label: 'tipo anual (%)', min: 1, max: 10, step: 0.5, init: 4 }, { key: 'n', label: 'capitalizaciones/año', options: [{ v: '1', label: 'anual' }, { v: '4', label: 'trimestral' }, { v: '12', label: 'mensual' }, { v: '365', label: 'diaria' }], init: '1' }, { key: 'T', label: 'años', min: 1, max: 30, step: 1, init: 10 }],
-  panels: [{ title: 'Capital de 5000 €', x: [0, 30], y: [4000, 30000], xLabel: 'años', yLabel: '€', layers: [
-    { t: 'curve', f: (t, p) => 5000 * (1 + num(p, 'r') / 100 / +p.n) ** (+p.n * t) },
-    { t: 'curve', f: (t, p) => 5000 * Math.exp((num(p, 'r') / 100) * t), cls: 'accent', dash: true },
-    { t: 'vline', x: (p) => num(p, 'T') },
-    { t: 'hline', y: () => 10000, label: () => 'doble' },
-  ] }],
-  readouts: (p) => { const r = num(p, 'r') / 100, n = +p.n, T = num(p, 'T'); return [{ k: 'compuesto', v: `${fmt(5000 * (1 + r / n) ** (n * T))} €` }, { k: 'continuo', v: `${fmt(5000 * Math.exp(r * T))} €`, accent: true }, { k: 'duplicación', v: `${fmt(Math.log(2) / Math.log(1 + r / n) / n)} años` }]; },
-  lectura: (p) => { const r = num(p, 'r') / 100, n = +p.n, T = num(p, 'T'); return `5000 € al ${fmt(r * 100)} % durante ${T} años: ${fmt(5000 * (1 + r / n) ** (n * T))} € con capitalización ${n === 1 ? 'anual' : `${n} veces al año`} y ${fmt(5000 * Math.exp(r * T))} € en continua (5000·e^{rt}). El capital se duplica en ln 2 / ln(1 + i) ≈ ${fmt(Math.log(2) / Math.log(1 + r / n) / n)} años.`; },
-};
-
 // ── composicion-orden ──────────────────────────────────────────────────────────────────
 const composicion: PlotConfig = {
   id: 'composicion-orden', titulo: 'Descuento y después IVA (¿o al revés?)', tema: 2,
@@ -157,5 +115,5 @@ const composicion: PlotConfig = {
 
 export const configs: Record<string, PlotConfig> = {
   'maquina-funcion': maquina, 'funcion-a-trozos': trozos, 'inversa-espejo': inversa, 'recta-vertical': rectaVertical,
-  simetrias, 'equilibrio-mercado': equilibrio, 'parabola-vertice': parabola, 'exponencial-log': expo, 'composicion-orden': composicion,
+  simetrias, 'composicion-orden': composicion,
 };

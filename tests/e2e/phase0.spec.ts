@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const pages = ['/', '/kit/', '/visuales/', '/visuales/5/', '/juegos/', '/juegos/gauss/', '/juegos/mercado/', '/ejercicios/', '/ejercicios/E5.6/', '/temas/', '/temas/5/', '/temas/5/segunda-derivada-optimizacion/', '/temas/8/sistemas-gauss/', '/metodo/', '/formulario/', '/examen/', '/glosario/', '/buscar/', '/acerca/', '/progreso/', '/imprimir/5/'];
+const pages = ['/', '/kit/', '/visuales/', '/visuales/5/', '/juegos/', '/juegos/gauss/', '/juegos/mercado/', '/ejercicios/', '/ejercicios/E5.6/', '/temas/', '/temas/5/', '/temas/5/segunda-derivada-optimizacion/', '/temas/8/resolucion-sistemas/', '/repaso/', '/metodo/', '/formulario/', '/examen/', '/glosario/', '/buscar/', '/acerca/', '/progreso/', '/imprimir/5/'];
 
 async function axe(page: Page) {
   const r = await new AxeBuilder({ page: page as never }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
@@ -125,7 +125,7 @@ test('search finds a lesson and an exercise', async ({ page }) => {
 
 test('exercise filters by tema from the query string', async ({ page }) => {
   await page.goto('/ejercicios/?tema=8');
-  await expect(page.locator('[data-n]')).toHaveText('10 ejercicios');
+  await expect(page.locator('[data-n]')).toHaveText('8 ejercicios');
 });
 
 test('phone menu opens and navigates', async ({ page }) => {
