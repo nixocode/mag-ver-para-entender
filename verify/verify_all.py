@@ -605,6 +605,68 @@ check('FORM.I1', diff((x**2 + 3)**6/6, x), 2*x*(x**2 + 3)**5)
 check('FORM.I2', diff(log(x**2 + 1), x), 2*x/(x**2 + 1))
 check('FORM.I3', diff(exp(5*x)/5, x), exp(5*x))
 
+# ───────────────────────── T8 rebuilt around the teacher's sessions 2–3 (src/lessons/t8.ts) ─────────────────────────
+A86 = Matrix([[1, 1, 1], [2, -1, 1], [1, 2, -1]]); b86 = Matrix([6, 3, 2])
+check_true('L8.S2.det', A86.det() == 7 and 1*(1 - 2) - 1*(-2 - 1) + 1*(4 + 1) == 7 and (1 + 1 + 4) - (-1 + 2 - 2) == 7)
+def _col(M, i, v):
+    M2 = M.copy(); M2[:, i] = v; return M2
+check_true('L8.S3.cramer', [_col(A86, i, b86).det() for i in range(3)] == [7, 14, 21]
+           and 6*(1 - 2) - 1*(-3 - 2) + 1*(6 + 2) == 7 and 1*(-3 - 2) - 6*(-2 - 1) + 1*(4 - 3) == 14
+           and 1*(-2 - 6) - 1*(4 - 3) + 6*(4 + 1) == 21 and A86.LUsolve(b86) == Matrix([1, 2, 3]))
+check_true('L8.S3.p3', Matrix([[1, 0, 0, 1], [0, 1, 0, 2], [0, 0, 0, 5]]).rank() > Matrix([[1, 0, 0], [0, 1, 0], [0, 0, 0]]).rank())
+
+# ───────────────────────── /repaso · simulacros de la guía de estudio (src/data/repaso.ts) ─────────────────────────
+# Simulacro 1
+check_true('SIM1.1', set(solve(3*x**2 + 5*x - 2, x)) == {R(1, 3), -2} and sum(3*kk - 1 for kk in range(1, 5)) == 26)
+f1 = x**4 - 4*x**2
+check_true('SIM1.2', simplify(f1.subs(x, -x) - f1) == 0 and f1.subs(x, 0) == 0 and set(solve(f1, x)) == {0, 2, -2})
+check_true('SIM1.3', limit((x**2 + 3*x + 2)/(x + 1), x, -1) == 1 and limit((4*x**3 - x)/(2*x**3 + 7*x**2), x, oo) == 2)
+check_true('SIM1.4', limit((x**2 - 1)/(x - 1), x, 1) == 2 and cancel((x**2 - 1)/(x - 1)) == x + 1)
+check_true('SIM1.5', simplify(diff(2*x**5 + 3/x - 4*sqrt(x), x) - (10*x**4 - 3/x**2 - 2/sqrt(x))) == 0
+           and expand(diff((3*x**2 - 1)*(x + 4), x)) == 9*x**2 + 24*x - 1
+           and simplify(diff((3*x - 2)/(x + 2), x) - 8/(x + 2)**2) == 0)
+check('SIM1.6', diff((3*x**2 + 1)**4, x), 24*x*(3*x**2 + 1)**3)
+f7 = x**3 - 3*x**2 - 9*x + 5
+check_true('SIM1.7', set(solve(diff(f7, x), x)) == {-1, 3} and f7.subs(x, -1) == 10 and f7.subs(x, 3) == -22
+           and diff(f7, x, 2).subs(x, -1) < 0 and diff(f7, x, 2).subs(x, 3) > 0 and solve(diff(f7, x, 2), x) == [1] and f7.subs(x, 1) == -6)
+B8 = (180 - 3*q)*q - (q**2 + 20*q + 800)
+check_true('SIM1.8', expand(B8) == -4*q**2 + 160*q - 800 and solve(diff(B8, q), q) == [20] and 180 - 3*20 == 120 and B8.subs(q, 20) == 800 and diff(B8, q, 2) == -8)
+F9 = x**4 + x**2 - 5*log(x) + exp(x)
+check_true('SIM1.9', simplify(diff(F9, x) - (4*x**3 + 2*x - 5/x + exp(x))) == 0
+           and simplify(diff((x**3 + 2)**5/15, x) - x**2*(x**3 + 2)**4) == 0
+           and integrate(R(4, 10)*q + 10, q) + 300 == R(1, 5)*q**2 + 10*q + 300 and (R(1, 5)*q**2 + 10*q + 300).subs(q, 30) == 780)
+check_true('SIM1.10', integrate(3*x**2 + 1, (x, 0, 2)) == 10 and set(solve(4*x - x**2, x)) == {0, 4} and integrate(4*x - x**2, (x, 0, 4)) == R(32, 3))
+# Simulacro 2
+check_true('SIM2.1', set(solve(2*x**2 + 3*x - 2, x)) == {R(1, 2), -2} and sum(4*kk - 3 for kk in range(1, 7)) == 66)
+h2 = x**3 - 9*x
+check_true('SIM2.2', simplify(h2.subs(x, -x) + h2) == 0 and h2.subs(x, 0) == 0 and set(solve(h2, x)) == {0, 3, -3})
+check_true('SIM2.3', limit((x**2 - 3*x - 10)/(x - 5), x, 5) == 7 and limit((2*x**2 + 5)/(6*x**2 - x + 3), x, oo) == R(1, 3))
+check_true('SIM2.4', simplify(diff(x**6 - 7/x + 8*sqrt(x), x) - (6*x**5 + 7/x**2 + 4/sqrt(x))) == 0
+           and expand(diff((2*x**2 - 3)*(x + 5), x)) == 6*x**2 + 20*x - 3
+           and simplify(diff((x + 4)/(2*x - 1), x) + 9/(2*x - 1)**2) == 0)
+f25 = -x**3 + 3*x**2 + 9*x - 2
+check_true('SIM2.5', set(solve(diff(f25, x), x)) == {-1, 3} and f25.subs(x, -1) == -7 and f25.subs(x, 3) == 25
+           and diff(f25, x, 2).subs(x, -1) > 0 and diff(f25, x, 2).subs(x, 3) < 0 and solve(diff(f25, x, 2), x) == [1] and f25.subs(x, 1) == 9)
+B26 = (300 - 4*q)*q - (2*q**2 + 60*q + 1500)
+check_true('SIM2.6', expand(B26) == -6*q**2 + 240*q - 1500 and solve(diff(B26, q), q) == [20] and 300 - 4*20 == 220 and B26.subs(q, 20) == 900 and diff(B26, q, 2) == -12)
+F27 = 3*x**3 - 3*x**2 + 2*log(x) - exp(x)
+check_true('SIM2.7', simplify(diff(F27, x) - (9*x**2 - 6*x + 2/x - exp(x))) == 0
+           and simplify(diff((x**2 - 4)**6/12, x) - x*(x**2 - 4)**5) == 0
+           and integrate(R(8, 10)*q + 6, q) + 400 == R(2, 5)*q**2 + 6*q + 400 and (R(2, 5)*q**2 + 6*q + 400).subs(q, 25) == 800)
+check_true('SIM2.8', integrate(4*x - 1, (x, 1, 4)) == 27 and set(solve(x**2 - 3*x, x)) == {0, 3} and integrate(x**2 - 3*x, (x, 0, 3)) == R(-9, 2))
+q9 = solve(Eq(50 - R(1, 2)*q, 10 + R(1, 2)*q), q)[0]
+check_true('SIM2.9', q9 == 40 and 50 - R(1, 2)*40 == 30 and integrate(50 - R(1, 2)*q - 30, (q, 0, 40)) == 400 and integrate(30 - (10 + R(1, 2)*q), (q, 0, 40)) == 400)
+g10 = x**2*y**3 + 5*x*y - 2*x; h10 = x**2 + 2*y**2 - 2*x*y - 2*x + 4*y
+H10 = Matrix([[diff(h10, x, 2), diff(h10, x, y)], [diff(h10, y, x), diff(h10, y, 2)]])
+c10 = solve([3*x + 2*y - 120, y - 3*lam, x - 2*lam], [x, y, lam])
+check_true('SIM2.10', diff(g10, x).subs({x: 2, y: 1}) == 7 and diff(g10, y).subs({x: 2, y: 1}) == 22
+           and solve([diff(h10, x), diff(h10, y)], [x, y]) == {x: 0, y: -1} and H10.det() == 4 and H10[0, 0] > 0 and h10.subs({x: 0, y: -1}) == -2
+           and c10 == {x: 20, y: 30, lam: 10} and 20*30 == 600)
+A11 = Matrix([[1, 1, 1], [1, -1, 2], [2, 1, -1]]); b11 = Matrix([9, 7, 3])
+check_true('SIM2.11', A11.det() == 7 and [_col(A11, i, b11).det() for i in range(3)] == [14, 21, 28] and A11.LUsolve(b11) == Matrix([2, 3, 4]))
+A12 = Matrix([[2, 1], [5, 3]])
+check_true('SIM2.12', A12.det() == 1 and A12.inv() == Matrix([[3, -1], [-5, 2]]) and A12*A12.inv() == eye(2))
+
 # ───────────────────────── report ─────────────────────────
 fails = [r for r in results if not r[1]]
 for rid, ok, got, exp_, note in results:

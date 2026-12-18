@@ -4,7 +4,7 @@ const HAE = 'Haeussler, E. F., Paul, R. S. y Wood, R. J. (2008). Matemáticas pa
 
 export const t1: Leccion[] = [
   {
-    tema: 1, slug: 'repaso-algebra', sesion: 1, minutos: 90, fuente: 'propuesto', propuesto: true, haeussler: '0.1–0.8',
+    tema: 1, slug: 'repaso-algebra', sesion: 1, minutos: 90, fuente: 'propuesto', haeussler: '0.1–0.8',
     titulo: 'Repaso de álgebra',
     subtitulo: 'Exponentes, radicales, factorización, fracciones algebraicas y ecuaciones lineales y cuadráticas.',
     libroBase: `${HAE} Capítulo 0, secciones 0.1–0.8, pp. 1–46.`,
@@ -63,7 +63,7 @@ export const t1: Leccion[] = [
     verify: ['L1.1.p1', 'L1.1.p2', 'L1.1.p3', 'L1.1.caso'],
   },
   {
-    tema: 1, slug: 'aplicaciones-desigualdades', sesion: 2, minutos: 90, fuente: 'propuesto', propuesto: true, haeussler: '1.1–1.5',
+    tema: 1, slug: 'aplicaciones-desigualdades', sesion: 2, minutos: 90, fuente: 'propuesto', haeussler: '1.1–1.5',
     titulo: 'Aplicaciones, desigualdades, valor absoluto y sumatoria',
     subtitulo: 'Plantear problemas de coste e ingreso, resolver desigualdades lineales, valor absoluto y sumatorias.',
     libroBase: `${HAE} Capítulo 1, secciones 1.1–1.5, pp. 47–69.`,

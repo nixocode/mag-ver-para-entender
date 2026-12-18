@@ -67,10 +67,10 @@ const procs: Proc[] = [
     pasos: ['Beneficio máximo donde ingreso marginal = coste marginal.', 'El coste marginal no es el coste promedio.', 'Excedentes en el equilibrio: área entre la curva y el precio.'],
     ej: { enunciado: 'Demanda $p = 50 - q$ y precio de mercado 30 €. Excedente del consumidor.', pasos: [{ expr: '$q_0 = 20$' }, { expr: '$EC = \\int_0^{20} (50 - q)\\,dq - 30 \\cdot 20 = 800 - 600$' }], resultado: 'EC = 200 €' },
     lecciones: ['aplicaciones-integral', 'segunda-derivada-optimizacion'] },
-  { id: 'gauss', nombre: 'Gauss-Jordan y Rouché–Frobenius (propuesto)', tema: 8, fuente: 'Propuesto · Haeussler 6.4–6.5', viz: 'gauss-jordan',
-    pasos: ['Escriba la matriz ampliada $(A|B)$.', 'Haga ceros bajo cada pivote con $F_i \\leftarrow F_i + kF_j$.', 'Clasifique comparando rangos (SCD, SCI, SI).', 'Sustitución hacia atrás (o siga hasta la identidad).'],
+  { id: 'gauss', nombre: 'Gauss-Jordan', tema: 8, fuente: 'T8 · Sesión 3', viz: 'gauss-jordan',
+    pasos: ['Escriba la matriz ampliada $(A|B)$.', 'Haga ceros bajo cada pivote con $F_i \\leftarrow F_i + kF_j$.', 'Lea el final: una fila $0 = k$ ($k \\neq 0$), sin solución; una fila $0 = 0$, infinitas.', 'Sustitución hacia atrás (o siga hasta la identidad).'],
     ej: { enunciado: '$x + y + z = 6$; $2x - y + z = 3$; $x + 2y - z = 2$.', pasos: [{ expr: '$F_2 \\leftarrow F_2 - 2F_1$, $F_3 \\leftarrow F_3 - F_1$' }, { expr: '$F_2 \\leftrightarrow F_3$, $F_3 \\leftarrow F_3 + 3F_2$: $-7z = -21$' }, { expr: '$z = 3$, $y = 2$, $x = 1$' }], resultado: '(1, 2, 3)' },
-    lecciones: ['sistemas-gauss'] },
+    lecciones: ['resolucion-sistemas'] },
 ];
 const ejs = await ejercicios();
 const H = mathHtml;

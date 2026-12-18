@@ -13,7 +13,7 @@ const { minutos = 6, ejercicios, instruccion = 'Resolvedlos en este orden.' } = 
   <ol class="practica__list">
     {ejercicios.map((e) => (
       <li>
-        <p set:html={mathHtml(e.enunciado)} />
+        <p set:html={mathHtml(e.enunciado.replace(/^\d+\.\s*/, ""))} />
         {e.correccion && <details class="practica__corr"><summary>Ver corrección</summary><p set:html={mathHtml(e.correccion)} /></details>}
       </li>
     ))}

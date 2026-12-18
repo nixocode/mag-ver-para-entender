@@ -3,7 +3,7 @@ import Base from '@/layouts/Base.astro';
 import HeroStories from '@/components/home/HeroStories.astro';
 import '@/viz/core/explorable.css';
 import { course, temas } from '@/config/course';
-import { leccionesDe, leccionHref, lecciones } from '@/lessons';
+import { leccionesDe, leccionHref } from '@/lessons';
 import { ejercicios, gradable } from '@/lib/site';
 import TemaGlyph from '@/components/ui/TemaGlyph.astro';
 const ejs = await ejercicios();
@@ -42,22 +42,25 @@ const idsDe = (n: number) => ejs.filter((e) => e.tema === n && gradable(e)).map(
     <p class="ui note">El anillo cuenta los ejercicios resueltos con una pista como mucho. Se guarda solo en este navegador.</p>
   </section>
 
-  <section class="container cuenta" aria-labelledby="h-cuenta" data-fecha={course.examenFinal.fecha} data-lecciones={JSON.stringify(lecciones.map((l) => ({ t: l.tema, s: l.titulo, h: leccionHref(l) })))}>
-    <h2 id="h-cuenta">Cuenta atrás</h2>
-    <p class="cuenta__big"><span data-dias>—</span> <span class="cuenta__u">días</span></p>
-    <p class="ui">{course.examenFinal.etiqueta}</p>
-    <details class="plan card">
-      <summary><span>Plan de estudio hasta el examen</span><span class="plan__chev" aria-hidden="true">▾</span></summary>
-      <p>Reparte las sesiones que te quedan entre los días disponibles y deja los últimos días para simulacros. Marca tu punto de partida:</p>
-      <label class="ui">Empiezo por el tema <select data-desde>{temas.map((t) => <option value={t.n}>{t.n}</option>)}</select></label>
-      <ol class="plan__list" data-plan></ol>
-    </details>
+  <section class="container cuenta" aria-labelledby="h-cuenta" data-fecha={course.examenFinal.fecha}>
+    <div class="cuenta__grid">
+      <div>
+        <h2 id="h-cuenta">Cuenta atrás</h2>
+        <p class="cuenta__big"><span data-dias>—</span> <span class="cuenta__u">días</span></p>
+        <p class="ui">{course.examenFinal.etiqueta}</p>
+      </div>
+      <a class="repaso-card" href="/repaso/">
+        <span class="eyebrow">Repaso con IA</span>
+        <strong>Tres semanas de repaso con NotebookLM</strong>
+        <span>El plan diario de la guía del profesor, los prompts listos para copiar, tu bitácora de errores y los dos simulacros con soluciones.</span>
+        <span class="repaso-card__go ui">Abrir el plan <span aria-hidden="true">→</span></span>
+      </a>
+    </div>
   </section>
 
 </Base>
 <script>
   import { leerTodo } from '@/lib/progress';
-  import { link } from '@/lib/link';
   const prog = leerTodo();
   document.querySelectorAll<HTMLElement>('.tile').forEach((t) => {
     const ids = (t.dataset.ids || '').split(' ').filter(Boolean);
@@ -69,32 +72,8 @@ const idsDe = (n: number) => ejs.filter((e) => e.tema === n && gradable(e)).map(
   });
   const c = document.querySelector<HTMLElement>('.cuenta');
   if (c) {
-    const fecha = new Date(c.dataset.fecha!);
-    const dias = Math.max(0, Math.ceil((fecha.getTime() - Date.now()) / 86400000));
+    const dias = Math.max(0, Math.ceil((new Date(c.dataset.fecha!).getTime() - Date.now()) / 86400000));
     c.querySelector('[data-dias]')!.textContent = String(dias);
-    const ls = JSON.parse(c.dataset.lecciones!) as { t: number; s: string; h: string }[];
-    const sel = c.querySelector<HTMLSelectElement>('[data-desde]')!;
-    const ol = c.querySelector<HTMLOListElement>('[data-plan]')!;
-    const fmt = new Intl.DateTimeFormat('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
-    const render = () => {
-      const pend = ls.filter((l) => l.t >= Number(sel.value));
-      const repaso = Math.min(3, Math.max(1, Math.floor(dias / 10)));
-      const huecos = Math.max(1, dias - repaso);
-      const porDia = Math.ceil(pend.length / huecos);
-      ol.innerHTML = '';
-      const d0 = new Date(); let i = 0, dia = 0;
-      while (i < pend.length) {
-        const f = new Date(d0.getTime() + dia * 86400000);
-        const li = document.createElement('li');
-        const grupo = pend.slice(i, i + porDia);
-        li.innerHTML = `<span class="ui">${fmt.format(f)}</span> ` + grupo.map((l) => `<a href="${link(l.h)}">T${l.t} · ${l.s}</a>`).join(' · ');
-        ol.appendChild(li); i += porDia; dia += Math.max(1, Math.floor(huecos / Math.ceil(pend.length / porDia)));
-      }
-      const li = document.createElement('li');
-      li.innerHTML = `<span class="ui">Últimos ${repaso} días</span> <a href="${link('/examen/')}">Simulacros de examen</a> y repaso del <a href="${link('/formulario/')}">formulario</a>`;
-      ol.appendChild(li);
-    };
-    sel.addEventListener('change', render); render();
   }
 </script>
 <style>
@@ -135,12 +114,12 @@ const idsDe = (n: number) => ejs.filter((e) => e.tema === n && gradable(e)).map(
   .note { color: var(--ink-2); font-size: 13px; }
   .cuenta__big { font-family: var(--font-serif); font-size: 64px; font-weight: 600; line-height: 1; margin: 0; color: var(--accent-text); }
   .cuenta__u { font-size: 24px; color: var(--ink-2); }
-  .plan { padding: 0 var(--s4); margin-top: var(--s4); max-width: 820px; }
-  .plan summary { cursor: pointer; font-weight: 600; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: var(--s3); list-style: none; }
-  .plan summary::-webkit-details-marker { display: none; }
-  .plan__chev { transition: transform 200ms var(--ease); color: var(--ink-2); }
-  .plan[open] .plan__chev { transform: rotate(180deg); }
-  .plan[open] { padding-bottom: var(--s4); }
-  .plan__list li { margin-bottom: var(--s2); }
-  .plan select { font: inherit; min-height: 36px; }
+  .cuenta { padding-block: var(--s5); }
+  .cuenta__grid { display: grid; gap: var(--s5); align-items: center; }
+  @media (min-width: 820px) { .cuenta__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); } }
+  .repaso-card { display: grid; gap: var(--s2); padding: var(--s5); border: 1px solid var(--rule); border-left: 6px solid var(--accent); border-radius: var(--radius-m); background: var(--paper-2); color: var(--ink); text-decoration: none; box-shadow: var(--shadow-1); transition: transform 200ms var(--ease), box-shadow 200ms var(--ease); }
+  .repaso-card:hover, .repaso-card:focus-visible { transform: translateY(-3px); box-shadow: var(--shadow-2); }
+  .repaso-card strong { font-family: var(--font-serif); font-size: 1.5em; line-height: 1.15; }
+  .repaso-card > span:not(.eyebrow) { color: var(--ink-2); }
+  .repaso-card .repaso-card__go { color: var(--accent-text); font-weight: 600; }
 </style>

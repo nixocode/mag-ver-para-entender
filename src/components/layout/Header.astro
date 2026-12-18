@@ -3,8 +3,8 @@ import ThemeToggle from './ThemeToggle.astro';
 import Logo from '../ui/Logo.astro';
 import { course } from '@/config/course';
 const nav = [
-  { href: '/temas/', label: 'Temas' }, { href: '/ejercicios/', label: 'Ejercicios' }, { href: '/visuales/', label: 'Visuales' }, { href: '/juegos/', label: 'Juegos' }, { href: '/metodo/', label: 'Método' },
-  { href: '/formulario/', label: 'Formulario' }, { href: '/examen/', label: 'Examen' }, { href: '/glosario/', label: 'Glosario' },
+  { href: '/temas/', label: 'Temas' }, { href: '/repaso/', label: 'Repaso IA' }, { href: '/ejercicios/', label: 'Ejercicios' }, { href: '/visuales/', label: 'Visuales' }, { href: '/juegos/', label: 'Juegos' }, { href: '/metodo/', label: 'Método' },
+  { href: '/formulario/', label: 'Formulario' }, { href: '/examen/', label: 'Examen' },
 ];
 const cur = Astro.url.pathname;
 ---
@@ -18,7 +18,7 @@ const cur = Astro.url.pathname;
     <ThemeToggle />
     <details class="site-header__menu">
       <summary class="btn btn--ghost"><span aria-hidden="true">☰</span><span class="sr-only">Menú</span></summary>
-      <nav aria-label="Principal (móvil)" class="ui">{nav.map((n) => <a href={n.href}>{n.label}</a>)}<a href="/acerca/">Acerca de</a></nav>
+      <nav aria-label="Principal (móvil)" class="ui">{nav.map((n) => <a href={n.href}>{n.label}</a>)}<a href="/glosario/">Glosario</a><a href="/acerca/">Acerca de</a></nav>
     </details>
   </div>
 </header>
@@ -30,7 +30,7 @@ const cur = Astro.url.pathname;
   .site-header__brand:hover .site-header__mark { transform: rotate(-8deg) scale(1.06); }
   .site-header__tag { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: var(--ink-2); border: 1px solid var(--rule); border-radius: 999px; padding: 1px 8px; }
   .site-header__nav { display: flex; gap: 2px; }
-  .site-header__nav a { color: var(--ink-2); text-decoration: none; min-height: 40px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 999px; transition: background-color 150ms, color 150ms; }
+  .site-header__nav a { white-space: nowrap; color: var(--ink-2); text-decoration: none; min-height: 40px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 999px; transition: background-color 150ms, color 150ms; }
   .site-header__nav a:hover { color: var(--ink); background: var(--paper-2); }
   .site-header__nav a[aria-current] { color: var(--ink); background: var(--paper-2); box-shadow: inset 0 -2px 0 var(--accent); }
   .site-header__search span[aria-hidden] { font-size: 20px; }

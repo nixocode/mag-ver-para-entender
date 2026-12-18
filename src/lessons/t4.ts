@@ -198,62 +198,7 @@ export const t4: Leccion[] = [
       { error: 'No factorizar al combinar reglas.', porque: 'El resultado queda largo y es difícil seguir.', evitar: 'Saca factor común las potencias repetidas.' },
     ],
     resumen: ['Composición ⇒ regla de la cadena.', 'Regla de la potencia: $n u^{n-1} u\'$.', 'Una fracción con numerador constante se deriva mejor como potencia negativa.', 'Factoriza al combinar reglas.'],
-    proxima: { titulo: 'Derivadas de ln y eˣ, elasticidad, implícita y orden superior', href: '/temas/4/exponenciales-elasticidad/', descripcion: 'El resto del formulario de derivadas y la elasticidad de la demanda.' },
+    proxima: { titulo: 'Tema 5 · Extremos y concavidad', href: '/temas/5/extremos-concavidad/', descripcion: 'Usar la derivada para saber dónde crece, dónde decrece y dónde está el máximo.' },
     verify: ['L4.3.e1', 'L4.3.p1', 'L4.3.p2', 'L4.3.p3', 'L4.3.caso'],
-  },
-  {
-    tema: 4, slug: 'exponenciales-elasticidad', sesion: 4, minutos: 75, fuente: 'propuesto', propuesto: true, haeussler: '12.1–12.4, 12.7',
-    titulo: 'Derivadas de ln y eˣ, elasticidad, implícita y orden superior',
-    subtitulo: 'Derivadas de Ln x y eˣ, elasticidad de la demanda, derivación implícita y derivadas de orden superior.',
-    libroBase: `${HAE} Capítulo 12, secciones 12.1–12.4 y 12.7, pp. 530–562.`,
-    objetivos: ['Derivar $\\ln f$, $e^f$, $a^f$ y $\\log_a f$.', 'Calcular la elasticidad puntual de la demanda e interpretarla.', 'Relacionar la elasticidad con el ingreso máximo ($|\\eta| = 1$).', 'Derivar implícitamente.', 'Calcular derivadas de orden superior.'],
-    paraEmpezar: 'Si subo el precio un 1 %, ¿cuánto cae la demanda?',
-    introduccion: 'El formulario del examen incluye derivadas de exponenciales y logaritmos que las sesiones anteriores no cubren. Con ellas, y con la regla de la cadena, aparece una de las ideas más útiles de la economía: la elasticidad.',
-    pregunta: '¿Cuándo bajar el precio aumenta el ingreso, y cuándo lo reduce?',
-    bloques: [
-      {
-        titulo: 'Exponenciales y logaritmos', promesa: 'La función que es su propia derivada.',
-        items: [
-          { k: 'caja', etiqueta: 'Regla', titulo: 'Formulario', t: ['$(e^u)\' = e^u \\cdot u\'$ · $(a^u)\' = a^u \\ln a \\cdot u\'$', '$(\\ln u)\' = \\dfrac{u\'}{u}$ · $(\\log_a u)\' = \\dfrac{u\'}{u \\ln a}$'] },
-          { k: 'viz', id: 'exp-log-derivadas' },
-          { k: 'ejemplo', desde: 'E4.11', titulo: 'Derivadas con Ln y exponenciales', economica: false },
-        ],
-      },
-      {
-        titulo: 'Elasticidad de la demanda', promesa: 'Cambio porcentual frente a cambio porcentual.',
-        items: [
-          { k: 'caja', etiqueta: 'Definición', titulo: 'Elasticidad puntual', t: ['$\\eta = \\dfrac{p}{q} \\cdot \\dfrac{dq}{dp}$', '$|\\eta| > 1$: elástica · $|\\eta| = 1$: unitaria · $|\\eta| < 1$: inelástica.'] },
-          { k: 'viz', id: 'elasticidad' },
-          { k: 'ejemplo', desde: 'E4.12', titulo: 'Elasticidad y precio de ingreso máximo' },
-          { k: 'caja', etiqueta: 'Principio económico', t: 'Si la demanda es inelástica, subir el precio aumenta el ingreso; si es elástica, lo reduce. El ingreso es máximo donde $|\\eta| = 1$.' },
-        ],
-      },
-      {
-        titulo: 'Derivación implícita y orden superior', promesa: 'Cuando y no está despejada, y la derivada de la derivada.',
-        items: [
-          { k: 'p', t: 'En una ecuación como $x^2 + y^2 = 25$ se deriva todo respecto a $x$, tratando $y$ como función de $x$ (cada término con $y$ lleva un $y\'$ por la regla de la cadena), y se despeja $y\'$.' },
-          { k: 'ejemplo', desde: 'E4.13', titulo: 'Derivación implícita', economica: false },
-          { k: 'ejemplo', desde: 'E4.14', titulo: 'Derivadas de orden superior', economica: false },
-        ],
-      },
-    ],
-    practica: [
-      { enunciado: '1. Deriva $y = x\\,e^{2x}$.', correccion: '$y\' = e^{2x} + 2x e^{2x} = e^{2x}(1 + 2x)$.' },
-      { enunciado: '2. Deriva $y = \\ln(3x^2 + 1)$.', correccion: '$y\' = \\dfrac{6x}{3x^2 + 1}$.' },
-      { enunciado: '3. Con $q = 200 - 4p$, calcula la elasticidad en $p = 20$.', correccion: '$q = 120$; $\\eta = \\dfrac{20}{120} \\cdot (-4) = -2/3$: inelástica.' },
-    ],
-    mapa: [{ concepto: 'Exponencial', formula: '$(e^u)\' = e^u u\'$' }, { concepto: 'Logaritmo', formula: '$(\\ln u)\' = u\'/u$' }, { concepto: 'Elasticidad', formula: '$\\eta = \\dfrac{p}{q}\\dfrac{dq}{dp}$' }, { concepto: 'Ingreso máximo', formula: '$|\\eta| = 1$' }, { concepto: 'Implícita', formula: 'derivar todo, despejar $y\'$' }],
-    caso: { empresa: 'Renfe', titulo: 'Rutas elásticas e inelásticas', modelo: 'Demanda diaria de una ruta: $q = 1200 - 10p$ con precio $p$ €.', decision: 'A $p = 40$ €: $q = 800$ y $\\eta = (40/800)(-10) = -0.5$, inelástica. Subir algo el precio aumentaría el ingreso.', pregunta: '¿Qué rutas esperarías que fueran más elásticas: las que compiten con el avión o las que no tienen alternativa?' },
-    aplicacion: [{ pregunta: '¿Para qué sirve la elasticidad?', respuesta: 'Para decidir la dirección de un cambio de precio sin conocer toda la curva de demanda: basta su valor en el precio actual.' }],
-    curiosidad: { titulo: 'Alfred Marshall y la elasticidad', t: 'El economista británico Alfred Marshall popularizó el concepto de elasticidad precio de la demanda en sus *Principles of Economics* (1890), el manual de economía más influyente de su época.' },
-    errores: [
-      { error: '$(\\ln f)\' = 1/f$.', porque: 'Se olvida la regla de la cadena.', evitar: '$(\\ln f)\' = f\'/f$.' },
-      { error: '$(e^{3x})\' = e^{3x}$.', porque: 'Se olvida $u\' = 3$.', evitar: '$(e^{3x})\' = 3e^{3x}$.' },
-      { error: 'Ignorar el signo de $\\eta$.', porque: 'La demanda decrece, así que $\\eta < 0$.', evitar: 'Clasifica con $|\\eta|$.' },
-      { error: 'Llamar elástica a $|\\eta| < 1$.', porque: 'Se invierte la definición.', evitar: 'Elástica: la cantidad reacciona **más** que el precio, $|\\eta| > 1$.' },
-    ],
-    resumen: ['$(e^u)\' = e^u u\'$, $(\\ln u)\' = u\'/u$.', 'La elasticidad compara cambios porcentuales.', 'Ingreso máximo en $|\\eta| = 1$.', 'Implícita: derivar todo y despejar $y\'$.'],
-    proxima: { titulo: 'Tema 5 · Extremos relativos, absolutos y concavidad', href: '/temas/5/extremos-concavidad/', descripcion: 'Qué nos dice la derivada sobre la forma y los extremos de una función.' },
-    verify: ['L4.4.p1', 'L4.4.p2', 'L4.4.p3', 'L4.4.caso'],
   },
 ];

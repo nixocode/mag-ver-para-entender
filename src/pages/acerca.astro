@@ -2,12 +2,8 @@
 import Base from '@/layouts/Base.astro';
 import { course } from '@/config/course';
 const preguntas = [
-  ['Tema 7', '¿Entra Lagrange? ¿Regresión e integrales dobles?'],
-  ['Tema 8', '¿Determinantes, Cramer y Rouché–Frobenius (Arya), o solo Gauss-Jordan e inversa (Haeussler)? ¿Diagonalización 3×3 (RAM4)?'],
-  ['Tema 6', '¿Integración por partes y fracciones simples entran en el final (aparecen en el formulario)?'],
-  ['Temas 2 y 4', '¿Se evalúan la elasticidad, las derivadas de Ln y eˣ, exponenciales y logaritmos, y rectas, parábolas y sistemas?'],
   ['Ejemplos de clase', '¿Podemos usar sus ejemplos resueltos y casos tal cual, con su crédito?'],
-  ['IA', '¿Prefiere un tutor de IA integrado o solo los prompts para que cada estudiante use su propia IA?'],
+  ['Formulario', 'La integración por partes y las fracciones simples aparecen en el formulario, pero no en la guía de repaso. ¿Entran en el final?'],
 ];
 ---
 <Base title="Acerca de" description="Qué es esta web, quién la hace y cómo se comprueban las soluciones.">
@@ -20,12 +16,12 @@ const preguntas = [
     <h2>Nota para el profesor</h2>
     <blockquote class="nota">
       <p><strong>Para el Prof. Seguí.</strong> Esta web nace de cómo usted enseña MAG. Cada sesión sigue la misma anatomía que sus diapositivas: <em>Para empezar</em>, <em>La pregunta de hoy</em>, los Bloques, los ejemplos resueltos (Enunciado, Planteamiento, Resolución paso a paso, Resultado e Interpretación económica), los casos de empresas españolas, la curiosidad, los errores frecuentes y la bibliografía del Haeussler con páginas exactas. Lo que añadimos son visualizaciones interactivas: arrastrar Q hasta que la secante se convierte en tangente, ver cómo los rectángulos se convierten en una integral o inclinar una superficie para encontrar un máximo. También añadimos ejercicios para hacer en papel, con pistas graduadas, y las "otras vías" que usted muestra en clase.</p>
-      <p>Todas las soluciones se comprueban automáticamente con un programa de cálculo simbólico antes de publicarse. Los temas que aún no ha publicado (7 y 8, y algunos apartados del formulario) aparecen marcados como <em>contenido propuesto</em>, a la espera de su validación. Cada ejercicio incluye un botón que prepara una consulta "socrática" para estudiar con IA sin que la IA dé la respuesta directamente.</p>
+      <p>Todas las soluciones se comprueban automáticamente con un programa de cálculo simbólico antes de publicarse. El temario sigue la <em>Guía de estudio autónomo</em> del final: los ocho temas y nada más. La sección <a href="/repaso/">Repaso con IA</a> lleva esa guía a la web, con el calendario, los prompts para NotebookLM, la bitácora de errores y los dos simulacros. Cada ejercicio incluye además un botón que prepara una consulta "socrática" para estudiar con IA sin que la IA dé la respuesta directamente.</p>
       <p>Nos encantaría saber si le parece útil, qué cambiaría y si podemos usar sus ejemplos de clase con su crédito. — Los estudiantes de MAG, grupo T.</p>
     </blockquote>
 
     <h2 id="preguntas">Preguntas abiertas</h2>
-    <p>Hasta que el profesor las responda, el contenido afectado lleva la etiqueta <em>Propuesto</em>.</p>
+    <p>La guía de repaso ya ha resuelto casi todas (alcance de los temas 2, 4, 6, 7 y 8). Quedan estas:</p>
     <ol class="preg">{preguntas.map(([k, q]) => <li><strong>{k}.</strong> {q}</li>)}</ol>
 
     <h2>Cómo se comprueban las soluciones</h2>
@@ -36,14 +32,14 @@ const preguntas = [
     <ul>
       <li>Método y estructura de las sesiones: {course.profesor}.</li>
       <li>Libro base: Haeussler, E. F., Paul, R. S. y Wood, R. J. (2008). <em>Matemáticas para administración y economía</em> (12.ª ed.). Pearson Educación.</li>
-      <li>Temas 8 (propuesto): Arya, J. C., Lardner, R. W. e Ibarra, V. H. <em>Matemáticas aplicadas a la administración y a la economía</em> (5.ª ed.). Pearson Educación.</li>
+      <li>Tema 8: Grossman, S. y Flores Godoy, J. J. <em>Álgebra lineal</em> (7.ª ed.). McGraw-Hill; y Arya, J. C., Lardner, R. W. e Ibarra, V. H. <em>Matemáticas aplicadas a la administración y a la economía</em> (5.ª ed.). Pearson Educación.</li>
       <li>Inspiración visual: <a href="https://seeing-theory.brown.edu/" rel="noopener">Seeing Theory</a> (Brown University).</li>
       <li>Herramientas que recomienda el profesor: <a href="https://www.desmos.com/calculator?lang=es" rel="noopener">Desmos</a>, <a href="https://www.geogebra.org/" rel="noopener">GeoGebra</a>, <a href="https://www.wolframalpha.com/" rel="noopener">Wolfram Alpha</a>, <a href="https://es.symbolab.com/" rel="noopener">Symbolab</a>.</li>
     </ul>
 
     <h2 id="errata">¿Has visto un error?</h2>
     <p>Anota el código del ejercicio o la lección y qué esperabas, y compártelo con el grupo. Cada errata corregida añade una comprobación nueva.</p>
-    <p><a class="btn" href="/progreso/">Exportar o importar tu progreso</a> <a class="btn btn--ghost" href="/kit/">Kit de componentes</a></p>
+    <p><a class="btn" href="/progreso/">Exportar o importar tu progreso</a></p>
   </div>
 </Base>
 <style>

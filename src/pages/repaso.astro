@@ -1,0 +1,482 @@
+---
+// /repaso — the teacher's «Guía de estudio autónomo para el examen final», as an interactive plan:
+// daily cycle, 15-day calendar (ticks), prompt bank (copy with the tema filled in), bitácora de errores
+// and the two simulacros (timer, self-scoring, verified results). Everything is stored only in this
+// browser under mag:v1:repaso, so /progreso exports it with the rest.
+import Base from '@/layouts/Base.astro';
+import { course, temas } from '@/config/course';
+import { mathHtml as H } from '@/lib/math';
+import { condiciones, ideas, ciclo, cuaderno, normas, calendario, prompts, tiposError, bitacoraEjemplos, entregas, simulacros } from '@/data/repaso';
+
+const totalMin = ciclo.reduce((s, c) => s + c.min, 0);
+const semanas = [1, 2, 3].map((s) => calendario.filter((d) => d.semana === s));
+const marca = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\[([^\]]+)\]/g, '<mark class="ph">[$1]</mark>');
+const nombreTema = (n: number) => temas.find((t) => t.n === n)?.titulo ?? '';
+const promptTitulo = Object.fromEntries(prompts.flatMap((g) => g.prompts.map((p) => [p.id, p.titulo])));
+const fechaFinal = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(course.examenFinal.fecha));
+---
+<Base title="Repaso con IA" description="Plan de tres semanas para el examen final de MAG con NotebookLM: ciclo diario, calendario, prompts, bitácora de errores y simulacros.">
+  <div class="rep">
+    <header class="rep-hero">
+      <div class="container rep-hero__grid">
+        <div>
+          <p class="eyebrow">Repaso con IA · Guía de estudio autónomo</p>
+          <h1>Tres semanas para el examen final</h1>
+          <p class="lead">Quince días de 90 a 120 minutos para repasar los ocho temas con NotebookLM como tutor: te pregunta, te explica lo que no entiendas, te propone ejercicios parecidos y revisa tus procedimientos. Lo que no hace es resolver los ejercicios por ti.</p>
+          <div class="rep-hero__cta">
+            <a class="btn btn--primary btn--lg" href="#calendario">Ver el calendario <span aria-hidden="true">→</span></a>
+            <a class="btn btn--lg" href="#prompts">Banco de prompts</a>
+          </div>
+          <p class="ui rep-src">Basado en la guía del {course.profesor} (curso 2026/27). Tu progreso se guarda solo en este navegador.</p>
+        </div>
+        <aside class="examen card" aria-labelledby="h-examen">
+          <p class="eyebrow">Condiciones del examen</p>
+          <h2 id="h-examen" class="examen__f">{fechaFinal}</h2>
+          <p class="examen__h ui">11:00 – 12:30 · todo el temario</p>
+          <ul class="examen__l">{condiciones.map((c) => <li>{c}</li>)}</ul>
+          <div class="prog" data-prog>
+            <div class="prog__bar" role="progressbar" aria-label="Días del plan completados" aria-valuemin="0" aria-valuemax={calendario.length} aria-valuenow="0"><span data-prog-fill></span></div>
+            <p class="ui prog__t"><strong data-prog-n>0</strong> de {calendario.length} días hechos</p>
+          </div>
+        </aside>
+      </div>
+    </header>
+
+    <nav class="container rep-toc ui" aria-label="En esta página">
+      <a href="#ideas">Ideas</a><a href="#ciclo">Ciclo diario</a><a href="#calendario">Calendario</a><a href="#cuaderno">Cuaderno</a><a href="#prompts">Prompts</a><a href="#bitacora">Bitácora</a><a href="#simulacros">Simulacros</a><a href="#entregas">Entregas</a>
+    </nav>
+
+    <section class="container sec" id="ideas" aria-labelledby="h-ideas">
+      <h2 id="h-ideas">Tres ideas que guían el plan</h2>
+      <ol class="ideas">{ideas.map((i, k) => <li class="card"><span class="ideas__n">{k + 1}</span><h3>{i.titulo}</h3><p>{i.t}</p></li>)}</ol>
+    </section>
+
+    <section class="container sec" id="ciclo" aria-labelledby="h-ciclo">
+      <h2 id="h-ciclo">El ciclo de cada día</h2>
+      <p>Unos {totalMin} minutos, siempre en el mismo orden. Los primeros 10 incluyen unas preguntas rápidas del tema de hace dos días y del de hace una semana (prompt <a href="#p-B3">B3</a>).</p>
+      <div class="ciclo__bar" aria-hidden="true">{ciclo.map((c) => <span class:list={['ciclo__seg', { 'ciclo__seg--ia': c.ia }]} style={`flex: ${c.min}`}>{c.paso}</span>)}</div>
+      <ol class="ciclo">
+        {ciclo.map((c, k) => (
+          <li class:list={['ciclo__i', { 'ciclo__i--ia': c.ia }]}>
+            <p class="ciclo__h"><span class="ciclo__n">{k + 1}</span><strong>{c.paso}</strong> <span class="ui ciclo__m">{c.min} min · {c.ia ? 'con NotebookLM' : 'sin IA'}</span></p>
+            <p>{c.t}{c.prompt && <> <a class="ui" href={`#p-${c.prompt}`}>Prompt {c.prompt}</a></>}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="container sec" id="calendario" aria-labelledby="h-cal">
+      <h2 id="h-cal">Calendario de tres semanas</h2>
+      <p>Quince días de lunes a viernes, con fines de semana y festivos libres. Los temas de cálculo (T4 a T7) tienen más días porque son los más largos. Marca cada día al terminarlo.</p>
+      <p class="ui nota">Si pierdes un día, no lo recuperes acumulando horas al siguiente: trabaja ese tema en el próximo día de repaso mezclado o de simulacro. Las fechas son las de la guía; en la semana 3 algunas se repiten o caen en domingo, así que guíate por el orden de los días.</p>
+      {semanas.map((dias, s) => (
+        <div class="sem">
+          <h3 class="sem__h">Semana {s + 1}</h3>
+          <ol class="dias">
+            {dias.map((d) => (
+              <li class:list={['dia card', `dia--${d.tipo}`]} data-dia={d.n} style={d.temas.length === 1 ? `--c: var(--t${d.temas[0]})` : undefined}>
+                <div class="dia__top">
+                  <span class="dia__n ui">Día {d.n}</span><span class="dia__f ui">{d.fecha}</span>
+                  <label class="dia__ok ui"><input type="checkbox" data-dia-ok={d.n} /> <span>Hecho</span></label>
+                </div>
+                <p class="dia__t">{d.tema}</p>
+                <p class="dia__q">{d.que}</p>
+                <p class="dia__e ui">Evidencia: {d.evidencia}</p>
+                <p class="dia__links ui">
+                  {d.prompts.map((p) => <a class="chip" href={`#p-${p}`} title={promptTitulo[p]}>{p}</a>)}
+                  {d.tipo === 'simulacro' && <a class="chip chip--sim" href={`#${d.n === 10 ? 's1' : 's2'}`}>Ir al simulacro</a>}
+                  {d.tipo !== 'simulacro' && d.temas.length > 0 && d.temas.length <= 3 && d.temas.map((t) => <a href={`/temas/${t}/`}>Tema {t}</a>)}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
+    </section>
+
+    <section class="container sec" id="cuaderno" aria-labelledby="h-cua">
+      <h2 id="h-cua">El cuaderno de NotebookLM</h2>
+      <p>El cuaderno <strong>MAG Repaso del Temario</strong> (el enlace está en Blackboard) contiene las presentaciones de todas las sesiones. Antes de empezar cada día, marca en el panel de fuentes solo las presentaciones del tema que vas a repasar. En los días de repaso mezclado y en el cierre, márcalas todas.</p>
+      <div class="tabla-w">
+        <table class="tabla">
+          <caption class="sr-only">Presentaciones y ejercicios prioritarios por tema</caption>
+          <thead><tr><th scope="col">Tema</th><th scope="col">Presentaciones</th><th scope="col">Ejercicios prioritarios</th><th scope="col"><span class="sr-only">En esta web</span></th></tr></thead>
+          <tbody>
+            {cuaderno.map((c) => (
+              <tr style={`--c: var(--t${c.tema})`}>
+                <th scope="row"><span class="tn">T{c.tema}</span> {c.nombre}</th>
+                <td>{c.presentaciones}</td>
+                <td>{c.prioritarios}</td>
+                <td class="ui tabla__go"><a href={`/temas/${c.tema}/`}>Lecciones</a> · <a href={`/ejercicios/?tema=${c.tema}`}>Ejercicios</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <h3>Normas de uso</h3>
+      <ul class="normas">{normas.map((n) => <li>{n}</li>)}</ul>
+    </section>
+
+    <section class="container sec" id="prompts" aria-labelledby="h-pr">
+      <h2 id="h-pr">Banco de prompts</h2>
+      <p>Copia el prompt, sustituye lo que va entre corchetes y pégalo en el chat del cuaderno. Si eliges un tema aquí, «Copiar» lo pone por ti en cada <mark class="ph">[tema]</mark>.</p>
+      <div class="pr-tools card">
+        <label class="ui" for="pr-tema">Tema de hoy</label>
+        <select id="pr-tema" data-pr-tema>
+          <option value="">— sin rellenar —</option>
+          {temas.map((t) => <option value={`T${t.n} ${t.titulo}`}>T{t.n} · {t.titulo}</option>)}
+        </select>
+        <p class="ui pr-tools__s" aria-live="polite" data-pr-status></p>
+      </div>
+      {prompts.map((g) => (
+        <div class="pr-g">
+          <h3><span class="pr-g__l">{g.letra}</span> {g.nombre}</h3>
+          {g.nota && <p class="ui nota">{g.nota}</p>}
+          <div class="pr-list">
+            {g.prompts.map((p) => (
+              <article class:list={['pr card', { 'pr--studio': p.studio }]} id={`p-${p.id}`}>
+                <header class="pr__h">
+                  <span class="pr__id ui">{p.id}</span>
+                  <h4>{p.titulo}</h4>
+                  <span class="pr__c ui">{p.cuando}</span>
+                </header>
+                <p class="pr__t" data-pr-text={p.texto} set:html={marca(p.texto)} />
+                <button type="button" class="btn btn--ghost pr__copy" data-copy={p.id}><span aria-hidden="true">⧉</span> Copiar {p.id}</button>
+              </article>
+            ))}
+          </div>
+        </div>
+      ))}
+    </section>
+
+    <section class="container sec" id="bitacora" aria-labelledby="h-bit">
+      <h2 id="h-bit">Bitácora de errores</h2>
+      <p>Anota cada fallo el mismo día. Al final del plan la pegarás en el prompt <a href="#p-E2">E2</a> para convertirla en reglas cortas para el examen.</p>
+      <form class="bit-form card" data-bit-form>
+        <div class="bit-form__g">
+          <label class="ui">Tema<select name="tema" required><option value="">—</option>{temas.map((t) => <option value={`T${t.n}`}>T{t.n}</option>)}</select></label>
+          <label class="ui">Ejercicio<input name="ejercicio" required maxlength="80" placeholder="p. ej. S2, parecido 3" /></label>
+          <label class="ui">Tipo de error<select name="tipo" required><option value="">—</option>{tiposError.map((t) => <option>{t}</option>)}</select></label>
+          <label class="ui bit-form__w">Qué hice mal<input name="mal" required maxlength="200" /></label>
+          <label class="ui bit-form__w">Regla para no repetirlo<input name="regla" required maxlength="200" /></label>
+        </div>
+        <button class="btn btn--primary" type="submit">Añadir a la bitácora</button>
+      </form>
+      <div class="tabla-w">
+        <table class="tabla bit">
+          <caption class="sr-only">Tu bitácora de errores</caption>
+          <thead><tr><th scope="col">Fecha</th><th scope="col">Tema</th><th scope="col">Ejercicio</th><th scope="col">Tipo</th><th scope="col">Qué hice mal</th><th scope="col">Regla para no repetirlo</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>
+          <tbody data-bit-body>
+            {bitacoraEjemplos.map((e) => <tr class="bit__ej"><td>{e.fecha}</td><td>{e.tema}</td><td>{e.ejercicio}</td><td>{e.tipo}</td><td>{e.mal}</td><td>{e.regla}</td><td></td></tr>)}
+          </tbody>
+        </table>
+      </div>
+      <p class="bit-acc ui">
+        <span data-bit-n>0 errores anotados</span>
+        <button type="button" class="btn btn--ghost" data-bit-copy>Copiar para el prompt E2</button>
+        <button type="button" class="btn btn--ghost" data-bit-csv>Descargar CSV</button>
+        <span aria-live="polite" data-bit-status></span>
+      </p>
+      <p class="ui nota">Tipos de error: {tiposError.join(', ').toLowerCase()}. Las dos filas en gris son los ejemplos de la guía.</p>
+    </section>
+
+    <section class="container sec" id="simulacros" aria-labelledby="h-sim">
+      <h2 id="h-sim">Simulacros</h2>
+      <p>Haz cada simulacro el día que marca el calendario, de una sentada, sin apuntes, sin IA y con calculadora. Cada ejercicio vale 1 punto. Al terminar, puntúa cada ejercicio con los resultados y analiza tus fallos con el prompt <a href="#p-E1">E1</a>. Las soluciones oficiales se publican en Blackboard después de cada fecha; si no coinciden con estas, vale la oficial.</p>
+      {simulacros.map((s) => (
+        <article class="sim card" id={s.id} data-sim={s.id} data-factor={s.factor} data-max={s.ejercicios.length}>
+          <header class="sim__h">
+            <div>
+              <p class="eyebrow">Día {s.dia} · {s.alcance}</p>
+              <h3>{s.titulo}</h3>
+              <p class="ui">{s.nota} · 90 minutos, como el examen</p>
+            </div>
+            <div class="crono" data-crono>
+              <span class="crono__t" data-crono-t aria-live="off">90:00</span>
+              <button type="button" class="btn" data-crono-go>Empezar</button>
+              <button type="button" class="btn btn--ghost" data-crono-reset>Reiniciar</button>
+            </div>
+          </header>
+          <ol class="sim__l">
+            {s.ejercicios.map((e) => (
+              <li class="sim__e" style={`--c: var(--t${e.tema})`}>
+                <p class="sim__en"><span class="tn">T{e.tema}</span> <span set:html={H(e.enunciado)} /></p>
+                <div class="sim__row">
+                <details class="sim__sol">
+                  <summary class="ui">Ver resultado del ejercicio {e.n}</summary>
+                  <ul>{e.resultado.map((r) => <li set:html={H(r)} />)}</ul>
+                </details>
+                <label class="ui sim__pt">Mis puntos
+                  <select data-pt={e.n} aria-label={`Puntos del ejercicio ${e.n} (${nombreTema(e.tema)})`}>
+                    <option value="">—</option><option value="0">0</option><option value="0.25">0,25</option><option value="0.5">0,5</option><option value="0.75">0,75</option><option value="1">1</option>
+                  </select>
+                </label>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <p class="sim__nota ui" aria-live="polite">Puntos: <strong data-sim-pts>0</strong> de {s.ejercicios.length} · Nota: <strong data-sim-nota>—</strong></p>
+        </article>
+      ))}
+    </section>
+
+    <section class="container sec" id="entregas" aria-labelledby="h-ent">
+      <h2 id="h-ent">Qué tienes que entregar</h2>
+      <p>Sube estas dos cosas a Blackboard antes del 8 de enero, dos o tres días antes de la primera sesión de repaso.</p>
+      <div class="ent">{entregas.map((e) => <div class="card ent__i"><p class="eyebrow">{e.cuando}</p><h3>{e.que}</h3><p>{e.contiene}</p></div>)}</div>
+      <h3>Al volver: la sesión de repaso</h3>
+      <p>Se trabajarán los tres temas que peor hayan salido en los simulacros del grupo, con errores reales (anónimos) y ejercicios parecidos resueltos en clase, y se terminará escribiendo de memoria las fórmulas clave de los ocho temas.</p>
+      <p><a class="btn" href="/formulario/">Repasar el formulario</a> <a class="btn btn--ghost" href="/examen/">Test rápido de 10 preguntas</a></p>
+    </section>
+  </div>
+</Base>
+
+<script>
+  type Fila = { f: string; tema: string; ejercicio: string; tipo: string; mal: string; regla: string };
+  type Estado = { dias: number[]; bit: Fila[]; sim: Record<string, Record<string, string>> };
+  const KEY = 'mag:v1:repaso';
+  const leer = (): Estado => {
+    try {
+      const j = JSON.parse(localStorage.getItem(KEY) ?? '{}');
+      return { dias: Array.isArray(j.dias) ? j.dias.filter((n: unknown) => typeof n === 'number') : [], bit: Array.isArray(j.bit) ? j.bit : [], sim: j.sim && typeof j.sim === 'object' ? j.sim : {} };
+    } catch { return { dias: [], bit: [], sim: {} }; }
+  };
+  let st = leer();
+  const guardar = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* storage blocked: the page still works */ } };
+
+  async function copiar(texto: string): Promise<boolean> {
+    try { await navigator.clipboard.writeText(texto); return true; } catch {
+      const ta = document.createElement('textarea'); ta.value = texto; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch { ok = false; } ta.remove(); return ok;
+    }
+  }
+
+  // ── calendario ──
+  const pintarProg = () => {
+    const n = st.dias.length, total = document.querySelectorAll('[data-dia]').length;
+    document.querySelector<HTMLElement>('[data-prog-fill]')!.style.width = `${(100 * n) / total}%`;
+    document.querySelector('[data-prog-n]')!.textContent = String(n);
+    document.querySelector('[data-prog] [role=progressbar]')!.setAttribute('aria-valuenow', String(n));
+    document.querySelectorAll<HTMLElement>('[data-dia]').forEach((li) => li.classList.toggle('dia--hecho', st.dias.includes(Number(li.dataset.dia))));
+  };
+  document.querySelectorAll<HTMLInputElement>('[data-dia-ok]').forEach((cb) => {
+    const n = Number(cb.dataset.diaOk);
+    cb.checked = st.dias.includes(n);
+    cb.addEventListener('change', () => {
+      st.dias = cb.checked ? [...new Set([...st.dias, n])].sort((a, b) => a - b) : st.dias.filter((d) => d !== n);
+      guardar(); pintarProg();
+    });
+  });
+  pintarProg();
+
+  // ── prompts ──
+  const selTema = document.querySelector<HTMLSelectElement>('[data-pr-tema]')!;
+  const prStatus = document.querySelector<HTMLElement>('[data-pr-status]')!;
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => {
+    b.addEventListener('click', async () => {
+      const raw = b.closest('.pr')!.querySelector<HTMLElement>('[data-pr-text]')!.dataset.prText!;
+      const texto = selTema.value ? raw.replaceAll('[tema]', selTema.value) : raw;
+      const ok = await copiar(texto);
+      prStatus.textContent = ok ? `Prompt ${b.dataset.copy} copiado${selTema.value ? ` con ${selTema.value}` : ''}.` : 'No se pudo copiar: selecciona el texto y cópialo a mano.';
+      if (ok) { b.classList.add('pr__copy--ok'); setTimeout(() => b.classList.remove('pr__copy--ok'), 1400); }
+    });
+  });
+
+  // ── bitácora ──
+  const body = document.querySelector<HTMLTableSectionElement>('[data-bit-body]')!;
+  const bitN = document.querySelector<HTMLElement>('[data-bit-n]')!;
+  const bitStatus = document.querySelector<HTMLElement>('[data-bit-status]')!;
+  const cols: (keyof Fila)[] = ['f', 'tema', 'ejercicio', 'tipo', 'mal', 'regla'];
+  const pintarBit = () => {
+    body.querySelectorAll('tr:not(.bit__ej)').forEach((tr) => tr.remove());
+    st.bit.forEach((r, i) => {
+      const tr = document.createElement('tr');
+      for (const c of cols) { const td = document.createElement('td'); td.textContent = String(r[c] ?? ''); tr.appendChild(td); }
+      const td = document.createElement('td'); const del = document.createElement('button');
+      del.type = 'button'; del.className = 'btn btn--ghost bit__del'; del.textContent = 'Borrar'; del.setAttribute('aria-label', `Borrar el error de ${r.tema}, ${r.ejercicio}`);
+      del.addEventListener('click', () => { st.bit.splice(i, 1); guardar(); pintarBit(); });
+      td.appendChild(del); tr.appendChild(td); body.appendChild(tr);
+    });
+    bitN.textContent = `${st.bit.length} ${st.bit.length === 1 ? 'error anotado' : 'errores anotados'}`;
+  };
+  document.querySelector<HTMLFormElement>('[data-bit-form]')!.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const f = ev.currentTarget as HTMLFormElement; const d = new FormData(f);
+    const v = (k: string) => String(d.get(k) ?? '').trim().slice(0, 200);
+    st.bit.push({ f: new Date().toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' }), tema: v('tema'), ejercicio: v('ejercicio'), tipo: v('tipo'), mal: v('mal'), regla: v('regla') });
+    guardar(); pintarBit(); f.reset(); bitStatus.textContent = 'Añadido.';
+    f.querySelector<HTMLSelectElement>('select')?.focus();
+  });
+  const enTabla = () => ['Fecha | Tema | Ejercicio | Tipo de error | Qué hice mal | Regla para no repetirlo', ...st.bit.map((r) => cols.map((c) => String(r[c] ?? '').replaceAll('|', '/')).join(' | '))].join('\n');
+  document.querySelector('[data-bit-copy]')!.addEventListener('click', async () => {
+    if (!st.bit.length) { bitStatus.textContent = 'La bitácora está vacía.'; return; }
+    bitStatus.textContent = (await copiar(enTabla())) ? 'Tabla copiada: pégala en el prompt E2.' : 'No se pudo copiar.';
+  });
+  document.querySelector('[data-bit-csv]')!.addEventListener('click', () => {
+    const q = (s: string) => `"${s.replaceAll('"', '""')}"`;
+    const csv = ['Fecha,Tema,Ejercicio,Tipo de error,Qué hice mal,Regla', ...st.bit.map((r) => cols.map((c) => q(String(r[c] ?? ''))).join(','))].join('\r\n');
+    const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+    const a = document.createElement('a'); a.href = url; a.download = 'bitacora-mag.csv'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  pintarBit();
+
+  // ── simulacros: puntos y cronómetro ──
+  document.querySelectorAll<HTMLElement>('[data-sim]').forEach((art) => {
+    const id = art.dataset.sim!, factor = Number(art.dataset.factor), max = Number(art.dataset.max);
+    const sels = art.querySelectorAll<HTMLSelectElement>('[data-pt]');
+    const total = () => {
+      const pts = st.sim[id] ?? {}; const vals = Object.values(pts).filter((v) => v !== '').map(Number);
+      const s = vals.reduce((a, b) => a + b, 0);
+      art.querySelector('[data-sim-pts]')!.textContent = s.toLocaleString('es-ES');
+      art.querySelector('[data-sim-nota]')!.textContent = vals.length === max ? `${(Math.round(s * factor * 100) / 100).toLocaleString('es-ES')} / 10` : '—';
+    };
+    sels.forEach((sel) => {
+      sel.value = st.sim[id]?.[sel.dataset.pt!] ?? '';
+      sel.addEventListener('change', () => { st.sim[id] = { ...(st.sim[id] ?? {}), [sel.dataset.pt!]: sel.value }; guardar(); total(); });
+    });
+    total();
+
+    const t = art.querySelector<HTMLElement>('[data-crono-t]')!, go = art.querySelector<HTMLButtonElement>('[data-crono-go]')!;
+    let resto = 90 * 60, timer = 0, fin = 0;
+    const fmt = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    const tick = () => { resto = Math.max(0, Math.round((fin - Date.now()) / 1000)); t.textContent = fmt(resto); if (resto === 0) { clearInterval(timer); timer = 0; go.textContent = 'Tiempo'; go.disabled = true; t.classList.add('crono__t--fin'); } };
+    go.addEventListener('click', () => {
+      if (timer) { clearInterval(timer); timer = 0; go.textContent = 'Seguir'; return; }
+      fin = Date.now() + resto * 1000; timer = window.setInterval(tick, 1000); go.textContent = 'Pausar';
+    });
+    art.querySelector('[data-crono-reset]')!.addEventListener('click', () => { clearInterval(timer); timer = 0; resto = 90 * 60; t.textContent = fmt(resto); go.textContent = 'Empezar'; go.disabled = false; t.classList.remove('crono__t--fin'); });
+  });
+</script>
+
+<style>
+  .rep { padding-bottom: var(--s7); }
+  .rep-hero { position: relative; padding-block: var(--s7) var(--s5); border-bottom: 1px solid var(--rule); background: linear-gradient(180deg, var(--paper-2), var(--paper)); }
+  .rep-hero__grid { display: grid; gap: var(--s6); align-items: start; }
+  @media (min-width: 1000px) { .rep-hero__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); } }
+  .rep-hero h1 { max-width: 15ch; }
+  .lead { font-size: 1.1em; color: var(--ink-2); }
+  .rep-hero__cta { display: flex; flex-wrap: wrap; gap: var(--s3); margin-bottom: var(--s4); }
+  :global(.btn--lg) { min-height: 50px; padding: 0 var(--s5); font-size: 16px; }
+  .rep-src { color: var(--ink-2); font-size: 14px; }
+  .examen { padding: var(--s5); border-top: 4px solid var(--accent); }
+  .examen__f { font-size: 26px; margin-bottom: var(--s1); }
+  .examen__f::first-letter { text-transform: uppercase; }
+  .examen__h { color: var(--accent-text); font-weight: 600; margin-bottom: var(--s3); }
+  .examen__l { padding-left: 1.1em; margin: 0 0 var(--s4); }
+  .examen__l li { margin-bottom: var(--s2); }
+  .prog__bar { height: 10px; border-radius: 999px; background: var(--paper-2); border: 1px solid var(--rule); overflow: hidden; }
+  .prog__bar span { display: block; height: 100%; width: 0; background: var(--accent-fill); transition: width 400ms var(--ease); }
+  .prog__t { margin: var(--s2) 0 0; font-size: 14px; color: var(--ink-2); }
+
+  .rep-toc { position: sticky; top: 64px; z-index: 5; display: flex; gap: 4px; overflow-x: auto; padding-block: var(--s2); background: color-mix(in srgb, var(--paper) 94%, transparent); border-bottom: 1px solid var(--rule); scrollbar-width: thin; }
+  .rep-toc a { flex: none; min-height: 40px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 999px; color: var(--ink-2); text-decoration: none; font-size: 14px; }
+  .rep-toc a:hover { background: var(--paper-2); color: var(--ink); }
+  .sec { padding-top: var(--s7); scroll-margin-top: 120px; }
+  .nota { color: var(--ink-2); font-size: 14px; max-width: 75ch; }
+
+  .ideas { list-style: none; padding: 0; display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+  .ideas li { padding: var(--s4) var(--s5); }
+  .ideas__n { font-family: var(--font-serif); font-size: 44px; font-weight: 600; line-height: 1; color: var(--accent-text); }
+  .ideas h3 { margin: var(--s2) 0; }
+  .ideas p { margin: 0; color: var(--ink-2); }
+
+  .ciclo__bar { display: flex; gap: 3px; margin: var(--s4) 0; border-radius: var(--radius-m); overflow: hidden; font: 600 12px var(--font-sans); }
+  .ciclo__seg { min-width: 0; padding: 10px 8px; background: var(--paper-2); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: 3px solid var(--rule); }
+  .ciclo__seg--ia { border-bottom-color: var(--accent); color: var(--ink); }
+  .ciclo { list-style: none; padding: 0; display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+  .ciclo__i { border-left: 3px solid var(--rule); padding: var(--s1) var(--s3); }
+  .ciclo__i--ia { border-left-color: var(--accent); }
+  .ciclo__i p { margin: 0 0 var(--s2); font-size: 0.95em; }
+  .ciclo__h { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s2); }
+  .ciclo__n { font: 600 13px var(--font-sans); width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--ink); color: var(--paper); }
+  .ciclo__m { font-size: 13px; color: var(--ink-2); }
+
+  .sem { margin-top: var(--s5); }
+  .sem__h { font-size: 18px; color: var(--ink-2); font-family: var(--font-sans); text-transform: uppercase; letter-spacing: 0.06em; }
+  .dias { list-style: none; padding: 0; display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
+  .dia { --c: var(--rule); padding: var(--s3) var(--s4); border-top: 4px solid var(--c); display: grid; gap: var(--s1); align-content: start; transition: opacity 200ms, background-color 200ms; }
+  .dia--mezcla, .dia--cierre { --c: var(--ink-2); }
+  .dia--simulacro { --c: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--paper)); }
+  .dia--hecho { background: var(--paper-2); }
+  .dia--hecho .dia__t { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--ink) 40%, transparent); }
+  .dia__top { display: flex; align-items: center; gap: var(--s2); font-size: 13px; }
+  .dia__n { font-weight: 600; }
+  .dia__f { color: var(--ink-2); }
+  .dia__ok { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; cursor: pointer; }
+  .dia__ok input { width: 18px; height: 18px; accent-color: var(--accent-fill); }
+  .dia__t { font-weight: 600; margin: 0; font-size: 1.05em; }
+  .dia__q { margin: 0; font-size: 0.9em; color: var(--ink-2); }
+  .dia__e { margin: 0; font-size: 12px; color: var(--ink-2); }
+  .dia__links { margin: var(--s1) 0 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; }
+  .dia__links .chip { min-height: 26px; text-decoration: none; color: var(--ink); }
+  .chip--sim { background: var(--accent-fill); color: var(--on-accent) !important; }
+
+  .tabla-w { position: relative; overflow-x: auto; margin-block: var(--s4); border: 1px solid var(--rule); border-radius: var(--radius-m); }
+  .tabla { border-collapse: collapse; width: 100%; font-size: 0.92em; }
+  .tabla th, .tabla td { text-align: left; vertical-align: top; padding: var(--s2) var(--s3); border-bottom: 1px solid var(--rule); }
+  .tabla thead th { font: 600 13px var(--font-sans); color: var(--ink-2); background: var(--paper-2); }
+  .tabla tbody tr:last-child > * { border-bottom: 0; }
+  .tabla tbody th { white-space: nowrap; }
+  .tabla__go { white-space: nowrap; font-size: 14px; }
+  .tn { display: inline-grid; place-items: center; min-width: 30px; height: 22px; padding: 0 6px; border-radius: 6px; font: 600 12px var(--font-sans); background: var(--paper); border: 2px solid var(--c, var(--ink-2)); color: var(--ink); }
+  .normas li { margin-bottom: var(--s2); max-width: 75ch; }
+
+  .pr-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); position: sticky; top: 122px; z-index: 4; margin-bottom: var(--s4); }
+  .pr-tools select { font: inherit; font-family: var(--font-sans); min-height: 40px; padding: 0 var(--s2); border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); color: var(--ink); }
+  .pr-tools__s { margin: 0; font-size: 14px; color: var(--good); }
+  .pr-g { margin-top: var(--s5); }
+  .pr-g h3 { display: flex; align-items: center; gap: var(--s2); }
+  .pr-g__l { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: var(--ink); color: var(--paper); font: 600 16px var(--font-sans); }
+  .pr-list { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+  .pr { padding: var(--s4); display: grid; gap: var(--s2); align-content: start; scroll-margin-top: 200px; }
+  .pr:target { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .pr--studio { border-style: dashed; }
+  .pr__h { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s2); }
+  .pr__h h4 { margin: 0; font-size: 1.05em; }
+  .pr__id { font-weight: 600; font-size: 13px; color: var(--accent-text); }
+  .pr__c { margin-left: auto; font-size: 12px; color: var(--ink-2); }
+  .pr__t { margin: 0; font-family: var(--font-mono); font-size: 14px; line-height: 1.55; background: var(--paper-2); padding: var(--s3); border-radius: 8px; white-space: pre-wrap; }
+  :global(.ph) { background: color-mix(in srgb, var(--accent) 16%, transparent); color: inherit; border-radius: 3px; padding: 0 2px; }
+  .pr__copy { justify-self: start; min-height: 40px; }
+  .pr__copy--ok { border-color: var(--good); color: var(--good); }
+
+  .bit-form { padding: var(--s4); display: grid; gap: var(--s3); }
+  .bit-form__g { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); }
+  .bit-form__w { grid-column: 1 / -1; }
+  @media (min-width: 820px) { .bit-form__w { grid-column: span 2; } }
+  .bit-form label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+  .bit-form input, .bit-form select { font: 15px var(--font-sans); min-height: 42px; padding: 0 var(--s2); border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); color: var(--ink); }
+  .bit-form button { justify-self: start; }
+  .bit__ej td { color: var(--ink-2); font-style: italic; }
+  .bit :global(.bit__del) { min-height: 32px; padding: 0 10px; font-size: 13px; }
+  .bit-acc { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; }
+
+  .sim { padding: var(--s5); margin-top: var(--s5); scroll-margin-top: 120px; }
+  .sim__h { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s4); align-items: flex-start; border-bottom: 1px solid var(--rule); padding-bottom: var(--s3); }
+  .sim__h h3 { margin-bottom: var(--s1); }
+  .sim__h p { margin: 0; }
+  .crono { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+  .crono__t { font: 600 28px var(--font-mono); min-width: 5ch; }
+  .crono__t--fin { color: var(--bad); }
+  .sim__l { padding-left: 1.4em; margin: var(--s4) 0 0; }
+  .sim__e { padding: var(--s3) 0; border-bottom: 1px solid var(--rule); }
+  .sim__e::marker { font-weight: 600; font-family: var(--font-sans); }
+  .sim__en { margin: 0 0 var(--s2); max-width: 80ch; }
+  .sim__row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s2) var(--s4); }
+  .sim__sol { flex: 1 1 260px; }
+  .sim__sol summary { cursor: pointer; color: var(--accent-text); min-height: 36px; display: inline-flex; align-items: center; font-size: 14px; }
+  .sim__sol ul { margin: var(--s2) 0; padding: var(--s3) var(--s3) var(--s3) 2em; background: var(--paper-2); border-radius: 8px; }
+  .sim__sol li { margin-bottom: var(--s1); }
+  .sim__pt { display: inline-flex; gap: var(--s2); align-items: center; font-size: 14px; color: var(--ink-2); margin-left: auto; }
+  .sim__pt select { font: 15px var(--font-sans); min-height: 36px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); color: var(--ink); }
+  .sim__nota { margin: var(--s4) 0 0; font-size: 16px; }
+  .sim__nota strong { font-size: 1.3em; color: var(--accent-text); }
+
+  .ent { display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); margin-bottom: var(--s5); }
+  .ent__i { padding: var(--s4) var(--s5); }
+  .ent__i h3 { margin-bottom: var(--s2); }
+  .ent__i p:last-child { margin: 0; color: var(--ink-2); }
+
+  @media print { .rep-toc, .pr-tools, .pr__copy, .bit-form, .bit-acc, .crono, .dia__ok { display: none !important; } .sim__sol { display: none; } }
+</style>
