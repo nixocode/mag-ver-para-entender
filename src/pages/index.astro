@@ -49,6 +49,12 @@ const idsDe = (n: number) => ejs.filter((e) => e.tema === n && gradable(e)).map(
         <p class="cuenta__big"><span data-dias>—</span> <span class="cuenta__u">días</span></p>
         <p class="ui">{course.examenFinal.etiqueta}</p>
       </div>
+      <a class="repaso-card" href="/exam-prep/">
+        <span class="eyebrow">Exam prep</span>
+        <strong>Practica jugando hasta el examen</strong>
+        <span>Plan día a día, lo esencial de cada tema y juegos de preguntas con los pasos cuando fallas.</span>
+        <span class="repaso-card__go ui">Empezar <span aria-hidden="true">→</span></span>
+      </a>
       <a class="repaso-card" href="/repaso/">
         <span class="eyebrow">Repaso con IA</span>
         <strong>Tres semanas de repaso con NotebookLM</strong>
@@ -116,7 +122,7 @@ const idsDe = (n: number) => ejs.filter((e) => e.tema === n && gradable(e)).map(
   .cuenta__u { font-size: 24px; color: var(--ink-2); }
   .cuenta { padding-block: var(--s5); }
   .cuenta__grid { display: grid; gap: var(--s5); align-items: center; }
-  @media (min-width: 820px) { .cuenta__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); } }
+  @media (min-width: 820px) { .cuenta__grid { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr) minmax(0, 1fr); } }
   .repaso-card { display: grid; gap: var(--s2); padding: var(--s5); border: 1px solid var(--rule); border-left: 6px solid var(--accent); border-radius: var(--radius-m); background: var(--paper-2); color: var(--ink); text-decoration: none; box-shadow: var(--shadow-1); transition: transform 200ms var(--ease), box-shadow 200ms var(--ease); }
   .repaso-card:hover, .repaso-card:focus-visible { transform: translateY(-3px); box-shadow: var(--shadow-2); }
   .repaso-card strong { font-family: var(--font-serif); font-size: 1.5em; line-height: 1.15; }

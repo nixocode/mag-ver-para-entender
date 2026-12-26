@@ -20,6 +20,7 @@ All eight temas are built (lessons, explorables, exercise bank, method cards, fo
 ## Layout
 - `src/components/method/` — the teacher's session anatomy; `/kit` shows every component.
 - `src/components/exercise/` — the pen-and-paper loop.
+- `src/games/examprep/`, `src/data/examprep.ts` — Exam prep (`/exam-prep/`): question generators, the game UI and the study guide.
 - `src/viz/` — explorables; `t4/SecanteTangente.tsx` is the Phase 0 spike.
 - `src/content.config.ts`, `src/content/schemas.ts` — content collections.
 - `content-src/seed/ejercicios_seed.yaml` — source of the exercise bank; `src/content/ejercicios/` is generated (git-ignored).

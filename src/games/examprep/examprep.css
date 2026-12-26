@@ -1,0 +1,73 @@
+/* Exam prep: games and pages. Reads as an exercise book: squared paper behind the question, ticked boxes for the score. */
+.mt-linea { display: block; }
+.mt-fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.2; margin: 0 0.12em; font-size: 0.9em; }
+.mt-fr > span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 0.25em 2px; }
+.mt-fr > span:last-child { padding: 2px 0.25em 0; }
+.mt-raiz > span { border-top: 1.5px solid currentColor; padding: 0 0.12em; }
+.mt-suma { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1; margin-right: 0.2em; }
+.mt-suma > span { font-size: 0.55em; }
+.mt-suma > .mt-suma__s { font-size: 1.5em; line-height: 1.05; }
+.mt-mat { display: inline-grid; vertical-align: middle; gap: 2px 0.8em; padding: 2px 0.5em; margin: 0 0.15em; text-align: right; line-height: 1.3; border-inline: 1.5px solid currentColor; border-radius: 0.5em; font-size: 0.9em; }
+.mt-mat--det { border-radius: 0; }
+.ep sup, .ep sub, .ep-j sup, .ep-j sub { font-size: 0.68em; line-height: 0; }
+
+.ep-j { --c: var(--accent); display: grid; gap: var(--s2); align-content: start; padding: var(--s4); border: 1px solid var(--rule); border-radius: var(--radius-m); background: var(--paper); scroll-margin-top: 80px; }
+.ep-j__t { font-size: 20px; margin: 0; }
+.ep-j__r { margin: 0; color: var(--ink-2); font-size: 16px; }
+.ep-j__pie { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); margin-top: auto; padding-top: var(--s2); }
+.ep-j__m { font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.ep-j__m--ok { color: var(--good); font-weight: 600; }
+.ep-j--on { grid-column: 1 / -1; gap: var(--s3); border-width: 2px; border-color: var(--ink-2); }
+.ep-j__cab { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.ep-j__rep { font-size: 14px; font-weight: 400; color: var(--ink-2); }
+.ep-celdas { display: flex; gap: 4px; }
+.ep-celda { width: 26px; height: 26px; border: 1.5px solid var(--rule); display: grid; place-items: center; font: 600 15px/1 var(--font-sans); }
+.ep-celda--ya { border-color: var(--ink); }
+.ep-celda--ok { color: var(--good); border-color: var(--good); }
+.ep-celda--ko { color: var(--bad); border-color: var(--bad); }
+.ep-regla { margin: 0; font-size: 16px; color: var(--ink-2); }
+.ep-regla strong { color: var(--ink); }
+.ep-q { display: grid; gap: var(--s2); justify-items: center; text-align: center; padding: var(--s5) var(--s3); border: 1px solid var(--rule); border-radius: var(--radius-s); background-color: var(--paper); background-image: linear-gradient(var(--grid-paper) 1px, transparent 1px), linear-gradient(90deg, var(--grid-paper) 1px, transparent 1px); background-size: 22px 22px; }
+.ep-q:focus, .ep-fin:focus { outline: none; }
+.ep-q__de { font-size: 13px; color: var(--ink-2); }
+.ep-q__e { margin: 0; max-width: 100%; font-size: clamp(22px, 5.4vw, 30px); line-height: 1.5; overflow-wrap: anywhere; }
+.ep-q__e--texto { font-size: 19px; }
+.ep-q__p { margin: 0; color: var(--ink-2); max-width: none; }
+.ep-ops { display: grid; gap: var(--s2); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ep-op { position: relative; min-height: 60px; min-width: 0; padding: var(--s3) var(--s3) var(--s3) 28px; border: 2px solid var(--rule); border-radius: var(--radius-s); background: var(--paper); color: var(--ink); font: 19px/1.35 var(--font-serif); cursor: pointer; transition: border-color 150ms; }
+.ep-op:hover:not([aria-disabled]) { border-color: var(--ink-2); }
+.ep-op[aria-disabled] { cursor: default; }
+.ep-op__k { position: absolute; top: 6px; left: 10px; font-size: 12px; color: var(--ink-2); }
+.ep-op__t { overflow-wrap: anywhere; }
+.ep-op--ok { border-color: var(--good); background: var(--good-tint); }
+.ep-op--ko { border-color: var(--bad); background: var(--bad-tint); }
+.ep-op--ko .ep-op__t { text-decoration: line-through; text-decoration-color: var(--bad); text-decoration-thickness: 2px; }
+.ep-op--no { border-style: dashed; }
+.ep-fb { padding: var(--s3) var(--s4); border-radius: var(--radius-s); background: var(--paper-2); }
+.ep-fb__v { margin: 0 0 var(--s1); font-weight: 600; font-size: 20px; }
+.ep-fb--ok .ep-fb__v { color: var(--good); }
+.ep-fb--ko .ep-fb__v { color: var(--bad); }
+.ep-fb__p { margin: 0; padding-left: 1.3em; font-size: 17px; line-height: 1.7; }
+.ep-j__sig { justify-self: end; }
+.ep-fin { display: grid; gap: var(--s2); }
+.ep-fin p { margin: 0; }
+.ep-fin__n { font-size: 56px; font-weight: 600; line-height: 1; }
+.ep-fin__n small { font-size: 28px; color: var(--ink-2); font-weight: 400; }
+.ep-fin__r { color: var(--good); font-weight: 600; }
+.ep-fin__l { margin: 0; padding-left: 1.2em; font-size: 17px; line-height: 1.8; }
+.ep-fin__b { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s2); }
+@media (max-width: 480px) { .ep-j { padding: var(--s3); } .ep-op { font-size: 17px; padding-right: var(--s2); } .ep-celda { width: 24px; height: 24px; } }
+
+/* Pages */
+.ep { padding-block: var(--s6); }
+.ep section { margin-top: var(--s7); }
+.ep h2 { scroll-margin-top: 80px; }
+.ep-juegos { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); }
+.ep-prac { list-style: none; padding: 0; margin: 0; max-width: 70ch; }
+.ep-prac > li { display: grid; grid-template-columns: 2.6em minmax(0, 1fr); gap: 0 var(--s2); padding: var(--s2) 0; border-bottom: 1px solid var(--rule); }
+.ep-prac__id { font: 600 15px/1.8 var(--font-sans); color: var(--ink-2); }
+.ep-prac details { grid-column: 2; font-size: 17px; }
+.ep-prac summary { cursor: pointer; color: var(--ink-2); font: 15px var(--font-sans); padding: 6px 0; width: fit-content; }
+.ep-prac details p { margin: 0 0 var(--s2); line-height: 1.8; }
+@media (prefers-reduced-motion: reduce) { .ep-op { transition: none; } }
+@media print { .ep-j { display: none; } }

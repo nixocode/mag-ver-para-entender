@@ -667,6 +667,33 @@ check_true('SIM2.11', A11.det() == 7 and [_col(A11, i, b11).det() for i in range
 A12 = Matrix([[2, 1], [5, 3]])
 check_true('SIM2.12', A12.det() == 1 and A12.inv() == Matrix([[3, -1], [-5, 2]]) and A12*A12.inv() == eye(2))
 
+# ───────────────────────── EXAM PREP · practice and worked examples in src/data/examprep.ts ─────────────────────────
+_xp = symbols('x', positive=True)
+def eqv(i, *es): check_true(f'EP.{i}', all(simplify(e - es[0]) == 0 for e in es[1:]))
+def roots(i, e, s): check_true(f'EP.{i}', set(solve(e, x)) == set(s))
+eqv('1a', 7 - 3*(x - 2), 13 - 3*x); eqv('1b', (4*x - 5) - (2*x - 9), 2*x + 4); eqv('1c', (x - 5)**2, x**2 - 10*x + 25); eqv('1d', (x + 4)*(x - 2), x**2 + 2*x - 8); check('EP.1e', -2**2 + (-3)**2, 5)
+eqv('1ej', 5 - 2*(x - 3), 11 - 2*x)
+check('EP.2a', R(3, 4) - R(2, 3), R(1, 12)); check('EP.2b', R(2, 5)/R(4, 15), R(3, 2)); eqv('2c', (x**2 - 25)/(x**2 - 5*x), (x + 5)/x); eqv('2d', (3*x + 6)/3, x + 2); eqv('2e', 2/x + 3/(x + 1), (5*x + 2)/(x*(x + 1)))
+eqv('2ej', (x**2 - 4)/(x**2 + 2*x), (x - 2)/x)
+eqv('3a', (3*x**2)**3, 27*x**6); eqv('3b', x**7/x**3*x**2, x**6); check('EP.3d', Integer(8)**R(2, 3), 4); eqv('3e', sqrt(_xp)*_xp, _xp**R(3, 2)); eqv('3ej', (2*x**2)**3, 8*x**6)
+eqv('4a', 6*x**2 - 9*x, 3*x*(2*x - 3)); eqv('4b', x**2 - 36, (x + 6)*(x - 6)); eqv('4c', x**2 + 2*x - 15, (x + 5)*(x - 3)); eqv('4d', x**3 - 16*x, x*(x + 4)*(x - 4)); eqv('4e', 3*x**2 + 10*x - 8, (3*x - 2)*(x + 4)); eqv('4ej', 2*x**2 + 5*x - 3, (2*x - 1)*(x + 3))
+roots('5a', 3*(x - 2) - x - 8, [7]); roots('5b', x**2 - 7*x + 10, [2, 5]); roots('5c', 3*x**2 - 2*x - 1, [1, R(-1, 3)]); roots('5d', x**2 - 6*x, [0, 6]); roots('5e', x**2 + 2*x + 5, []); roots('5ej', 2*x**2 - 3*x - 5, [R(5, 2), -1])
+check_true('EP.6a', solveset(4*x - 7 < 9, x, S.Reals) == Interval.open(-oo, 4)); check_true('EP.6b', solveset(6 - 5*x <= 21, x, S.Reals) == Interval(-3, oo)); check_true('EP.6d', solveset(Abs(2*x - 1) <= 7, x, S.Reals) == Interval(-3, 4)); check('EP.6e', Abs(3 - sqrt(10)), sqrt(10) - 3); check_true('EP.6ej', solveset(3 - 2*x >= 11, x, S.Reals) == Interval(-oo, -4))
+check('EP.7a', sum(5*j - 2 for j in range(1, 7)), 93); check('EP.7b', sum(j**2 for j in range(1, 5)), 30); check('EP.7c', sum(3 for j in range(4, 9)), 15); check('EP.7d', sum(2*j + 1 for j in range(3, 8)), 55); check_true('EP.7e', [2*j for j in range(1, 21)] == list(range(2, 41, 2))); check('EP.7ej', sum(2*j + 3 for j in range(1, 6)), 45)
+check('EP.8a', solve(40*q - (28*q + 6000), q)[0], 500); check('EP.8b', solve(40*q - (28*q + 6000) - 4200, q)[0], 850); roots('8c', x*(x + 3) - 40, [5, -8]); check('EP.8d', solve(R(5, 100)*x + R(3, 100)*(20000 - x) - 800, x)[0], 10000); check('EP.8ej', solve(25*q - (15*q + 2000) - 3000, q)[0], 500)
+_f = x**4 - 9*x**2; check_true('EP.2.1', expand(_f.subs(x, -x) - _f) == 0); roots('2.1b', _f, [0, 3, -3]); roots('2.2', x**2 - 2*x - 8, [4, -2]); roots('2.ej', x**3 - 4*x, [0, 2, -2])
+check('EP.3.1', limit((x**2 - 4)/(x**2 - 2*x), x, 2), 2); check('EP.3.2', limit((5*x**2 - 1)/(2*x**2 + 3*x), x, oo), R(5, 2)); check('EP.3.3', limit((x**2 - 9)/(x - 3), x, 3), 6); check('EP.3.ej', limit((x**2 - x - 6)/(x - 3), x, 3), 5)
+eqv('4.1', diff(3*_xp**4 - 2/_xp + 6*sqrt(_xp), _xp), 12*_xp**3 + 2/_xp**2 + 3/sqrt(_xp)); eqv('4.2', diff((x**2 + 1)*(3*x - 2), x), 9*x**2 - 4*x + 3); eqv('4.3', diff((2*x + 1)/(x - 3), x), -7/(x - 3)**2); eqv('4.4', diff((2*x**2 - 5)**4, x), 16*x*(2*x**2 - 5)**3); eqv('4.ej', diff((x**2 + 1)**3, x), 6*x*(x**2 + 1)**2)
+_f = x**3 - 6*x**2 + 9*x + 1; eqv('5.1', diff(_f, x), 3*(x - 1)*(x - 3)); check_true('EP.5.1b', [_f.subs(x, v) for v in (1, 3, 2)] == [5, 1, 3] and diff(_f, x, 2).subs(x, 1) < 0 < diff(_f, x, 2).subs(x, 3) and solve(diff(_f, x, 2), x) == [2])
+_B = (120 - q)*q - (q**2 + 20*q + 300); check_true('EP.5.2', expand(_B) == -2*q**2 + 100*q - 300 and solve(diff(_B, q), q) == [25] and 120 - 25 == 95 and _B.subs(q, 25) == 950 and diff(_B, q, 2) == -4)
+_B = (100 - 2*q)*q - (20*q + 200); check_true('EP.5.ej', expand(_B) == -2*q**2 + 80*q - 200 and solve(diff(_B, q), q) == [20] and 100 - 2*20 == 60 and _B.subs(q, 20) == 600)
+eqv('6.1', diff(2*_xp**3 - 4*log(_xp) + 2*exp(_xp), _xp), 6*_xp**2 - 4/_xp + 2*exp(_xp)); eqv('6.2', diff((x**2 + 3)**5/10, x), x*(x**2 + 3)**4); check('EP.6.3', integrate(2*x + 1, (x, 1, 3)), 10); check('EP.6.4', integrate(6*x - x**2, (x, 0, 6)), 36); check_true('EP.6.5', solve(40 - q - (10 + q), q) == [15] and integrate(40 - q - 25, (q, 0, 15)) == R(225, 2) == integrate(25 - (10 + q), (q, 0, 15))); eqv('6.ej', integrate(R(6, 10)*q + 5, q) + 200, R(3, 10)*q**2 + 5*q + 200)
+_g = x**3*y**2 + 4*x*y; check_true('EP.7.1', diff(_g, x).subs({x: 1, y: 2}) == 20 and diff(_g, y).subs({x: 1, y: 2}) == 8)
+_h = x**2 + 3*y**2 - 2*x*y - 4*x; check_true('EP.7.2', solve([diff(_h, x), diff(_h, y)], [x, y]) == {x: 3, y: 1} and diff(_h, x, 2)*diff(_h, y, 2) - diff(_h, x, y)**2 == 8 and _h.subs({x: 3, y: 1}) == -6)
+check_true('EP.7.3', solve([y - 5*lam, x - 2*lam, 5*x + 2*y - 100], [x, y, lam]) == {x: 10, y: 25, lam: 5}); check_true('EP.7.ej', solve([y - 2*lam, x - 4*lam, 2*x + 4*y - 80], [x, y, lam]) == {x: 20, y: 10, lam: 5})
+_A = Matrix([[1, 1, 1], [2, -1, 1], [1, 2, -1]]); _b = Matrix([6, 3, 2]); check_true('EP.8.1', _A.det() == 7 and [_col(_A, i, _b).det() for i in range(3)] == [7, 14, 21]); check_true('EP.8.2', Matrix([[3, 2], [4, 3]]).inv() == Matrix([[3, -2], [-4, 3]]))
+_A = Matrix([[3, 1], [2, -1]]); _b = Matrix([9, 1]); check_true('EP.8.ej', _A.det() == -5 and [_col(_A, i, _b).det() for i in range(2)] == [-10, -15])
+
 # ───────────────────────── report ─────────────────────────
 fails = [r for r in results if not r[1]]
 for rid, ok, got, exp_, note in results:
