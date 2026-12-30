@@ -81,7 +81,7 @@ export function pintar(raiz: ParentNode = document): void {
     const a = avanceEl(f, el);
     el.dataset.estado = a.estado;
     el.style.setProperty('--p', String(a.total ? a.n / a.total : 0));
-    el.querySelectorAll('[data-cuenta]').forEach((t) => { t.textContent = `${a.n}/${a.total}`; });
+    el.querySelectorAll('[data-van]').forEach((t) => { t.textContent = `${a.n}/${a.total}`; });
     el.querySelectorAll('[data-dicho]').forEach((t) => { t.textContent = a.estado === 'hecha' ? ', hecho' : a.estado === 'media' ? `, ${a.n} de ${a.total} ${el.dataset.unidad}` : ', sin empezar'; });
   }
 }

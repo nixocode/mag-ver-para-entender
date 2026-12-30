@@ -694,6 +694,94 @@ check_true('EP.7.3', solve([y - 5*lam, x - 2*lam, 5*x + 2*y - 100], [x, y, lam])
 _A = Matrix([[1, 1, 1], [2, -1, 1], [1, 2, -1]]); _b = Matrix([6, 3, 2]); check_true('EP.8.1', _A.det() == 7 and [_col(_A, i, _b).det() for i in range(3)] == [7, 14, 21]); check_true('EP.8.2', Matrix([[3, 2], [4, 3]]).inv() == Matrix([[3, -2], [-4, 3]]))
 _A = Matrix([[3, 1], [2, -1]]); _b = Matrix([9, 1]); check_true('EP.8.ej', _A.det() == -5 and [_col(_A, i, _b).det() for i in range(2)] == [-10, -15])
 
+# ───────────────────────── ANSWER BOXES · src/data/partes.ts: every box, formula, interval and option of the 80 exercises ─────────────────────────
+import re
+from pathlib import Path
+from sympy import sympify
+from sympy.calculus.util import continuous_domain
+_ts = dict(re.findall(r"^  '([EP][\d.]+)': \[(.*)\],$", (Path(__file__).resolve().parent.parent / 'src/data/partes.ts').read_text(encoding='utf8'), re.M))
+_dec = lambda s: re.sub(r'(\d),(\d)', r'\1.\2', s.replace('−', '-'))
+_LOC = {str(v): v for v in (x, y, q, h, t)} | {'x': _xp, 'e': E}   # x > 0 so that √x and ln x simplify
+def _num(s): return {'∞': oo, '-∞': -oo}.get(_dec(s)) or R(_dec(s))
+def _expr(s): return sympify(s.replace('^', '**'), locals=_LOC, rational=True)
+def _linea(s):
+    """'⟦4⟧x ⟦±2⟧h ⟦±−3⟧' read as the whole expression 4x + 2h − 3."""
+    for u, v in ((r'⟦±−([^⟧]*)⟧', r' -(\1)'), (r'⟦±([^⟧]*)⟧', r' +(\1)'), (r'⟦([^⟧]*)⟧', r'(\1)'), (r' \+ C$| €$', ''), (r'\[\[(.+?)//(.+?)\]\]', r'((\1)/(\2))'), (r'√', 'S'), (r'\^\{([^}]*)\}', r'^(\1)'), (r'(?<=[a-z0-9)])\s*(?=[a-zS(])', '*')): s = re.sub(u, v, s)
+    return _expr(_dec(s).replace('S(', 'sqrt('))
+def _itv(s):
+    c = lambda v: {'inf': oo, '-inf': -oo}.get(v) or R(v)
+    return Union(*[Interval(c(a), c(b), i == '(', d == ')') for i, a, b, d in re.findall(r'([\[(])([^,]+),([^\])]+)([\])])', s)])
+_OPS = {'si': ('0', 'Sí'), 'no': ('0', 'No'), 'sim': (None, 'Par', 'Impar', 'Ninguna'), 'cuantas': (None, 'Una', 'Infinitas', 'Ninguna')}
+_vistos = set()
+def PT(i, *esperado):
+    """One value for each line: an expression (the whole line is compared), a list (box by box), a set (interval) or the text of the right option."""
+    _vistos.add(i); ps = re.findall(r"\['([^']*)', (.*?)\](?=, \['|$)", _ts[i])
+    check_true(f'PT.{i}', len(ps) == len(esperado), f'{len(ps)} lines, {len(esperado)} expected')
+    for k, ((_, c), e) in enumerate(zip(ps, esperado)):
+        if isinstance(e, str):
+            f, n, resto = re.match(r'(\w+)(?:\((\d+)(.*)\))?$', c).groups(); got = _OPS[f][int(n or 0) + 1] if f in _OPS else re.findall(r"'([^']*)'", resto)[int(n)]; ok = got == e
+        elif isinstance(e, list):
+            bs = re.findall(r'⟦±?(≈?)([^⟧]*)⟧', c); got = [v for _, v in bs]
+            ok = len(bs) == len(e) and all((abs(N(_num(v)) - N(w)) <= 0.005 if r_ else _num(v) == nsimplify(w, rational=True) if not isinstance(w, type(oo)) else _num(v) == w) for (r_, v), w in zip(bs, e))
+        elif c.startswith('itv'): got = _itv(re.search(r"'([^']*)'", c)[1]); ok = got == e
+        else: got = _expr(re.search(r"'([^']*)'", c)[1]) if c.startswith('expr') else _linea(c.strip("'")); ok = simplify(got - S(e).subs(x, _xp)) == 0
+        results.append((f'PT.{i}.{k + 1}', ok, got, e, ''))
+_F = lambda e, v: [v, e.subs(x, v)]                                    # a point of the curve
+_crit = lambda e: sorted(solve(diff(e, x), x))
+# Tema 1
+PT('E1.1', (x**3*y**-2)**2*x**-4*y**5); PT('E1.2', sqrt(50) - 2*sqrt(8) + sqrt(18)); PT('E1.3', 2*x**3 - 8*x, 6*x**2 + x - 2)
+PT('E1.4', simplify(((x**2 - 9)/(x**2 + 5*x + 6))/((x - 3)/(x + 2))), sorted(set(solve(x**2 + 5*x + 6, x)) | set(solve(x + 2, x)) | set(solve(x - 3, x))))
+PT('E1.5', solve((x + 1)/3 - (x - 2)/4 - 2, x)); PT('E1.6', sorted(solve(3*x**2 - 5*x - 2, x))); PT('E1.7', solve(49*q - 31*q - 7200, q), solve(49*q - 31*q - 7200 - 1800, q))
+PT('E1.8', solveset(5 - 3*(x - 1) <= 2*x - 7, x, S.Reals)); PT('E1.9', solveset(Abs(x - 500) <= 4, x, S.Reals), solveset(Abs(2*x - 5) < 3, x, S.Reals)); PT('E1.10', [sum(2*j + 1 for j in range(1, 6))], [sum(3 for _ in range(1, 11))])
+# Tema 2
+PT('E2.1', continuous_domain(sqrt(x - 2)/(x - 5), x, S.Reals)); _f = 2*x**2 - 3*x; PT('E2.2', expand((_f.subs(x, x + h) - _f)/h))
+_C = lambda v: 15 if v <= 20 else 15 + R(6, 10)*(v - 20); PT('E2.3', [_C(12)], [_C(35)], 'No' if limit(15 + R(6, 10)*(x - 20), x, 20) == _C(20) else 'Sí')
+_d, _v = x - 10, R(121, 100)*x; _vd, _dv = _v.subs(x, _d), _d.subs(x, _v); PT('E2.4', _vd, _dv, [_vd.subs(x, 100)], [_dv.subs(x, 100)], 'Sí' if simplify(_vd - _dv) != 0 else 'No')
+PT('E2.5', solve(Eq(y, (3*x - 2)/5), x)[0].subs(y, x)); _sim = lambda e: 'Par' if expand(e.subs(x, -x) - e) == 0 else 'Impar' if expand(e.subs(x, -x) + e) == 0 else 'Ninguna'; PT('E2.6', _sim(x**4 - 3*x**2 + 1), _sim(x**3 - 4*x), _sim(x**2 + x))
+_f = -x**2 + 14*x - 40; PT('E2.7', [_f.subs(x, 0)], sorted(solve(_f, x)))
+# Tema 3
+PT('E3.1', [limit((x**2 - 2*x - 3)/(x - 3), x, 3)]); PT('E3.2', [limit((x**2 + 5*x + 6)/(x**2 - 4), x, -2)]); PT('E3.3', [limit((5*x**2 - 3*x)/(2*x**2 + 7), x, oo)], [limit((4*x + 1)/(x**3 - 2), x, oo)], [limit(x**3/(100*x**2 + 1), x, oo)])
+_i, _j = limit(2*x + 1, x, 3), limit(x**2 - 1, x, 3); PT('E3.4', [_i], [_j], 'Sí' if _i == _j else 'No'); PT('E3.5', [limit(3/(x - 2), x, 2, '+')], [limit(3/(x - 2), x, 2, '-')], solve(x - 2, x))
+_f = (x - 1)/(x**2 - 3*x + 2); _ev = [v for v in solve(x**2 - 3*x + 2, x) if limit(_f, x, v).is_finite]; PT('E3.6', [_ev[0], limit(_f, x, _ev[0])], [v for v in solve(x**2 - 3*x + 2, x) if v not in _ev])
+PT('E3.7', solve(a + R(9, 100)*200 - R(12, 100)*200, a)); PT('E3.8', solveset(x**2 - x - 12 > 0, x, S.Reals), solveset((x + 1)/(x - 3) <= 0, x, S.Reals)); PT('E3.9', [limit((60*t + 2)/(t + 4), t, oo)]); _f = 3*x**2 - x; PT('E3.10', limit((_f.subs(x, x + h) - _f)/h, h, 0))
+# Tema 4
+_f = diff(4*x**5 - 3*x**2 + 7*x - 9, x); PT('E4.1', _f, [_f.subs(x, 1)]); PT('E4.2', diff(6*sqrt(_xp) - 4/_xp**2, _xp)); _f = x**3 - 2*x + 1; PT('E4.3', _f.subs(x, 2) + diff(_f, x).subs(x, 2)*(x - 2)); PT('E4.4', expand(diff((2*x + 1)*(x**2 - 3*x), x)))
+PT('E4.5', diff((3*x - 1)/(x + 2), x)); PT('E4.6', diff((x**2 + 1)**5, x), diff(sqrt(3*x**2 + 4), x))
+_f = R(1, 100)*q**3 - R(6, 10)*q**2 + 25*q + 800; PT('E4.7', diff(_f, q), [diff(_f, q).subs(q, 30)]); PT('E4.9', [diff(_f, q).subs(q, 30)*1], [_f.subs(q, 31) - _f.subs(q, 30)]); _f = diff(400*q/(q + 4), q); PT('E4.8', _f, [_f.subs(q, 16)])
+_f = 2*x**2 + 3*x; _f = (diff(_f, x)/_f).subs(x, 3); PT('E4.10', [_f], [100*_f])
+# Tema 5
+_f = x**3 - 6*x**2 + 9*x + 1; _c = _crit(_f); check_true('PT.E5.1.signos', diff(_f, x).subs(x, _c[0] - 1) > 0 > diff(_f, x).subs(x, sum(_c)/2) and diff(_f, x).subs(x, _c[1] + 1) > 0); PT('E5.1', _c, _c, _F(_f, _c[0]), _F(_f, _c[1]))
+_f = 2*x**3 + 3*x**2 - 12*x; _c = _crit(_f); check_true('PT.E5.2.signos', diff(_f, x, 2).subs(x, _c[0]) < 0 < diff(_f, x, 2).subs(x, _c[1])); PT('E5.2', _F(_f, _c[0]), _F(_f, _c[1]))
+_f = x**4 - 4*x**3; _i = sorted(solve(diff(_f, x, 2), x)); check_true('PT.E5.3.signos', _crit(_f) == [0, 3] and diff(_f, x, 2).subs(x, 3) > 0 and diff(_f, x).subs(x, -1) < 0 and diff(_f, x).subs(x, 1) < 0 and diff(_f, x, 3).subs(x, 0) != 0 != diff(_f, x, 3).subs(x, 2)); PT('E5.3', _F(_f, 3), 'ningún extremo', _F(_f, _i[0]) + _F(_f, _i[1]))
+_f = x**3 - 12*x; _c = sorted((_f.subs(x, v), v) for v in [-3, 5] + _crit(_f)); PT('E5.4', list(_c[-1]), list(_c[0])); _f = x**3 - 9*x**2 + 24*x; _i = solve(diff(_f, x, 2), x); check_true('PT.E5.5.signos', diff(_f, x, 2).subs(x, 2) < 0 < diff(_f, x, 2).subs(x, 4)); PT('E5.5', _i, _i, _F(_f, _i[0]))
+_f = x*(600 - 2*x)/3; _c = _crit(_f)[0]; PT('E5.6', [_c, (600 - 2*_c)/3], [_f.subs(x, _c)]); _f = (50 - 2*x)*(800 + 40*x); _c = _crit(_f)[0]; PT('E5.7', [50 - 2*_c], [800 + 40*_c], [_f.subs(x, _c)])
+_f = (x**2/2 + 20*x + 1250)/x; _c = max(_crit(_f)); PT('E5.8', [_c], [_f.subs(x, _c)]); _f = (180 - 3*x)*x - (x**2 + 20*x + 300); _c = _crit(_f)[0]; PT('E5.9', [_c, 180 - 3*_c], [_f.subs(x, _c)]); _f = 90*12000/x + R(15, 100)*40*x/2; _c = max(_crit(_f)); PT('E5.10', [_c], [12000/_c], [_f.subs(x, _c)])
+# Tema 6
+PT('E6.1', integrate(6*x**2 - 4*x + 5, x)); PT('E6.2', integrate(3/_xp + 2*exp(_xp) - sqrt(_xp), _xp)); _f = integrate(R(6, 10)*q + 12, q) + 500; PT('E6.3', _f, [_f.subs(q, 40)]); PT('E6.4', expand(integrate(300 - 4*q, q)/q))
+_prim = lambda i, *pares: check_true(f'PT.{i}.deriv', all(simplify(diff(_expr(re.findall(r"expr\('([^']*)'", _ts[i])[k]), _xp) - f_) == 0 for k, f_ in enumerate(pares)))
+_prim('E6.5', 6*_xp*(3*_xp**2 + 1)**4); _prim('E6.6', _xp*exp(_xp**2), (2*_xp + 3)/(_xp**2 + 3*_xp + 7)); _prim('E6.7', (_xp**2 + 4*_xp + 5)/(_xp + 2)); _vistos |= {'E6.5', 'E6.6', 'E6.7'}
+PT('E6.8', [integrate(3*x**2 - 2*x, (x, 1, 3))]); _f = integrate(x/(x**2 + 1), (x, 0, 2)); check_true('PT.E6.9.ln', simplify(_f - log(5)/2) == 0); PT('E6.9', [R(1, 2), 5, _f]); PT('E6.10', [integrate(4 - x**2, (x, 0, 2)) + integrate(x**2 - 4, (x, 2, 3))]); PT('E6.11', [integrate(2*x - x**2, (x, 0, 2))])
+_q0 = solve(90 - 2*q - (10 + 3*q), q)[0]; _p0 = 90 - 2*_q0; PT('E6.12', [_q0, _p0], [integrate(90 - 2*q - _p0, (q, 0, _q0))], [integrate(_p0 - (10 + 3*q), (q, 0, _q0))]); PT('E6.13', [integrate(2000*exp(t/20), (t, 2, 5))])
+_y = [2, 3, 5, 4, 6]; PT('E6.14', [R(_y[0] + _y[4], 2) + sum(_y[1:4])], [R(_y[0] + 4*_y[1] + 2*_y[2] + 4*_y[3] + _y[4], 3)]); PT('E6.17', [integrate(x/sqrt(1 + x**2), (x, 0, sqrt(3)))])
+# Tema 7
+_f = 3*x**2*y - 2*x*y**3 + 5; _i, _j = diff(_f, x), diff(_f, y); PT('P7.1', _i, _j, [_i.subs({x: 1, y: -1}), _j.subs({x: 1, y: -1})]); _f = 1500 + 30*x + 45*y + R(2, 100)*x*y; PT('P7.2', *[[diff(_f, v).subs({x: 200, y: 300})] for v in (x, y)])
+_Lp, _Kp = symbols('L_ K_', positive=True); _f = 10*_Lp**R(3, 4)*_Kp**R(1, 4); PT('P7.3', *[[simplify(e.subs({_Lp: 16, _Kp: 81}))] for e in (_f, diff(_f, _Lp), diff(_f, _Kp))])
+def _clase(f_, p_): D_ = (diff(f_, x, 2)*diff(f_, y, 2) - diff(f_, x, y)**2).subs(p_); return 'silla' if D_ < 0 else 'mín' if diff(f_, x, 2).subs(p_) > 0 else 'máx'
+_f = x**2 + y**2 - x*y - 3*x; _c = solve([diff(_f, x), diff(_f, y)], [x, y]); check_true('PT.P7.4.clase', _clase(_f, _c) == 'mín'); PT('P7.4', [_c[x], _c[y]], 'mínimo relativo', [_f.subs(_c)])
+_f = x**3 - 12*x + y**3 - 3*y; _c = [{x: u_, y: v_} for u_ in solve(diff(_f, x), x) for v_ in solve(diff(_f, y), y)]; _de = lambda k_: sorted(([c_[x], c_[y]] for c_ in _c if _clase(_f, c_) == k_), reverse=True); PT('P7.5', *[sum(_de(k_), []) for k_ in ('mín', 'máx', 'silla')])
+_f = 30*x + 36*y - (x**2 + x*y + 2*y**2); _c = solve([diff(_f, x), diff(_f, y)], [x, y]); check_true('PT.P7.6.clase', _clase(_f, _c) == 'máx'); PT('P7.6', [_c[x], _c[y]], [_f.subs(_c)])
+def _lagr(f_, g_): return solve([diff(f_, x) - lam*diff(g_, x), diff(f_, y) - lam*diff(g_, y), g_], [x, y, lam], dict=True)[0]
+_f = x*y; _c = _lagr(_f, 2*x + 3*y - 120); PT('P7.7', [_c[x], _c[y], _c[lam]], [_f.subs(_c)]); _f = 2*x**2 + y**2; _c = _lagr(_f, x + y - 90); PT('P7.8', [_c[x], _c[y], _c[lam]], [_f.subs(_c)])
+_U = _Lp**R(3, 10)*_Kp**R(7, 10); _k = solve(3*_Kp - 3*_Lp, _Kp)[0]; check_true('PT.P7.9.cociente', simplify(diff(_U, _Lp)/diff(_U, _Kp) - R(3, 7)*_Kp/_Lp) == 0); _l = solve(3*_Lp + 7*_k - 1000, _Lp)[0]; PT('P7.9', [_l, _k.subs(_Lp, _l), simplify(diff(_U, _Lp).subs({_Lp: _l, _Kp: _k.subs(_Lp, _l)})/3)])
+_X, _Y = [2, 4, 6, 8], [4, 7, 8, 11]; _b = R(4*sum(u_*v_ for u_, v_ in zip(_X, _Y)) - sum(_X)*sum(_Y), 4*sum(u_*u_ for u_ in _X) - sum(_X)**2); PT('P7.10', R(sum(_Y), 4) - _b*R(sum(_X), 4) + _b*x)
+# Tema 8
+_A, _B = Matrix([[1, -2], [3, 0]]), Matrix([[4, 1], [-1, 2]]); PT('P8.1', list(2*_A - _B), list(_A*_B)); check_true('PT.P8.2.igual', (_A*_B).T == _B.T*_A.T != _A.T*_B.T); PT('P8.2', list((_A*_B).T), list(_A.T*_B.T))
+_A, _b = Matrix([[2, 1, -1], [1, -1, 2], [3, 2, 1]]), Matrix([3, 5, 10]); PT('P8.3', list(_A.LUsolve(_b))); PT('P8.8', [_A.det(), _col(_A, 0, _b).det()], [_col(_A, 0, _b).det()/_A.det()])
+_A, _b = Matrix([[1, 2, -1], [2, 4, -2], [1, -1, 1]]), Matrix([4, 8, 1]); _n = lambda A_, b_: 'Ninguna' if A_.rank() < A_.row_join(b_).rank() else 'Una' if A_.rank() == A_.cols else 'Infinitas'
+_c = solve([x + 2*y - 3*t - 4, x - y + 3*t - 1], [x, y]); PT('P8.4', _n(_A, _b), [_c[x].subs(t, 0), _c[x].coeff(t), _c[y].subs(t, 0), _c[y].coeff(t)]); PT('P8.5', _n(Matrix([[1, 1], [2, 2]]), Matrix([3, 7])))
+_A = Matrix([[1, 2, 1], [2, 1, 0], [1, -1, 2]]); PT('P8.6', [_A.det()], 'Sí' if _A.det() != 0 else 'No'); PT('P8.7', list(Matrix([[4, 7], [2, 6]]).inv()))
+check_true('PT.todos', _vistos == set(_ts) and len(_ts) == 80, sorted(set(_ts) ^ _vistos))
+
 # ───────────────────────── report ─────────────────────────
 fails = [r for r in results if not r[1]]
 for rid, ok, got, exp_, note in results:

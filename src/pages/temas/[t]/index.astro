@@ -64,7 +64,7 @@ const apoyaEn = temas.filter((t) => t.apoya.includes(n));
                   {p.tipo === 'ejercicios' && <p class="ui etapa__m"><a href={`/imprimir/${n}/`}>Hoja para imprimir</a></p>}
                 </div>
                 <div class="etapa__b ui">
-                  <span class="etapa__n" aria-hidden="true"><span data-cuenta>0/{p.partes.length}</span> {p.unidad}</span>
+                  <span class="etapa__n" aria-hidden="true"><span data-van>0/{p.partes.length}</span> {p.unidad}</span>
                   <a class="btn" href={p.href} data-ir><span data-ir-t>{p.sesion > 0 ? 'Empezar' : 'Abrir'}</span><span class="sr-only">: {p.titulo}</span></a>
                 </div>
               </li>

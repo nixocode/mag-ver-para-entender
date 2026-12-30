@@ -15,7 +15,7 @@ const current = actual ? (Astro.url.pathname.replace(/\/?$/, '/') === p.href ? '
       <svg class="parada__ok" viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2L18.5 8" /></svg>
     </span>
     <span class="parada__t">{p.sesion > 0 && <span class="sr-only">Sesión {p.sesion}: </span>}{p.corto}</span>
-    <span class="parada__c" data-cuenta aria-hidden="true">0/{p.partes.length}</span>
+    <span class="parada__c" data-van aria-hidden="true">0/{p.partes.length}</span>
     <span class="sr-only" data-dicho></span>
   </a>
 </li>

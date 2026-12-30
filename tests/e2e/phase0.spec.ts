@@ -40,11 +40,11 @@ test('seed exercise E5.6: full hint flow, diagnostic and correct answer', async 
   await ex.getByRole('button', { name: /Pista 2 · Planteamiento/ }).click();
   await ex.getByRole('button', { name: /Pista 3 · El paso clave/ }).click();
   await expect(ex.getByText('Pista 3 · El paso clave')).toBeVisible();
-  const input = ex.getByLabel(/Comprobar resultado/);
+  const input = ex.getByLabel('Área máxima');
   await input.fill('22500');
   await ex.getByRole('button', { name: 'Comprobar' }).click();
   await expect(ex.getByText(/valla interior añade un tercer tramo/)).toBeVisible();
-  await input.fill('15 000');
+  await ex.getByLabel('x', { exact: true }).fill('150'); await ex.getByLabel('y', { exact: true }).fill('100'); await input.fill('15 000');
   await ex.getByRole('button', { name: 'Comprobar' }).click();
   await expect(ex.getByText('✓ ¡Correcto!')).toBeVisible();
   await ex.getByRole('button', { name: 'Ver resolución paso a paso' }).click();

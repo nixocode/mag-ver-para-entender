@@ -19,10 +19,10 @@ export const dias: { fecha: string; hasta?: string; dia: string; temas: string; 
   { fecha: '2027-01-05', dia: 'Mar 5 ene', temas: 'T8', que: 'Determinantes, Cramer e inversa', href: '/exam-prep/8/' },
   { fecha: '2027-01-06', dia: 'Mié 6 ene', temas: 'T1 a T8', que: 'Simulacro 2 en 90 minutos', href: '/examen/2/' },
   { fecha: '2027-01-07', dia: 'Jue 7 ene', temas: 'Entrega', que: 'Corregir, escribir tus 5 dudas y subirlo todo a Blackboard', href: '/repaso/#entregas' },
-  { fecha: '2027-01-08', hasta: '2027-01-12', dia: '8 al 12 ene', temas: 'Tus 3 peores temas', que: 'Dos ejercicios de cada uno al día' },
+  { fecha: '2027-01-08', hasta: '2027-01-12', dia: '8 al 12 ene', temas: 'Tus 3 peores temas', que: 'Dos ejercicios de cada uno al día', href: '#temas' },
   { fecha: '2027-01-13', hasta: '2027-01-17', dia: '13 al 17 ene', temas: 'Mezcla', que: 'Cinco ejercicios al día de temas distintos', href: '#mezcla' },
   { fecha: '2027-01-18', dia: 'Lun 18 ene', temas: 'T1 a T8', que: 'Repetir un simulacro entero en 90 minutos', href: '/examen/' },
-  { fecha: '2027-01-19', dia: 'Mar 19 ene', temas: 'Repaso ligero', que: 'Fórmulas de memoria y bitácora' },
+  { fecha: '2027-01-19', dia: 'Mar 19 ene', temas: 'Repaso ligero', que: 'Fórmulas de memoria y bitácora', href: '#formulas' },
   { fecha: '2027-01-20', dia: 'Mié 20 ene', temas: 'Examen', que: '11:00 a 12:30' },
 ];
 

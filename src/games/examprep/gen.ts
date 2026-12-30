@@ -2,9 +2,12 @@
 // replay thousands of rounds and solve each question again from its text (tests/unit/examprep.test.ts).
 // Text uses the small markup that Mates.tsx draws: [[a//b]] fraction, ^{…} _{…}, **…**, §from;to§ sum, ‖a,b;c,d‖ matrix.
 import { int, pick, shuffle, type Rng } from '@/games/gen';
+import { esIntervalo, plantilla } from './huecos';
+import { entre, fac, facs, fr, fuera, gira, mat, mcd, mono, n, nz, par, poly, pot, semi, suma, type Op } from './texto';
 
-export type Pregunta = { enunciado: string; pregunta: string; regla: string; opciones: string[]; ok: number; pasos: string[]; texto?: boolean };
-type Datos = { enunciado: string; pregunta: string; regla: string; correcta: string; malas: string[]; relleno?: () => string; pasos: string[]; texto?: boolean; fijo?: boolean };
+/** `esc`: the answer with number boxes, when the automatic one (huecos.ts) would ask for too much. */
+export type Pregunta = { enunciado: string; pregunta: string; regla: string; opciones: string[]; ok: number; pasos: string[]; texto?: boolean; esc?: string };
+type Datos = { enunciado: string; pregunta: string; regla: string; correcta: string; malas: string[]; relleno?: () => string; pasos: string[]; texto?: boolean; fijo?: boolean; esc?: string };
 
 /** Up to 4 different options: the right one, the typical mistakes in order, then random filler. */
 function mk(r: Rng, d: Datos): Pregunta {
@@ -12,32 +15,8 @@ function mk(r: Rng, d: Datos): Pregunta {
   for (const m of d.malas) { if (set.length >= 4) break; if (!set.includes(m)) set.push(m); }
   for (let g = 0; d.relleno && set.length < 4 && g < 200; g++) { const f = d.relleno(); if (!set.includes(f)) set.push(f); }
   const opciones = d.fijo ? d.malas : shuffle(r, set);
-  return { enunciado: d.enunciado, pregunta: d.pregunta, regla: d.regla, opciones, ok: opciones.indexOf(d.correcta), pasos: d.pasos, texto: d.texto };
+  return { enunciado: d.enunciado, pregunta: d.pregunta, regla: d.regla, opciones, ok: opciones.indexOf(d.correcta), pasos: d.pasos, texto: d.texto, esc: d.esc };
 }
-
-// ── text helpers ─────────────────────────────────────────────────────────────────────
-export const n = (v: number) => (v < 0 ? '−' : '') + String(+Math.abs(v).toFixed(4)).replace('.', ',');
-const par = (v: number) => (v < 0 ? `(${n(v)})` : n(v));
-const nz = (r: Rng, a: number, b: number) => { let v = 0; while (v === 0) v = int(r, a, b); return v; };
-const mcd = (a: number, b: number): number => (b ? mcd(b, a % b) : Math.abs(a));
-const fr = (a: number, b: number) => { const g = mcd(a, b) || 1, s = b < 0 ? -1 : 1, p = (s * a) / g, q = (s * b) / g; return q === 1 ? n(p) : `${p < 0 ? '−' : ''}[[${Math.abs(p)}//${q}]]`; };
-const pot = (v: string, e: number) => (e === 0 ? '' : e === 1 ? v : `${v}^{${n(e)}}`);
-/** Joins signed terms: [[coefficient, "x^{2}"], …] → "3x^{2} − x + 5". */
-function suma(ts: [number, string][]): string {
-  let s = '';
-  for (const [a, v] of ts) {
-    if (a === 0) continue;
-    const c = Math.abs(a) === 1 && v ? '' : n(Math.abs(a));
-    s += s === '' ? `${a < 0 ? '−' : ''}${c}${v}` : ` ${a < 0 ? '−' : '+'} ${c}${v}`;
-  }
-  return s || '0';
-}
-const poly = (ts: [number, number][], v = 'x') => suma(ts.map(([a, e]) => [a, pot(v, e)]));
-const mono = (a: number, e: number, v = 'x') => poly([[a, e]], v);
-/** The factor (x − raíz). */
-const fac = (raiz: number) => `(${poly([[1, 1], [-raiz, 0]])})`;
-const facs = (a: number, b: number) => [a, b].sort((u, v) => u - v).map(fac).join('');
-const mat = (M: number[][]) => `‖${M.map((f) => f.map(n).join(',')).join(';')}‖`;
 
 // ── Tema 1 ───────────────────────────────────────────────────────────────────────────
 const signos = (r: Rng): Pregunta => {
@@ -107,7 +86,7 @@ const fracciones = (r: Rng): Pregunta => {
   }
   const a = int(r, 2, 6), b = int(r, 1, 6), c = int(r, 1, 6);
   return mk(r, { enunciado: `[[${a}//x]] + [[${b}//x + ${c}]]`, pregunta: '¿A qué es igual?', regla: '**Con letras es igual que con números:** el denominador común es el producto.',
-    correcta: `[[${a + b}x + ${a * c}//x(x + ${c})]]`, malas: [`[[${a + b}//2x + ${c}]]`, `[[${a + b}//x(x + ${c})]]`, `[[${a + b}x + ${c}//x(x + ${c})]]`],
+    esc: `[[⟦${a + b}⟧x ⟦±${a * c}⟧//x(x + ${c})]]`, correcta: `[[${a + b}x + ${a * c}//x(x + ${c})]]`, malas: [`[[${a + b}//2x + ${c}]]`, `[[${a + b}//x(x + ${c})]]`, `[[${a + b}x + ${c}//x(x + ${c})]]`],
     pasos: [`Denominador común: x(x + ${c}).`, `Arriba: ${a}(x + ${c}) + ${b === 1 ? '' : b}x = ${a}x + ${a * c} + ${b === 1 ? '' : b}x = ${a + b}x + ${a * c}.`] });
 };
 
@@ -203,11 +182,6 @@ const ecuaciones = (r: Rng): Pregunta => {
     pasos: [`D = ${par(b)}² − 4 · 1 · ${c} = ${b * b} − ${4 * c} = ${n(D)}.`, 'D es negativo y no existe su raíz cuadrada real: no hay solución.'] });
 };
 
-type Op = '<' | '≤' | '>' | '≥';
-const gira: Record<Op, Op> = { '<': '>', '≤': '≥', '>': '<', '≥': '≤' };
-const semi = (op: Op, k: number) => ({ '<': `(−∞, ${n(k)})`, '≤': `(−∞, ${n(k)}]`, '>': `(${n(k)}, +∞)`, '≥': `[${n(k)}, +∞)` })[op];
-const fuera = (lo: number, hi: number, c: boolean) => `(−∞, ${n(lo)}${c ? ']' : ')'} ∪ ${c ? '[' : '('}${n(hi)}, +∞)`;
-const entre = (lo: number, hi: number, c: boolean) => `${c ? '[' : '('}${n(lo)}, ${n(hi)}${c ? ']' : ')'}`;
 const desigualdades = (r: Rng): Pregunta => {
   const op = pick(r, ['<', '≤', '>', '≥'] as const), c = op === '≤' || op === '≥';
   if (r() < 0.55) {
@@ -246,7 +220,7 @@ const beneficio = (r: Rng): Pregunta => {
   const m = pick(r, [4, 5, 6, 8, 10, 12, 15, 20, 25]), v = int(r, 3, 30), p = v + m, cero = r() < 0.35, q = pick(r, [150, 200, 250, 300, 400, 500, 600, 800]);
   const F = cero ? m * q : pick(r, [500, 600, 900, 1000, 1500, 2000, 3000, 4000, 5000, 6000].filter((f) => f < m * q)), T = m * q - F, s = cero ? 'q = ' : 'q ≥ ';
   const cand = [T / m, (T + F) / p, F / m, (T + F) / v].map(Math.round).filter((c) => c > 0 && c !== q).map((c) => s + c);
-  return mk(r, { texto: true, enunciado: `Precio **${p} €** · coste variable **${v} €** por unidad · costes fijos **${F} €**`, pregunta: cero ? '¿Cuántas unidades hacen falta para no perder dinero (B = 0)?' : `¿Cuántas unidades dan al menos ${T} € de beneficio?`,
+  return mk(r, { texto: true, enunciado: `Precio **${p} €**, coste variable **${v} €** por unidad y costes fijos **${F} €**`, pregunta: cero ? '¿Cuántas unidades hacen falta para no perder dinero (B = 0)?' : `¿Cuántas unidades dan al menos ${T} € de beneficio?`,
     regla: '**B = p · q − (coste variable · q + coste fijo).** El menos afecta a todo el coste.', correcta: s + q, malas: cand, relleno: () => s + (q + 50 * nz(r, -2, 5)),
     pasos: [`B = ${p}q − (${v}q + ${F}) = ${m}q − ${F}.`, cero ? `${m}q − ${F} = 0, así que ${m}q = ${F}.` : `${m}q − ${F} ≥ ${T}, así que ${m}q ≥ ${T + F}.`, `${s}${T + F} : ${m} = ${q} unidades.`] });
 };
@@ -283,11 +257,11 @@ const simetria = (r: Rng): Pregunta => {
 
 const cortes = (r: Rng): Pregunta => {
   const regla = '**Eje x:** resuelve f(x) = 0. **Eje y:** calcula f(0).';
-  if (r() < 0.2) { const a = int(r, 1, 6); return mk(r, { enunciado: `f(x) = x^{3} − ${a === 1 ? '' : a * a}x`, pregunta: '¿Dónde corta al eje x?', regla, correcta: `(−${a}, 0), (0, 0) y (${a}, 0)`, malas: [`(−${a}, 0) y (${a}, 0)`, a === 1 ? '(0, 0)' : `(−${a * a}, 0), (0, 0) y (${a * a}, 0)`, `(0, 0) y (${a}, 0)`], pasos: [`Factor común: x(x² − ${a * a}) = 0.`, `x = 0, x = ${a} y x = −${a}. No olvides el 0.`] }); }
+  if (r() < 0.2) { const a = int(r, 1, 6); return mk(r, { enunciado: `f(x) = x^{3} − ${a === 1 ? '' : a * a}x`, pregunta: '¿Dónde corta al eje x?', regla, esc: `(⟦−${a}⟧, 0), (⟦0⟧, 0) y (⟦${a}⟧, 0)`, correcta: `(−${a}, 0), (0, 0) y (${a}, 0)`, malas: [`(−${a}, 0) y (${a}, 0)`, a === 1 ? '(0, 0)' : `(−${a * a}, 0), (0, 0) y (${a * a}, 0)`, `(0, 0) y (${a}, 0)`], pasos: [`Factor común: x(x² − ${a * a}) = 0.`, `x = 0, x = ${a} y x = −${a}. No olvides el 0.`] }); }
   let p = nz(r, -8, 8), q = nz(r, -8, 8); while (Math.abs(p) === Math.abs(q)) { p = nz(r, -8, 8); q = nz(r, -8, 8); } if (p > q) [p, q] = [q, p];
   const f = poly([[1, 2], [-(p + q), 1], [p * q, 0]]), X = (a: number, b: number) => (a < b ? `(${n(a)}, 0) y (${n(b)}, 0)` : `(${n(b)}, 0) y (${n(a)}, 0)`);
-  if (r() < 0.6) return mk(r, { enunciado: `f(x) = ${f}`, pregunta: '¿Dónde corta al eje x?', regla, correcta: X(p, q), malas: [X(-p, -q), `(0, ${n(p)}) y (0, ${n(q)})`, `(0, ${n(p * q)})`], pasos: [`${f} = 0.`, `Factoriza: ${facs(p, q)} = 0.`, `x = ${n(p)} y x = ${n(q)}, con y = 0.`] });
-  return mk(r, { enunciado: `f(x) = ${f}`, pregunta: '¿Dónde corta al eje y?', regla, correcta: `(0, ${n(p * q)})`, malas: [`(${n(p * q)}, 0)`, `(0, ${n(-p * q)})`, X(p, q)], pasos: [`Pon x = 0: solo queda el número suelto, f(0) = ${n(p * q)}.`, 'El punto lleva el 0 en la x.'] });
+  if (r() < 0.6) return mk(r, { enunciado: `f(x) = ${f}`, pregunta: '¿Dónde corta al eje x?', regla, esc: `(⟦${n(p)}⟧, 0) y (⟦${n(q)}⟧, 0)`, correcta: X(p, q), malas: [X(-p, -q), `(0, ${n(p)}) y (0, ${n(q)})`, `(0, ${n(p * q)})`], pasos: [`${f} = 0.`, `Factoriza: ${facs(p, q)} = 0.`, `x = ${n(p)} y x = ${n(q)}, con y = 0.`] });
+  return mk(r, { enunciado: `f(x) = ${f}`, pregunta: '¿Dónde corta al eje y?', regla, esc: `(0, ⟦${n(p * q)}⟧)`, correcta: `(0, ${n(p * q)})`, malas: [`(${n(p * q)}, 0)`, `(0, ${n(-p * q)})`, X(p, q)], pasos: [`Pon x = 0: solo queda el número suelto, f(0) = ${n(p * q)}.`, 'El punto lleva el 0 en la x.'] });
 };
 
 // ── Tema 3 ───────────────────────────────────────────────────────────────────────────
@@ -306,7 +280,7 @@ const ceros = (r: Rng): Pregunta => {
 const infinito = (r: Rng): Pregunta => {
   const p = int(r, 1, 3), q = int(r, 1, 3), A = nz(r, -9, 9); let B = int(r, 1, 9); while (B === Math.abs(A)) B = int(r, 1, 9);
   const sup = poly([[A, p], [nz(r, -9, 9), p - 1]]), inf = poly([[B, q], [nz(r, -9, 9), q - 1]]), ok = p === q ? fr(A, B) : p < q ? '0' : A > 0 ? '+∞' : '−∞';
-  return mk(r, { enunciado: `${lim('+∞')} [[${sup}//${inf}]]`, pregunta: '¿Cuánto vale?', regla: '**Compara solo los grados mayores** de arriba y de abajo.', correcta: ok, malas: [fr(A, B), '0', A > 0 ? '+∞' : '−∞', fr(B, A)],
+  return mk(r, { enunciado: `${lim('+∞')} [[${sup}//${inf}]]`, pregunta: '¿Cuánto vale?', regla: '**Compara solo los grados mayores** de arriba y de abajo.', esc: ok.includes('∞') ? `⟦${ok}⟧` : undefined, correcta: ok, malas: [fr(A, B), '0', A > 0 ? '+∞' : '−∞', fr(B, A)],
     pasos: [`Arriba manda ${mono(A, p)} (grado ${p}) y abajo ${mono(B, q)} (grado ${q}).`, p === q ? `Mismo grado: cociente de los coeficientes, ${fr(A, B)}.` : p < q ? 'Más grado abajo: el límite es 0.' : `Más grado arriba: se va a infinito, con el signo de ${n(A)}.`] });
 };
 
@@ -352,11 +326,11 @@ const reglas = (r: Rng): Pregunta => {
   if (t === 'coc') {
     const a = int(r, 1, 5), b = nz(r, -7, 7), c = nz(r, -7, 7), N = a * c - b; if (N === 0) return reglas(r);
     const d = poly([[1, 1], [c, 0]]), F = (k: number, den: string) => `${k < 0 ? '−' : ''}[[${Math.abs(k)}//${den}]]`;
-    return mk(r, { enunciado: `f(x) = [[${poly([[a, 1], [b, 0]])}//${d}]]`, pregunta, regla: '**Cociente:** (u/v)′ = (u′ · v − u · v′)/v². El orden importa.', correcta: F(N, `(${d})^{2}`), malas: [F(-N, `(${d})^{2}`), n(a), F(N, d)],
+    return mk(r, { enunciado: `f(x) = [[${poly([[a, 1], [b, 0]])}//${d}]]`, pregunta, regla: '**Cociente:** (u/v)′ = (u′ · v − u · v′)/v². El orden importa.', esc: `[[⟦${n(N)}⟧//(${d})^{⟦2⟧}]]`, correcta: F(N, `(${d})^{2}`), malas: [F(-N, `(${d})^{2}`), n(a), F(N, d)],
       pasos: [`u′ = ${a} y v′ = 1.`, `Arriba: ${a === 1 ? '' : a}(${d}) − (${poly([[a, 1], [b, 0]])}) = ${n(N)}.`, `Abajo: (${d})².`] });
   }
   const a = int(r, 1, 4), b = nz(r, -7, 7), e = int(r, 2, 5), u = `(${poly([[a, 2], [b, 0]])})`;
-  return mk(r, { enunciado: `f(x) = ${u}^{${e}}`, pregunta, regla: '**Cadena:** (uⁿ)′ = n · uⁿ⁻¹ · u′. No olvides la derivada de dentro.', correcta: `${2 * a * e}x${pot(u, e - 1)}`, malas: [`${e}${pot(u, e - 1)}`, `${2 * a * e}x${pot(u, e)}`, `${pot(`(${mono(2 * a, 1)})`, e)}`], pasos: [`De fuera: ${e}${pot(u, e - 1)}.`, `De dentro: ${mono(2 * a, 1)}.`, `Multiplica: ${e} · ${2 * a}x = ${2 * a * e}x.`] });
+  return mk(r, { enunciado: `f(x) = ${u}^{${e}}`, pregunta, regla: '**Cadena:** (uⁿ)′ = n · uⁿ⁻¹ · u′. No olvides la derivada de dentro.', esc: `⟦${2 * a * e}⟧x${u}^{⟦${e - 1}⟧}`, correcta: `${2 * a * e}x${pot(u, e - 1)}`, malas: [`${e}${pot(u, e - 1)}`, `${2 * a * e}x${pot(u, e)}`, `${pot(`(${mono(2 * a, 1)})`, e)}`], pasos: [`De fuera: ${e}${pot(u, e - 1)}.`, `De dentro: ${mono(2 * a, 1)}.`, `Multiplica: ${e} · ${2 * a}x = ${2 * a * e}x.`] });
 };
 
 const tangente = (r: Rng): Pregunta => {
@@ -391,7 +365,7 @@ const estudio = (r: Rng): Pregunta => {
 
 const monopolista = (r: Rng): Pregunta => {
   const B = pick(r, [1, 2, 4]), q = 5 * int(r, 2, 6), C = 10 * int(r, 1, 5), A = C + 2 * B * q, F = 50 * int(r, 1, 6), p = A - B * q, ben = p * q - C * q - F, t = pick(r, ['q', 'p', 'b', 'i'] as const);
-  const bt = `B = p · q − c = ${poly([[-B, 2], [A - C, 1], [-F, 0]], 'q')}.`, d = `B′ = ${poly([[-2 * B, 1], [A - C, 0]], 'q')} = 0, así que q = ${q}.`, base = { texto: true, enunciado: `Demanda **p = ${poly([[A, 0], [-B, 1]], 'q')}** · coste **c(q) = ${poly([[C, 1], [F, 0]], 'q')}**` };
+  const bt = `B = p · q − c = ${poly([[-B, 2], [A - C, 1], [-F, 0]], 'q')}.`, d = `B′ = ${poly([[-2 * B, 1], [A - C, 0]], 'q')} = 0, así que q = ${q}.`, base = { texto: true, enunciado: `Demanda **p = ${poly([[A, 0], [-B, 1]], 'q')}** y coste **c(q) = ${poly([[C, 1], [F, 0]], 'q')}**` };
   if (t === 'i') {
     const Ai = 2 * B * q, Bi = poly([[-B, 2]], 'q');
     return mk(r, { texto: true, enunciado: `Demanda **p = ${poly([[Ai, 0], [-B, 1]], 'q')}**`, pregunta: '¿Qué q da el ingreso máximo?', regla: '**I = p · q**, deriva, iguala a 0 y despeja.', correcta: `q = ${q}`, malas: [`q = ${2 * q}`, `q = ${B * q}`, `q = ${n(q / 2)}`], relleno: () => `q = ${5 * int(r, 1, 30)}`,
@@ -415,9 +389,9 @@ const primitivas = (r: Rng): Pregunta => {
 
 const sustitucion = (r: Rng): Pregunta => {
   const a = nz(r, -7, 7), e = int(r, 2, 5), u = `(${poly([[1, 2], [a, 0]])})`, regla = '**u es lo de dentro.** Mira si su derivada está fuera, salvo un número.', pregunta = '¿Cuál es la integral?', t = pick(r, ['uno', 'dos', 'ln'] as const);
-  if (t === 'ln') { const b = int(r, 1, 9), v = `x^{2} + ${b}`; return mk(r, { enunciado: `∫ [[2x//${v}]] dx`, pregunta, regla: '**∫u′/u dx = ln|u| + C.** Arriba está la derivada de lo de abajo.', correcta: `ln(${v}) + C`, malas: [`2ln(${v}) + C`, `[[x^{2}//${v}]] + C`, `−[[1//(${v})^{2}]] + C`], pasos: [`u = ${v}, du = 2x dx.`, `∫ [[1//u]] du = ln|u|. Como ${v} siempre es positivo, no hace falta el valor absoluto.`] }); }
+  if (t === 'ln') { const b = int(r, 1, 9), v = `x^{2} + ${b}`; return mk(r, { enunciado: `∫ [[2x//${v}]] dx`, pregunta, regla: '**∫u′/u dx = ln|u| + C.** Arriba está la derivada de lo de abajo.', esc: `⟦1⟧ln(${v}) + C`, correcta: `ln(${v}) + C`, malas: [`2ln(${v}) + C`, `[[x^{2}//${v}]] + C`, `−[[1//(${v})^{2}]] + C`], pasos: [`u = ${v}, du = 2x dx.`, `∫ [[1//u]] du = ln|u|. Como ${v} siempre es positivo, no hace falta el valor absoluto.`] }); }
   const D = t === 'uno' ? 2 * (e + 1) : e + 1, F = (ex: number, d: number) => `[[${pot(u, ex)}//${d}]] + C`;
-  return mk(r, { enunciado: `∫ ${t === 'uno' ? '' : '2'}x${u}^{${e}} dx`, pregunta, regla, correcta: F(e + 1, D), malas: [F(e + 1, t === 'uno' ? e + 1 : 2 * (e + 1)), F(e, t === 'uno' ? 2 * e : e), `[[x^{2}${pot(u, e + 1)}//${D}]] + C`],
+  return mk(r, { enunciado: `∫ ${t === 'uno' ? '' : '2'}x${u}^{${e}} dx`, pregunta, regla, esc: `[[${u}^{⟦${e + 1}⟧}//⟦${D}⟧]] + C`, correcta: F(e + 1, D), malas: [F(e + 1, t === 'uno' ? e + 1 : 2 * (e + 1)), F(e, t === 'uno' ? 2 * e : e), `[[x^{2}${pot(u, e + 1)}//${D}]] + C`],
     pasos: [`u = ${poly([[1, 2], [a, 0]])}, du = 2x dx.`, t === 'uno' ? `x dx = [[du//2]]: queda [[1//2]] ∫ u^{${e}} du.` : `Queda ∫ u^{${e}} du.`, `Integra y deshaz el cambio: ${F(e + 1, D)}.`] });
 };
 
@@ -431,7 +405,7 @@ const definida = (r: Rng): Pregunta => {
 };
 
 const costeTotal = (r: Rng): Pregunta => {
-  const a = int(r, 1, 4), b = int(r, 2, 20), F = 50 * int(r, 1, 10), q = 10 * int(r, 1, 4), base = { texto: true, enunciado: `Coste marginal **c′(q) = ${poly([[2 * a, 1], [b, 0]], 'q')}** · coste fijo **${F} €**` }, c = `c(q) = ∫ c′(q) dq = ${poly([[a, 2], [b, 1]], 'q')} + C.`;
+  const a = int(r, 1, 4), b = int(r, 2, 20), F = 50 * int(r, 1, 10), q = 10 * int(r, 1, 4), base = { texto: true, enunciado: `Coste marginal **c′(q) = ${poly([[2 * a, 1], [b, 0]], 'q')}** y coste fijo **${F} €**` }, c = `c(q) = ∫ c′(q) dq = ${poly([[a, 2], [b, 1]], 'q')} + C.`;
   if (r() < 0.5) return mk(r, { ...base, pregunta: '¿Cuál es el coste total?', regla: '**Integra el marginal.** La C es el coste fijo: c(0).', correcta: poly([[a, 2], [b, 1], [F, 0]], 'q'), malas: [poly([[a, 2], [b, 1]], 'q'), poly([[2 * a, 2], [b, 1], [F, 0]], 'q'), poly([[a, 2], [b + F, 0]], 'q')], pasos: [c, `c(0) = C = ${F}.`] });
   const T = a * q * q + b * q + F;
   return mk(r, { ...base, pregunta: `¿Cuánto cuesta producir ${q} unidades?`, regla: '**Integra el marginal**, añade el coste fijo y sustituye q.', correcta: `${T} €`, malas: [`${T - F} €`, `${2 * a * q + b} €`, `${2 * a * q + b + F} €`], relleno: () => `${T + 10 * int(r, 1, 20)} €`, pasos: [c, `C = ${F}.`, `c(${q}) = ${a * q * q} + ${b * q} + ${F} = ${T}.`] });
@@ -439,7 +413,7 @@ const costeTotal = (r: Rng): Pregunta => {
 
 const excedentes = (r: Rng): Pregunta => {
   const q = 2 * int(r, 2, 10), B = int(r, 1, 3), D = int(r, 1, 3), C = 5 * int(r, 1, 6), A = C + (B + D) * q, p = A - B * q, EC = (B * q * q) / 2, EP = (D * q * q) / 2, t = pick(r, ['eq', 'ec', 'ep'] as const);
-  const base = { texto: true, enunciado: `Demanda **p = ${poly([[A, 0], [-B, 1]], 'q')}** · oferta **p = ${poly([[C, 0], [D, 1]], 'q')}**` }, eq = `Equilibrio: ${poly([[A, 0], [-B, 1]], 'q')} = ${poly([[C, 0], [D, 1]], 'q')}, así que q₀ = ${q} y p₀ = ${p}.`, E = (a: number, b: number) => `q₀ = ${a}, p₀ = ${b}`;
+  const base = { texto: true, enunciado: `Demanda **p = ${poly([[A, 0], [-B, 1]], 'q')}** y oferta **p = ${poly([[C, 0], [D, 1]], 'q')}**` }, eq = `Equilibrio: ${poly([[A, 0], [-B, 1]], 'q')} = ${poly([[C, 0], [D, 1]], 'q')}, así que q₀ = ${q} y p₀ = ${p}.`, E = (a: number, b: number) => `q₀ = ${a}, p₀ = ${b}`;
   if (t === 'eq') return mk(r, { ...base, pregunta: '¿Cuál es el equilibrio?', regla: '**Equilibrio:** demanda = oferta.', correcta: E(q, p), malas: [E(p, q), E(q, C), E(q, A)], relleno: () => E(q + int(r, 1, 9), p), pasos: [`${B + D}q = ${A - C}, así que q₀ = ${q}.`, `p₀ = ${A} − ${B * q} = ${p}.`] });
   const ec = t === 'ec', ok = ec ? EC : EP;
   return mk(r, { ...base, pregunta: ec ? '¿Cuál es el excedente de los consumidores?' : '¿Cuál es el excedente de los productores?', regla: ec ? '**EC = ∫ (demanda − p₀) dq**, entre 0 y q₀.' : '**EP = ∫ (p₀ − oferta) dq**, entre 0 y q₀.', correcta: `${ok} €`, malas: [`${ec ? EP : EC} €`, `${2 * ok} €`, `${p * q} €`], relleno: () => `${ok + 2 * int(r, 1, 40)} €`,
@@ -503,48 +477,62 @@ const inversa = (r: Rng): Pregunta => {
 // ── catalogue ────────────────────────────────────────────────────────────────────────
 export type JuegoEP = { id: string; tema: number; titulo: string; resumen: string; gen: (r: Rng) => Pregunta };
 export const juegosEP: JuegoEP[] = [
-  { id: 'signos', tema: 1, titulo: 'Caza el signo', resumen: 'Quita paréntesis sin perder un menos.', gen: signos },
-  { id: 'fracciones', tema: 1, titulo: 'Fracciones al vuelo', resumen: 'Suma, divide y cancela solo lo que se puede.', gen: fracciones },
-  { id: 'potencias', tema: 1, titulo: 'Exponentes', resumen: 'Potencias, raíces y exponentes negativos.', gen: potencias },
-  { id: 'factorizar', tema: 1, titulo: 'Rompe el polinomio', resumen: 'Encuentra los factores.', gen: factorizar },
-  { id: 'ecuaciones', tema: 1, titulo: 'Halla la x', resumen: 'Ecuaciones lineales y cuadráticas.', gen: ecuaciones },
-  { id: 'desigualdades', tema: 1, titulo: 'Gira el signo', resumen: 'De la desigualdad al intervalo.', gen: desigualdades },
-  { id: 'sumatorias', tema: 1, titulo: 'Suma Σ', resumen: 'Calcula sumatorias sin perder términos.', gen: sumatorias },
-  { id: 'beneficio', tema: 1, titulo: 'Cuadra el beneficio', resumen: 'Unidades para ganar o no perder.', gen: beneficio },
-  { id: 'dominio', tema: 2, titulo: '¿Dónde existe?', resumen: 'Dominio de raíces y cocientes.', gen: dominio },
-  { id: 'simetria', tema: 2, titulo: 'Par o impar', resumen: 'Calcula f(−x) y decide.', gen: simetria },
+  { id: 'signos', tema: 1, titulo: 'Signos y paréntesis', resumen: 'Quita paréntesis sin perder un menos.', gen: signos },
+  { id: 'fracciones', tema: 1, titulo: 'Fracciones', resumen: 'Suma, divide y cancela solo lo que se puede.', gen: fracciones },
+  { id: 'potencias', tema: 1, titulo: 'Potencias y raíces', resumen: 'Potencias, raíces y exponentes negativos.', gen: potencias },
+  { id: 'factorizar', tema: 1, titulo: 'Factorizar', resumen: 'Encuentra los factores.', gen: factorizar },
+  { id: 'ecuaciones', tema: 1, titulo: 'Ecuaciones', resumen: 'Ecuaciones lineales y cuadráticas.', gen: ecuaciones },
+  { id: 'desigualdades', tema: 1, titulo: 'Desigualdades', resumen: 'De la desigualdad al intervalo.', gen: desigualdades },
+  { id: 'sumatorias', tema: 1, titulo: 'Sumatorias', resumen: 'Suma sin perder términos.', gen: sumatorias },
+  { id: 'beneficio', tema: 1, titulo: 'Problemas de empresa', resumen: 'Unidades para ganar o no perder.', gen: beneficio },
+  { id: 'dominio', tema: 2, titulo: 'Dominio', resumen: 'Dominio de raíces y cocientes.', gen: dominio },
+  { id: 'simetria', tema: 2, titulo: 'Simetría', resumen: 'Calcula f(−x) y decide.', gen: simetria },
   { id: 'cortes', tema: 2, titulo: 'Cortes con los ejes', resumen: 'Puntos con el eje x y con el eje y.', gen: cortes },
   { id: 'ceros', tema: 3, titulo: 'Límites 0/0', resumen: 'Factoriza, cancela y sustituye.', gen: ceros },
-  { id: 'infinito', tema: 3, titulo: 'El grado manda', resumen: 'Límites cuando x → ∞.', gen: infinito },
-  { id: 'continuidad', tema: 3, titulo: '¿Se rompe?', resumen: 'Clasifica la discontinuidad o halla k.', gen: continuidad },
-  { id: 'potencia', tema: 4, titulo: 'Baja el exponente', resumen: 'Regla de la potencia, raíces y fracciones.', gen: potencia },
-  { id: 'reglas', tema: 4, titulo: 'Producto, cociente o cadena', resumen: 'Elige la regla y deriva.', gen: reglas },
+  { id: 'infinito', tema: 3, titulo: 'Límites en el infinito', resumen: 'Compara el grado de arriba y el de abajo.', gen: infinito },
+  { id: 'continuidad', tema: 3, titulo: 'Continuidad', resumen: 'Clasifica la discontinuidad o halla k.', gen: continuidad },
+  { id: 'potencia', tema: 4, titulo: 'Regla de la potencia', resumen: 'Regla de la potencia, raíces y fracciones.', gen: potencia },
+  { id: 'reglas', tema: 4, titulo: 'Producto, cociente y cadena', resumen: 'Elige la regla y deriva.', gen: reglas },
   { id: 'tangente', tema: 4, titulo: 'Recta tangente', resumen: 'Pendiente y punto.', gen: tangente },
-  { id: 'marginal', tema: 4, titulo: 'La unidad siguiente', resumen: 'Coste e ingreso marginal.', gen: marginal },
-  { id: 'estudio', tema: 5, titulo: 'Cimas y valles', resumen: 'Máximos, mínimos, inflexión y crecimiento.', gen: estudio },
-  { id: 'monopolista', tema: 5, titulo: 'El monopolista', resumen: 'q, p y beneficio máximos.', gen: monopolista },
-  { id: 'primitivas', tema: 6, titulo: 'Deriva al revés', resumen: 'Integrales inmediatas.', gen: primitivas },
-  { id: 'sustitucion', tema: 6, titulo: 'Encuentra la u', resumen: 'Integrales por sustitución.', gen: sustitucion },
-  { id: 'definida', tema: 6, titulo: 'Del a al b', resumen: 'Integral definida y áreas.', gen: definida },
+  { id: 'marginal', tema: 4, titulo: 'Coste e ingreso marginal', resumen: 'Lo que cuesta o deja la unidad siguiente.', gen: marginal },
+  { id: 'estudio', tema: 5, titulo: 'Máximos, mínimos e inflexión', resumen: 'Signo de f′ y de f″.', gen: estudio },
+  { id: 'monopolista', tema: 5, titulo: 'Monopolista', resumen: 'q, p y beneficio máximos.', gen: monopolista },
+  { id: 'primitivas', tema: 6, titulo: 'Integrales inmediatas', resumen: 'La tabla, con + C.', gen: primitivas },
+  { id: 'sustitucion', tema: 6, titulo: 'Integrales por sustitución', resumen: 'Busca la u y su derivada.', gen: sustitucion },
+  { id: 'definida', tema: 6, titulo: 'Integral definida y áreas', resumen: 'F(b) − F(a), y el área con su signo.', gen: definida },
   { id: 'coste', tema: 6, titulo: 'Del marginal al total', resumen: 'Recupera el coste, con su parte fija.', gen: costeTotal },
   { id: 'excedentes', tema: 6, titulo: 'Excedentes', resumen: 'Equilibrio, consumidores y productores.', gen: excedentes },
-  { id: 'parciales', tema: 7, titulo: 'Congela la otra', resumen: 'Derivadas parciales.', gen: parciales },
-  { id: 'hessiana', tema: 7, titulo: 'Veredicto Hessiana', resumen: 'Máximo, mínimo o silla.', gen: hessiana },
-  { id: 'lagrange', tema: 7, titulo: 'Con presupuesto', resumen: 'Lagrange con una restricción.', gen: lagrange },
+  { id: 'parciales', tema: 7, titulo: 'Derivadas parciales', resumen: 'Deriva una letra; la otra es un número.', gen: parciales },
+  { id: 'hessiana', tema: 7, titulo: 'Hessiana', resumen: 'Máximo, mínimo o punto silla.', gen: hessiana },
+  { id: 'lagrange', tema: 7, titulo: 'Lagrange', resumen: 'Un máximo con una restricción.', gen: lagrange },
   { id: 'determinante', tema: 8, titulo: 'Determinantes', resumen: '2 × 2 y Sarrus.', gen: determinante },
-  { id: 'cramer', tema: 8, titulo: 'Cramer', resumen: 'Resuelve el sistema.', gen: cramer },
-  { id: 'inversa', tema: 8, titulo: 'Dale la vuelta', resumen: 'Inversa de una matriz 2 × 2.', gen: inversa },
+  { id: 'cramer', tema: 8, titulo: 'Cramer', resumen: 'Sistemas con determinantes.', gen: cramer },
+  { id: 'inversa', tema: 8, titulo: 'Matriz inversa', resumen: '2 × 2, con el determinante.', gen: inversa },
 ];
 export const RONDAS = 8;
 export const DOMINADO = 7; // right answers out of RONDAS that count as "dominado"
 export const deTema = (t: number) => juegosEP.filter((j) => j.tema === t);
 
 export type Ronda = { juego: JuegoEP; q: Pregunta };
-/** The rounds of one game. `mezcla` draws from every tema; `diagnostico` asks one question per Tema 1 block, in order. */
-export function partida(id: string, r: Rng): Ronda[] {
-  if (id === 'diagnostico') return deTema(1).map((juego) => ({ juego, q: juego.gen(r) }));
-  if (id === 'mezcla') return shuffle(r, [1, 2, 3, 4, 5, 6, 7, 8]).map((t) => { const juego = pick(r, deTema(t)); return { juego, q: juego.gen(r) }; });
+const CON_EXPONENTES = new Set(['potencias', 'potencia', 'primitivas', 'parciales']), CON_INTERVALOS = new Set(['desigualdades', 'dominio', 'estudio']);
+export type Escritura = { t: 'huecos'; s: string; inf: boolean } | { t: 'intervalo'; s: string };
+/** How the answer is written without options: number boxes or an interval. Null if there is nothing to write ("Punto silla"). */
+export function escritura({ juego, q }: Ronda): Escritura | null {
+  const o = q.opciones[q.ok];
+  if (CON_INTERVALOS.has(juego.id) && esIntervalo(o)) return { t: 'intervalo', s: o };
+  const s = q.esc ?? plantilla(o, CON_EXPONENTES.has(juego.id));
+  return s ? { t: 'huecos', s, inf: juego.id === 'infinito' } : null;
+}
+/** Games that only ask to classify have no writing mode. */
+export const seEscribe = (id: string) => id !== 'simetria' && id !== 'hessiana';
+
+/** The rounds of one game. `mezcla` draws from every tema; `diagnostico` asks one question per Tema 1 block, in order.
+    With `escribir`, only questions whose answer can be written. */
+export function partida(id: string, r: Rng, escribir = false, rondas = RONDAS): Ronda[] {
+  const una = (elige: () => JuegoEP): Ronda => { for (;;) { const juego = elige(), x = { juego, q: juego.gen(r) }; if (!escribir || escritura(x)) return x; } };
+  if (id === 'diagnostico') return deTema(1).map((juego) => una(() => juego));
+  if (id === 'mezcla') return shuffle(r, [1, 2, 3, 4, 5, 6, 7, 8]).map((t) => una(() => pick(r, deTema(t))));
   const juego = juegosEP.find((j) => j.id === id)!, vistos = new Set<string>(), out: Ronda[] = [];
-  for (let g = 0; out.length < RONDAS; g++) { const q = juego.gen(r), k = q.enunciado + q.pregunta; if (vistos.has(k) && g < 60) continue; vistos.add(k); out.push({ juego, q }); }
+  for (let g = 0; out.length < rondas; g++) { const x = una(() => juego), k = x.q.enunciado + x.q.pregunta; if (vistos.has(k) && g < 60) continue; vistos.add(k); out.push(x); }
   return out;
 }
