@@ -1,59 +1,82 @@
 ---
+// Every game of the site, by tema. A card shows a question of the game and opens it with one click.
 import Base from '@/layouts/Base.astro';
+import Carta from '@/components/juegos/Carta.astro';
+import TemaGlyph from '@/components/ui/TemaGlyph.astro';
+import { temas } from '@/config/course';
 import { juegos } from '@/config/juegos';
-import { temasEP } from '@/data/examprep';
+import { extras, modosQuiz, type Modo } from '@/games/examprep/catalogo';
 import { deTema } from '@/games/examprep/gen';
-import { extras, meta, modosQuiz } from '@/games/examprep/catalogo';
+import { iconos, muestras } from '@/games/muestras';
 import '@/games/juegos.css';
-import '@/games/examprep/examprep.css';
-const total = juegos.length + temasEP.reduce((n, t) => n + deTema(t.n).length + extras(t.n).length, 0);
+const total = juegos.length + 1 + temas.reduce((n, t) => n + deTema(t.n).length + extras(t.n).length, extras(0).length);
+const datos = (ms: Modo[]) => ms.filter((m) => m.clave).map((m) => `${m.clave}=${m.dominio}/${m.total}`).join(' ');
 ---
 <Base title="Juegos" description={`${total} juegos cortos para practicar los 8 temas de MAG.`}>
   <div class="container jg-idx">
     <h1>Juegos</h1>
-    <p class="jg-idx__intro">{total} juegos con números nuevos en cada partida.</p>
-    <h2>Por tema</h2>
+    <p class="jg-idx__intro">{total} juegos con números nuevos en cada partida. Toca uno y empieza.</p>
+    <nav class="jg-ir ui" aria-label="Temas">
+      {temas.map((t) => <a href={`#tema-${t.n}`} style={`--tx: var(--t${t.n}-text)`} title={t.titulo}><span class="sr-only">Tema </span>{t.n}</a>)}
+      <a href="#mezcla" class="jg-ir__m">Mezcla</a>
+    </nav>
     <div class="jg-temas">
-      {temasEP.map((t) => (
-        <section aria-labelledby={`j-${t.n}`} style={`--tx: var(--t${t.n}-text)`} data-grupo>
-          <h3 id={`j-${t.n}`}><a href={`/exam-prep/${t.n}/`}>Tema {t.n}. {t.titulo}</a></h3>
-          <ul>
-            {deTema(t.n).map((j) => <li><a href={`/exam-prep/${t.n}/#${j.id}`}><span class="cuad" data-meta={meta(modosQuiz(j.id))}></span>{j.titulo}</a></li>)}
+      {temas.map((t) => (
+        <section id={`tema-${t.n}`} aria-labelledby={`j-${t.n}`} class="glyph-host" style={`--c: var(--t${t.n}); --tx: var(--t${t.n}-text)`}>
+          <div class="jg-cab"><TemaGlyph n={t.n} class="jg-cab__g" /><h2 id={`j-${t.n}`}>Tema {t.n}. {t.titulo}</h2><a class="ui" href={`/exam-prep/${t.n}/`} aria-label={`Exam prep del tema ${t.n}`}>Exam prep <span aria-hidden="true">→</span></a></div>
+          <ul class="jg-cartas">
+            {deTema(t.n).map((j) => <Carta href={`/exam-prep/${t.n}/#jugar-${j.id}`} titulo={j.titulo} muestra={muestras[j.id]} modos={datos(modosQuiz(j.id))} />)}
+            {juegos.filter((j) => j.temas.includes(t.n)).map((j) => <Carta href={`/juegos/${j.id}/`} titulo={j.titulo} dibujo={j.id} mejor={j.id} />)}
           </ul>
-          <ul class="jg-temas__x" aria-label={`Todo el tema ${t.n}`}>
-            {extras(t.n).map((f) => <li><a href={`/exam-prep/${t.n}/#todo`}><span class="cuad" data-meta={meta(f.modos.filter((m) => m.clave))}></span>{f.titulo}</a></li>)}
+          <ul class="jg-cartas jg-cartas--tema" aria-label={`Todo el tema ${t.n}`}>
+            {extras(t.n).map((f) => <Carta href={`/exam-prep/${t.n}/#jugar-${f.ancla}`} titulo={f.titulo} icono={iconos[f.tipo]} modos={datos(f.modos)} cada={f.tipo === 'paso'} />)}
           </ul>
         </section>
       ))}
+      <section id="mezcla" aria-labelledby="j-mezcla" style="--tx: var(--accent-text)">
+        <div class="jg-cab"><h2 id="j-mezcla">Todos los temas mezclados</h2></div>
+        <ul class="jg-cartas jg-cartas--tema">
+          <Carta href="/exam-prep/#jugar-mezcla" titulo="Mezcla de los 8 temas" icono={iconos.quiz} modos={datos(modosQuiz('mezcla'))} />
+          {extras(0).map((f) => <Carta href={`/exam-prep/#jugar-${f.ancla}`} titulo={f.titulo} icono={iconos[f.tipo]} modos={datos(f.modos)} />)}
+        </ul>
+      </section>
     </div>
-    <h2>Con gráficas</h2>
-    <ul class="jg-idx__lista">
-      {juegos.map((j) => (
-        <li class="jg-card">
-          <a href={`/juegos/${j.id}/`} class="jg-card__a">
-            <svg class="jg-card__ic" viewBox="0 0 32 32" aria-hidden="true"><path d={j.icono} /></svg>
-            <span class="jg-card__t">{j.titulo}</span>
-            <span class="jg-card__r">{j.resumen}</span>
-            <span class="jg-card__m ui">{j.temas.map((t) => `Tema ${t}`).join(' · ')}<span data-mejor={j.id}></span></span>
-          </a>
-        </li>
-      ))}
-    </ul>
   </div>
 </Base>
 <script>
-  import '@/games/examprep/pinta';
-  import { mejor } from '@/games/ui';
-  document.querySelectorAll<HTMLElement>('[data-mejor]').forEach((el) => { const m = mejor(el.dataset.mejor!); if (m > 0) el.textContent = ` · Récord ${m}`; });
+  import { leer, mejores } from '@/games/examprep/progreso';
+  // The best score of each card: "5/8", or a tick from the score that counts as mastered. `data-modos`: "key=mastered from/out of", one per way of playing;
+  // with `data-cada` they are different exercises and the card says how many are mastered.
+  const pinta = () => {
+    const m = mejores(), graficas = leer<Record<string, number>>('mag:v1:juegos', {});
+    document.querySelectorAll<HTMLElement>('.jc > a').forEach((a) => {
+      const nota = a.querySelector<HTMLElement>('[data-marca]')!, { modos, cada, mejor } = a.dataset;
+      let txt = '', ok = false;
+      if (mejor) { const v = graficas[mejor] ?? 0; txt = v > 0 ? `${v} pts` : ''; }
+      else {
+        const xs = modos!.split(' ').map((x) => { const [, k, d, t] = x.match(/^(.+)=(\d+)\/(\d+)$/)!; return { v: m[k], ok: (m[k] ?? 0) >= Number(d), t: Number(t) }; }), ya = xs.filter((x) => x.v !== undefined), n = xs.filter((x) => x.ok).length;
+        ok = cada === undefined ? n > 0 : n === xs.length;
+        if (ya.length) { const v = Math.max(...ya.map((x) => x.v)); txt = ok ? '✓' : cada !== undefined ? `${n}/${xs.length}` : xs[0].t ? `${v}/${xs[0].t}` : `${v} pts`; }
+      }
+      const sr = document.createElement('span'); sr.className = 'sr-only'; sr.textContent = ok ? '. Dominado ' : '. Récord ';
+      nota.replaceChildren(...(txt ? [sr, txt] : [])); nota.classList.toggle('ok', ok);
+    });
+  };
+  pinta(); addEventListener('pageshow', pinta); // also when coming back from a game
 </script>
 <style>
-  .jg-temas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--s4) var(--s5); margin-bottom: var(--s6); }
-  .jg-temas h3 { font-size: 20px; margin: 0; padding-bottom: var(--s2); border-bottom: 2px solid var(--tx); }
-  .jg-temas h3 a { color: var(--tx); text-decoration: none; }
-  .jg-temas ul { list-style: none; margin: 0; padding: 0; font: 16px var(--font-sans); }
-  .jg-temas li a { display: flex; align-items: center; gap: var(--s2); min-height: 40px; color: var(--ink); text-decoration-color: transparent; }
-  .jg-temas .jg-temas__x { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0 var(--s2); margin-top: var(--s1); border-top: 1px solid var(--rule); font-size: 15px; }
-  .jg-temas .jg-temas__x a { color: var(--ink-2); }
-  .jg-temas li a:hover { text-decoration-color: currentColor; }
-  .jg-temas .cuad.ok { background: var(--tx); border-color: var(--tx); }
+  .jg-ir { display: flex; flex-wrap: wrap; gap: var(--s2); margin: var(--s4) 0 var(--s5); }
+  .jg-ir a { display: grid; place-items: center; min-width: 44px; min-height: 44px; border: 1.5px solid var(--tx); border-radius: 999px; color: var(--tx); font-weight: 600; font-size: 17px; text-decoration: none; }
+  .jg-ir a:hover { background: var(--tx); color: var(--paper); }
+  .jg-ir .jg-ir__m { --tx: var(--accent-text); padding-inline: var(--s4); font-size: 16px; }
+  .jg-temas { display: grid; gap: var(--s6); }
+  section { scroll-margin-top: calc(var(--pegado, 64px) + 12px); }
+  .jg-cab { display: flex; align-items: end; gap: var(--s3); margin-bottom: var(--s4); padding-bottom: var(--s2); border-bottom: 2px solid var(--tx); }
+  .jg-cab h2 { flex: 1; margin: 0; font-size: 24px; color: var(--tx); }
+  .jg-cab a { flex: none; padding-block: 6px; font-size: 15px; color: var(--tx); }
+  .jg-cab :global(.jg-cab__g) { flex: none; width: 64px; height: 32px; }
+  .jg-cartas { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s3); grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .jg-cartas--tema { grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: var(--s3); }
+  @media (max-width: 820px) { .jg-cartas, .jg-cartas--tema { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .jg-cartas:not(.jg-cartas--tema) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); } .jg-cartas--tema { gap: var(--s2); } .jg-cab h2 { font-size: 21px; } .jg-cab :global(.jg-cab__g) { display: none; } .jg-ir { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); } .jg-ir .jg-ir__m { grid-column: span 2; } }
 </style>

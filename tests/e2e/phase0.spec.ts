@@ -228,5 +228,5 @@ test('games: a full game ends with a score and saves the record', async ({ page 
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('mag:v1:juegos') ?? '{}').extremo ?? 0);
   expect(saved).toBe(n);
   await page.goto('/juegos/');
-  if (n > 0) await expect(page.locator('[data-mejor="extremo"]')).toContainText(`Récord ${n}`);
+  if (n > 0) await expect(page.locator('[data-mejor="extremo"]').first()).toContainText(`Récord ${n}`);
 });
