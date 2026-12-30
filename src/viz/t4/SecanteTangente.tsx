@@ -107,10 +107,6 @@ export default function SecanteTangente({ initial, controlled, onChange, compact
           {[0, 2, 4, 6].map((y) => <line key={`gy${y}`} x1={sx(X0)} x2={sx(X1)} y1={sy(y)} y2={sy(y)} className="viz-grid" />)}
           <line x1={sx(X0)} x2={sx(X1)} y1={sy(0)} y2={sy(0)} className="viz-axis" />
           <line x1={sx(0)} x2={sx(0)} y1={sy(Y0)} y2={sy(Y1)} className="viz-axis" />
-          {[1, 2].map((x) => <text key={`lx${x}`} x={sx(x)} y={sy(0) + 16} className="viz-label" textAnchor="middle">{x}</text>)}
-          {[2, 4, 6].map((y) => <text key={`ly${y}`} x={sx(0) - 8} y={sy(y) + 4} className="viz-label" textAnchor="end">{y}</text>)}
-          <text x={sx(X1) - 4} y={sy(0) - 6} className="viz-label" textAnchor="end">x</text>
-          <text x={sx(0) + 6} y={sy(Y1) + 12} className="viz-label">y</text>
           <defs><clipPath id={`${id}-clip`}><rect x={pad} y={pad / 2} width={W - 2 * pad} height={Hh - 1.5 * pad} /></clipPath></defs>
           <g clipPath={`url(#${id}-clip)`}>
             {log.map((x, i) => { const l = lineThrough(slope(x), P, 1); return <line key={i} {...l} className="viz-secant viz-secant--ghost" />; })}
@@ -118,9 +114,15 @@ export default function SecanteTangente({ initial, controlled, onChange, compact
             {!near && <line {...sec} className="viz-secant" />}
             {(s.showTangent || near) && <line {...tan} className="viz-tangent" />}
           </g>
+          <g className="viz-halo">
+            {[1, 2].map((x) => <text key={`lx${x}`} x={sx(x)} y={sy(0) + 16} className="viz-label" textAnchor="middle">{x}</text>)}
+            {[2, 4, 6].map((y) => <text key={`ly${y}`} x={sx(0) - 8} y={sy(y) + 4} className="viz-label" textAnchor="end">{y}</text>)}
+            <text x={sx(X1) - 4} y={sy(0) - 6} className="viz-label" textAnchor="end">x</text>
+            <text x={sx(0) + 6} y={sy(Y1) + 12} className="viz-label">y</text>
+          </g>
           {/* P */}
           <circle cx={sx(P)} cy={sy(1)} r={5} className="viz-point" />
-          <text x={sx(P) - 10} y={sy(1) - 10} className="viz-label viz-label--strong" textAnchor="end">P=(1,1)</text>
+          <text x={sx(P) - 10} y={sy(1) - 10} className="viz-label viz-label--strong viz-halo" textAnchor="end">P=(1,1)</text>
           {/* Q handle: 44px hit area */}
           <g role="slider" tabIndex={0} aria-label="Punto Q sobre la curva" aria-valuemin={MIN} aria-valuemax={MAX} aria-valuenow={s.q}
             aria-valuetext={`x de Q = ${fmt(s.q, 2)}, pendiente de la secante ${fmt(m)}`} aria-describedby={`${id}-keys`}
@@ -128,7 +130,7 @@ export default function SecanteTangente({ initial, controlled, onChange, compact
             onPointerDown={(e) => { e.preventDefault(); dragging.current = true; box.current = null; (e.currentTarget as Element).setPointerCapture?.(e.pointerId); }}>
             <circle cx={sx(s.q)} cy={sy(f(s.q))} r={22} className="viz-handle__hit" />
             <circle cx={sx(s.q)} cy={sy(f(s.q))} r={8} className="viz-handle__dot" />
-            <text x={sx(s.q) + 12} y={sy(f(s.q)) - 10} className="viz-label viz-label--strong">Q</text>
+            <text x={sx(s.q) + 12} y={sy(f(s.q)) - 10} className="viz-label viz-label--strong viz-halo">Q</text>
           </g>
         </svg>
         <div className="explorable__readout readout" aria-hidden="true">
