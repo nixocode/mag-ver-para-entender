@@ -24,11 +24,17 @@ export const t1: Leccion[] = [
         ],
       },
       {
-        titulo: 'Factorización y fracciones', promesa: 'Factorizar es encontrar el rectángulo.',
+        titulo: 'Factorizar', promesa: 'Factorizar es encontrar el rectángulo.',
         items: [
           { k: 'caja', etiqueta: 'Regla', titulo: 'Orden para factorizar', t: ['1. Factor común.', '2. Diferencia de cuadrados: $a^2 - b^2 = (a - b)(a + b)$.', '3. Trinomio $x^2 + bx + c = (x + m)(x + n)$ con $mn = c$ y $m + n = b$ (método «× a c, + a b» para $ax^2 + bx + c$).'] },
           { k: 'viz', id: 'factorizar-area' },
           { k: 'ejemplo', desde: 'E1.3', titulo: 'Factorizar completamente', economica: false },
+        ],
+      },
+      {
+        titulo: 'Fracciones algebraicas', promesa: 'Factorizar arriba y abajo, y simplificar.',
+        items: [
+          { k: 'p', t: 'Factoriza el numerador y el denominador y simplifica los factores que se repiten. Los valores que anulan algún denominador quedan fuera del dominio, aunque su factor desaparezca.' },
           { k: 'ejemplo', desde: 'E1.4', titulo: 'Simplificar una fracción algebraica', economica: false },
           { k: 'adv', t: 'Solo se simplifican **factores**, nunca sumandos: $\\dfrac{x + 4}{8} \\neq \\dfrac{x + 1}{2}$.' },
         ],

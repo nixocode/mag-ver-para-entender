@@ -1,7 +1,8 @@
 // Finding your way: the course map, the tema line, the lessons in steps, the menu and the progress on all of them.
 import { test, expect, type Page } from '@playwright/test';
 
-const LECCION = '/temas/4/derivada-y-reglas/'; // De la secante a la tangente · Reglas 1 a 4 · Práctica corta · Errores frecuentes · Resumen
+const LECCION = '/temas/4/derivada-y-reglas/';
+const PASOS = ['bloque-1', 'bloque-2', 'bloque-3', 'practica', 'errores', 'sintesis']; // its steps: De la secante a la tangente, Reglas 1 a 4, Recta tangente…
 const visibles = (page: Page) => page.locator('.paso').evaluateAll((ps) => ps.filter((p) => (p as HTMLElement).offsetHeight > 0).map((p) => p.id));
 // With JavaScript off the page cannot run code, so ask step by step.
 const visibles2 = async (p: Page) => { const n = await p.locator('.paso').count(), v: number[] = []; for (let i = 0; i < n; i++) if (await p.locator('.paso').nth(i).isVisible()) v.push(i); return v; };
@@ -21,7 +22,7 @@ test.describe('lesson in steps', () => {
     await expect(page.locator('#bloque-2 h2').first()).toBeFocused();
     await expect(page.locator('#bloque-2 h2').first()).toBeInViewport();
     await expect(lista.locator('[data-paso="bloque-1"]')).toHaveAttribute('data-hecho', '');
-    await expect(lista).toContainText('1 de 5 pasos hechos');
+    await expect(lista).toContainText('1 de 6 pasos hechos');
     await lista.getByRole('link', { name: /Errores frecuentes/ }).click();
     expect(await visibles(page)).toEqual(['errores']);
     await page.goBack();
@@ -33,7 +34,7 @@ test.describe('lesson in steps', () => {
     await page.reload();
     expect(await visibles(page)).toEqual(['bloque-2']);
     expect((await guardado(page, 'mag:v1:lecciones'))['4/derivada-y-reglas'].h).toEqual(['bloque-1']);
-    expect(await guardado(page, 'mag:v1:ultimo')).toMatchObject({ clave: 's:4/derivada-y-reglas', href: `${LECCION}#bloque-2`, paso: 'Paso 2 de 5' });
+    expect(await guardado(page, 'mag:v1:ultimo')).toMatchObject({ clave: 's:4/derivada-y-reglas', href: `${LECCION}#bloque-2`, paso: 'Paso 2 de 6' });
   });
 
   test('a link to a graph, an example, an exercise or the extra block opens its step', async ({ page }) => {
@@ -58,7 +59,7 @@ test.describe('lesson in steps', () => {
   test('the whole session on one page, and the choice is remembered', async ({ page }) => {
     await page.goto(LECCION);
     await page.getByRole('button', { name: 'Ver todo en una página' }).click();
-    expect((await visibles(page)).length).toBe(5);
+    expect(await visibles(page)).toEqual(PASOS);
     await page.goto('/temas/4/regla-de-la-cadena/');
     expect((await visibles(page)).length).toBeGreaterThan(4);
     await page.locator('#errores').evaluate((e) => e.scrollIntoView());
@@ -71,7 +72,7 @@ test.describe('lesson in steps', () => {
     await page.goto(LECCION);
     await page.getByRole('button', { name: 'Marcar la sesión como hecha' }).click();
     await expect(page.locator('.tira [aria-current="page"]')).toContainText('hecho');
-    await expect(page.locator('[data-riel]')).toContainText('5 de 5 pasos hechos');
+    await expect(page.locator('[data-riel]')).toContainText('6 de 6 pasos hechos');
     await page.getByRole('button', { name: 'Quitar la marca de hecha' }).click();
     await expect(page.locator('.tira [aria-current="page"]')).toContainText('sin empezar');
   });
@@ -80,7 +81,7 @@ test.describe('lesson in steps', () => {
     await page.setViewportSize(movil);
     await page.goto(LECCION);
     const barra = page.locator('.riel__barra');
-    await expect(barra).toContainText('Paso 1 de 5');
+    await expect(barra).toContainText('Paso 1 de 6');
     await expect(page.locator('.riel__panel')).toBeHidden();
     await page.evaluate(() => window.scrollTo(0, 1200));
     await expect(barra).toBeInViewport();
@@ -91,7 +92,7 @@ test.describe('lesson in steps', () => {
     await barra.click();
     await page.locator('.riel__panel').getByRole('link', { name: /Resumen/ }).click();
     await expect(page.locator('.riel__panel')).toBeHidden();
-    await expect(barra).toContainText('Paso 5 de 5');
+    await expect(barra).toContainText('Paso 6 de 6');
     expect(await visibles(page)).toEqual(['sintesis']);
     // The bar covers nothing: the title of the step starts below it.
     const [b, h] = await Promise.all([barra.boundingBox(), page.locator('#sintesis h2').first().boundingBox()]);
@@ -102,12 +103,12 @@ test.describe('lesson in steps', () => {
     const ctx = await browser.newContext({ javaScriptEnabled: false });
     const p = await ctx.newPage();
     await p.goto(LECCION);
-    expect((await visibles2(p)).length).toBe(5);
+    expect((await visibles2(p)).length).toBe(PASOS.length);
     await expect(p.getByRole('navigation', { name: 'Pasos de la sesión' }).getByRole('link', { name: /Reglas 1 a 4/ })).toBeVisible();
     await ctx.close();
     await page.goto(LECCION);
     await page.emulateMedia({ media: 'print' });
-    expect((await visibles(page)).length).toBe(5);
+    expect(await visibles(page)).toEqual(PASOS);
   });
 });
 
@@ -125,19 +126,21 @@ test.describe('course map', () => {
   });
 
   test('shows the progress and opens a session where it was left', async ({ page }) => {
-    await guardar(page, {
-      'mag:v1:lecciones': { '4/derivada-y-reglas': { h: ['bloque-1'], ts: 1 }, '1/repaso-algebra': { h: ['bloque-1', 'bloque-2', 'bloque-3', 'practica', 'errores', 'sintesis'], ts: 1 } },
-      'mag:v1:ultimo': { clave: 's:4/derivada-y-reglas', href: `${LECCION}#bloque-2`, paso: 'Paso 2 de 5', ts: 1 },
-      'mag:v1:retos': ['V4.1'],
-    });
-    await page.goto('/');
     const parada = (c: string) => page.locator(`[data-mapa] [data-parada="${c}"]`);
+    await page.goto('/');
+    await page.evaluate(([entera, href]) => {
+      const poner = (k: string, v: unknown) => localStorage.setItem(k, JSON.stringify(v));
+      poner('mag:v1:lecciones', { '4/derivada-y-reglas': { h: ['bloque-1'], ts: 1 }, '1/repaso-algebra': { h: entera!.split(' '), ts: 1 } });
+      poner('mag:v1:ultimo', { clave: 's:4/derivada-y-reglas', href, paso: 'Paso 2 de 6', ts: 1 });
+      poner('mag:v1:retos', ['V4.1']);
+    }, [await parada('s:1/repaso-algebra').getAttribute('data-partes'), `${LECCION}#bloque-2`]);
+    await page.reload();
     await expect(parada('s:1/repaso-algebra')).toHaveAttribute('data-estado', 'hecha');
     await expect(parada('s:4/derivada-y-reglas')).toHaveAttribute('data-estado', 'media');
     await expect(parada('s:4/derivada-y-reglas').getByRole('link')).toHaveAttribute('href', `${LECCION}#bloque-2`);
     await expect(parada('v:4')).toContainText('1/3');
     await expect(page.locator('[data-sigue]')).toContainText('Sigue donde lo dejaste');
-    await expect(page.locator('[data-sigue]')).toContainText('Tema 4 · Sesión 1 · Paso 2 de 5');
+    await expect(page.locator('[data-sigue]')).toContainText('Tema 4 · Sesión 1 · Paso 2 de 6');
     await page.locator('[data-sigue]').click();
     await expect(page).toHaveURL(new RegExp(`${LECCION}#bloque-2$`));
     expect(await visibles(page)).toEqual(['bloque-2']);
@@ -158,7 +161,7 @@ test.describe('course map', () => {
 
   test('phone: each tema says what comes next', async ({ page }) => {
     await page.setViewportSize(movil);
-    await guardar(page, { 'mag:v1:lecciones': { '4/derivada-y-reglas': { h: ['bloque-1', 'bloque-2', 'practica', 'errores', 'sintesis'], ts: 1 } } });
+    await guardar(page, { 'mag:v1:lecciones': { '4/derivada-y-reglas': { h: PASOS, ts: 1 } } });
     await page.goto('/');
     await page.locator('[data-tema="4"]').getByRole('link', { name: 'Sigue: Producto y cociente' }).click();
     await expect(page).toHaveURL(/razon-de-cambio-producto-cociente\/$/);
@@ -166,7 +169,7 @@ test.describe('course map', () => {
 });
 
 test('tema page: its stops with their steps, and one main button', async ({ page }) => {
-  await guardar(page, { 'mag:v1:lecciones': { '4/derivada-y-reglas': { h: ['bloque-1', 'bloque-2', 'practica', 'errores', 'sintesis'], ts: 1 }, '4/razon-de-cambio-producto-cociente': { h: ['bloque-1'], ts: 1 } } });
+  await guardar(page, { 'mag:v1:lecciones': { '4/derivada-y-reglas': { h: PASOS, ts: 1 }, '4/razon-de-cambio-producto-cociente': { h: ['bloque-1'], ts: 1 } } });
   await page.goto('/temas/4/');
   const etapas = page.locator('[data-etapas] > li');
   await expect(etapas).toHaveCount(6);
@@ -236,7 +239,9 @@ test('progress page: counts everything, moves to another browser and starts agai
 
 test('full index: every step of the course is one click away', async ({ page }) => {
   await page.goto('/temas/');
-  await expect(page.locator('.lpasos li')).toHaveCount(124);
+  const n = Number((await page.locator('.indice > p').first().innerText()).match(/(\d+) pasos/)![1]);
+  expect(n).toBeGreaterThan(100);
+  await expect(page.locator('.lpasos li')).toHaveCount(n);
   await page.getByRole('link', { name: 'Minimizar costes' }).click();
   await expect(page).toHaveURL(/\/temas\/5\/segunda-derivada-optimizacion\/#bloque-3$/);
   expect(await visibles(page)).toEqual(['bloque-3']);

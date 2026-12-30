@@ -39,11 +39,17 @@ export const t3: Leccion[] = [
         ],
       },
       {
-        titulo: 'Límites laterales y límites infinitos', promesa: 'Cuando la izquierda y la derecha no se ponen de acuerdo.',
+        titulo: 'Límites laterales', promesa: 'Cuando la izquierda y la derecha no se ponen de acuerdo.',
         items: [
           { k: 'caja', etiqueta: 'Teorema', titulo: 'Existencia del límite', t: '$\\lim_{x \\to a} f(x)$ existe si y solo si existen los dos límites laterales y son iguales.' },
           { k: 'viz', id: 'limites-laterales' },
           { k: 'ejemplo', desde: 'E3.4', titulo: 'Límites laterales de una función a trozos', economica: false },
+        ],
+      },
+      {
+        titulo: 'Límites infinitos', promesa: 'La función crece sin tope cerca de un punto.',
+        items: [
+          { k: 'p', t: 'Si al acercarse a $a$ el denominador tiende a 0 y el numerador no, el cociente crece sin límite en valor absoluto: el resultado es $+\\infty$ o $-\\infty$ según el signo de cada lado, y la recta $x = a$ es una **asíntota vertical**.' },
           { k: 'viz', id: 'asintota-vertical' },
           { k: 'ejemplo', desde: 'E3.5', titulo: 'Límites infinitos y asíntota vertical', economica: false },
         ],
@@ -55,6 +61,12 @@ export const t3: Leccion[] = [
           { k: 'viz', id: 'terminos-dominantes' },
           { k: 'ejemplo', desde: 'E3.3', titulo: 'Tres límites al infinito', economica: false, otrasVias: [{ titulo: 'Dividir entre la mayor potencia', pasos: [{ expr: 'a) $\\dfrac{5x^2 - 3x}{2x^2 + 7} = \\dfrac{5 - 3/x}{2 + 7/x^2}$' }, { expr: '$\\to \\dfrac{5 - 0}{2 + 0} = \\dfrac{5}{2}$ ✓' }] }] },
           { k: 'ejemplo', desde: 'E3.9', titulo: 'Cuota de mercado a largo plazo' },
+        ],
+      },
+      {
+        titulo: 'El número e', promesa: 'El límite del interés compuesto cuando se capitaliza sin parar.',
+        items: [
+          { k: 'p', t: 'Si un capital se capitaliza $n$ veces al año a un tipo del 100 %, se multiplica por $\\left(1 + \\tfrac{1}{n}\\right)^n$. Al aumentar $n$ el resultado crece, pero no sin límite: $\\lim_{n \\to \\infty} \\left(1 + \\tfrac{1}{n}\\right)^n = e \\approx 2.718$.' },
           { k: 'viz', id: 'numero-e' },
         ],
       },

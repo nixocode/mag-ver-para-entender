@@ -30,11 +30,17 @@ export const t2: Leccion[] = [
         ],
       },
       {
-        titulo: 'Composición e inversa', promesa: 'Máquinas en serie y máquinas que deshacen.',
+        titulo: 'Composición', promesa: 'Dos máquinas en serie: el orden importa.',
         items: [
-          { k: 'caja', etiqueta: 'Definición', titulo: 'Composición e inversa', t: ['$(f \\circ g)(x) = f(g(x))$: primero $g$, después $f$. En general $f \\circ g \\neq g \\circ f$.', 'Si $f$ es inyectiva (prueba de la recta horizontal), su inversa $f^{-1}$ cumple $f(f^{-1}(x)) = x$. Se obtiene despejando $x$ en $y = f(x)$ e intercambiando.'] },
+          { k: 'caja', etiqueta: 'Definición', titulo: 'Composición', t: '$(f \\circ g)(x) = f(g(x))$: primero $g$, después $f$. En general $f \\circ g \\neq g \\circ f$.' },
           { k: 'viz', id: 'composicion-orden' },
           { k: 'ejemplo', desde: 'E2.4', titulo: 'Descuento y después IVA (o al revés)' },
+        ],
+      },
+      {
+        titulo: 'Función inversa', promesa: 'La máquina que deshace.',
+        items: [
+          { k: 'caja', etiqueta: 'Definición', titulo: 'Función inversa', t: 'Si $f$ es inyectiva (prueba de la recta horizontal), su inversa $f^{-1}$ cumple $f(f^{-1}(x)) = x$. Se obtiene despejando $x$ en $y = f(x)$ e intercambiando.' },
           { k: 'viz', id: 'inversa-espejo' },
           { k: 'ejemplo', desde: 'E2.5', titulo: 'Cálculo algebraico de la inversa', economica: false, otrasVias: [{ titulo: 'Reflexión gráfica', pasos: [{ expr: 'La gráfica de $f^{-1}$ es la reflexión de la de $f$ respecto a $y = x$' }, { expr: '$f(0) = -2/5$ ⇒ $f^{-1}(-2/5) = 0$ ✓' }] }] },
         ],

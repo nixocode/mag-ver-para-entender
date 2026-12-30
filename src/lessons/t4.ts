@@ -37,6 +37,12 @@ export const t4: Leccion[] = [
           { k: 'viz', id: 'derivada-como-funcion' },
           { k: 'ejemplo', desde: 'E4.1', titulo: 'Reglas 1 a 4 en un polinomio', economica: false },
           { k: 'ejemplo', desde: 'E4.2', titulo: 'Reescribir antes de derivar', economica: false, interpretacion: 'Raíces y fracciones se escriben primero como potencias de $x$: $\\sqrt{x} = x^{1/2}$ y $1/x^2 = x^{-2}$. Después basta la regla de la potencia.' },
+        ],
+      },
+      {
+        titulo: 'Recta tangente', promesa: 'Un punto de la curva y su pendiente.',
+        items: [
+          { k: 'p', t: 'La recta tangente a $f$ en $x = a$ pasa por el punto $(a, f(a))$ con pendiente $f\'(a)$: $y = f(a) + f\'(a)(x - a)$.' },
           { k: 'ejemplo', desde: 'E4.3', titulo: 'Recta tangente en un punto', economica: false },
           { k: 'adv', t: 'Para el punto de tangencia se usa $f(a)$, no $f\'(a)$. La derivada da la pendiente; la función da el punto.' },
         ],
@@ -86,12 +92,18 @@ export const t4: Leccion[] = [
     pregunta: '¿A qué ritmo cambia esta magnitud en este instante, y cómo derivo un producto o un cociente de funciones?',
     bloques: [
       {
-        titulo: 'La derivada como razón de cambio', promesa: 'Marginal, incremento y porcentaje.',
+        titulo: 'La derivada como razón de cambio', promesa: 'El coste marginal estima lo que cuesta una unidad más.',
         items: [
-          { k: 'caja', etiqueta: 'Definición', titulo: 'Razones de cambio', t: ['Razón de cambio promedio en $[x, x + h]$: $\\dfrac{f(x+h) - f(x)}{h}$. Instantánea: $f\'(x)$.', 'Relativa: $f\'(x)/f(x)$. Porcentual: $100 \\cdot f\'(x)/f(x)$ %.'] },
+          { k: 'caja', etiqueta: 'Definición', titulo: 'Razón de cambio', t: ['Razón de cambio promedio en $[x, x + h]$: $\\dfrac{f(x+h) - f(x)}{h}$. Instantánea: $f\'(x)$.'] },
           { k: 'ejemplo', desde: 'E4.7', titulo: 'Coste marginal' },
           { k: 'viz', id: 'marginal-vs-incremento' },
           { k: 'ejemplo', desde: 'E4.9', titulo: 'Estimar un incremento con la derivada', interpretacion: 'El coste marginal (16 €) es una estimación excelente del coste real de la unidad 31 (16.31 €). Por eso, en la práctica, «coste marginal» y «coste de una unidad más» se usan casi como sinónimos.' },
+        ],
+      },
+      {
+        titulo: 'Cambio relativo y porcentual', promesa: 'El cambio comparado con el valor de la función.',
+        items: [
+          { k: 'caja', etiqueta: 'Definición', titulo: 'Relativa y porcentual', t: 'Razón de cambio relativa: $\\dfrac{f\'(x)}{f(x)}$. Porcentual: $100 \\cdot \\dfrac{f\'(x)}{f(x)}$ %.' },
           { k: 'ejemplo', desde: 'E4.10', titulo: 'Razón de cambio relativa y porcentual', economica: false },
         ],
       },

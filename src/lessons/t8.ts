@@ -71,11 +71,16 @@ export const t8: Leccion[] = [
         ],
       },
       {
-        titulo: 'Determinantes', promesa: 'Un número que mide área y decide si la solución es única.',
+        titulo: 'Determinantes', promesa: 'Un número que mide área.',
         items: [
           { k: 'caja', etiqueta: 'Fórmulas', t: ['2×2: $\\begin{vmatrix} a & b \\\\ c & d \\end{vmatrix} = ad - bc$.', '3×3: regla de Sarrus (tres diagonales hacia abajo menos tres hacia arriba) o desarrollo por cofactores.', '**Propiedad:** $|A| = 0$ ⇔ filas dependientes ⇔ $A$ no es invertible.'] },
           { k: 'viz', id: 'determinante-area' },
           { k: 'ejemplo2', titulo: 'Un determinante 3×3 por Sarrus', enunciado: 'Calcula $\\begin{vmatrix} 2 & 1 & 3 \\\\ 0 & -1 & 4 \\\\ 1 & 2 & 0 \\end{vmatrix}$.', pasos: [{ expr: 'Diagonales hacia abajo: $2(-1)(0) + 1 \\cdot 4 \\cdot 1 + 3 \\cdot 0 \\cdot 2 = 0 + 4 + 0 = 4$' }, { expr: 'Diagonales hacia arriba: $3(-1)(1) + 2 \\cdot 4 \\cdot 2 + 1 \\cdot 0 \\cdot 0 = -3 + 16 + 0 = 13$' }, { expr: '$|A| = 4 - 13 = -9$' }], resultado: '$|A| = -9$', economica: false, interpretacion: 'Como $|A| \\neq 0$, la matriz es invertible. En 2×2, el determinante de las columnas $(3, 1)$ y $(1, 2)$ es 5: el área de su paralelogramo.', verify: ['T8.EJ6p', 'T8.EJ6a', 'T8.EJ6b'] },
+        ],
+      },
+      {
+        titulo: 'Determinante y solución única', promesa: 'Saber si hay una sola solución sin resolver el sistema.',
+        items: [
           { k: 'caja', etiqueta: 'Teorema', titulo: 'Determinante y solución única', t: ['Si $A$ es cuadrada y $\\det(A) \\neq 0$, el sistema $Ax = b$ tiene **solución única** (y $A$ tiene inversa).', 'Si $\\det(A) = 0$, el sistema **no tiene solución o tiene infinitas**: hay que resolverlo por Gauss-Jordan para saber cuál de los dos casos es.'] },
           { k: 'ejemplo2', titulo: '¿Tiene solución única?', enunciado: 'Sin resolverlo, decide si el sistema $x + y + z = 6$; $2x - y + z = 3$; $x + 2y - z = 2$ tiene solución única.', planteamiento: 'Basta con calcular $\\det(A)$ de la matriz de coeficientes.', pasos: [{ expr: '$\\det(A) = 1\\begin{vmatrix} -1 & 1 \\\\ 2 & -1 \\end{vmatrix} - 1\\begin{vmatrix} 2 & 1 \\\\ 1 & -1 \\end{vmatrix} + 1\\begin{vmatrix} 2 & -1 \\\\ 1 & 2 \\end{vmatrix}$', why: 'Desarrollo por cofactores de la primera fila, con signos $+, -, +$.' }, { expr: '$= 1(1 - 2) - 1(-2 - 1) + 1(4 + 1) = -1 + 3 + 5 = 7$' }, { expr: 'Comprobación por Sarrus: $(1 + 1 + 4) - (-1 + 2 - 2) = 6 - (-1) = 7$ ✓' }], resultado: '$\\det(A) = 7 \\neq 0$: solución única', economica: false, interpretacion: 'Todavía no sabemos cuál es la solución, pero sí que existe y es única. En la Sesión 3 la calcularemos de tres formas.', verify: ['L8.S2.det'] },
         ],

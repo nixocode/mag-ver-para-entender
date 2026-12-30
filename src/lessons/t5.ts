@@ -138,10 +138,15 @@ export const t5: Leccion[] = [
         ],
       },
       {
-        titulo: 'Maximizar ingresos y beneficio', promesa: 'El ingreso como área, y el principio IM = CM.',
+        titulo: 'Maximizar ingresos', promesa: 'El ingreso como área de un rectángulo.',
         items: [
           { k: 'viz', id: 'ingreso-rectangulo' },
           { k: 'ejemplo', desde: 'E5.7', titulo: 'Maximización del ingreso con una cuota variable' },
+        ],
+      },
+      {
+        titulo: 'Maximizar el beneficio', promesa: 'Ingreso marginal igual a coste marginal.',
+        items: [
           { k: 'caja', etiqueta: 'Principio económico', titulo: 'IM = CM', t: 'El beneficio $B = r - c$ es máximo donde $B\'(q) = 0$, es decir, donde el ingreso marginal iguala al coste marginal: $r\'(q) = c\'(q)$ (con $B\'\' < 0$).' },
           { k: 'viz', id: 'im-igual-cm' },
           { k: 'ejemplo', desde: 'E5.9', titulo: 'Beneficio máximo de un monopolista', otrasVias: [{ titulo: 'IM = CM', pasos: [{ expr: '$r = 180q - 3q^2 \\Rightarrow IM = 180 - 6q$' }, { expr: '$CM = 2q + 20$' }, { expr: '$180 - 6q = 2q + 20 \\Rightarrow q = 20$ ✓' }] }] },

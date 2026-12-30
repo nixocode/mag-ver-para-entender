@@ -84,6 +84,11 @@ export const t6: Leccion[] = [
           { k: 'viz', id: 'riemann' },
           { k: 'caja', etiqueta: 'Teorema', titulo: 'Fundamental del cálculo', t: 'Si $f$ es continua en $[a, b]$ y $F$ es una antiderivada de $f$: $\\displaystyle\\int_a^b f(x)\\,dx = F(b) - F(a)$.' },
           { k: 'viz', id: 'teorema-fundamental' },
+        ],
+      },
+      {
+        titulo: 'Calcular integrales definidas', promesa: 'Antiderivada, límites y resta.',
+        items: [
           { k: 'ejemplo', desde: 'E6.8', titulo: 'Una integral definida', economica: false },
           { k: 'ejemplo', desde: 'E6.9', titulo: 'Integral definida con sustitución', economica: false },
           { k: 'ejemplo', desde: 'E6.17', titulo: 'Cambiar los límites o volver a x', economica: false },
@@ -120,11 +125,16 @@ export const t6: Leccion[] = [
     pregunta: '¿Cómo se calcula un área (o un excedente) con integrales sin que lo que queda bajo el eje reste?',
     bloques: [
       {
-        titulo: 'Áreas', promesa: 'Revisar el signo y partir en tramos.',
+        titulo: 'Área bajo una curva', promesa: 'Revisar el signo y partir en tramos.',
         items: [
           { k: 'caja', etiqueta: 'Regla', titulo: 'Área bajo una curva', t: ['1. Halla dónde $f$ corta el eje en $[a, b]$.', '2. Integra en cada tramo.', '3. Suma los **valores absolutos**.'] },
           { k: 'viz', id: 'area-con-signo' },
           { k: 'ejemplo', desde: 'E6.10', titulo: 'Área con un tramo bajo el eje', economica: false },
+        ],
+      },
+      {
+        titulo: 'Área entre dos curvas', promesa: 'La de arriba menos la de abajo.',
+        items: [
           { k: 'caja', etiqueta: 'Regla', titulo: 'Área entre curvas', t: '$A = \\int_a^b [\\text{superior} - \\text{inferior}]\\,dx$, con $a$ y $b$ los puntos de corte.' },
           { k: 'viz', id: 'area-entre-curvas' },
           { k: 'ejemplo', desde: 'E6.11', titulo: 'Área entre una parábola y una recta', economica: false },
