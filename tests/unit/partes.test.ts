@@ -123,6 +123,6 @@ describe('formulas in plain text', () => {
     for (const e of seed) for (const s of [e.enunciado, e.planteamiento, e.resultado, e.interpretacion ?? '', ...e.pistas.map((p) => p.texto), ...e.pasos.map((p) => p.expr), ...e.otrasVias.flatMap((o) => o.pasos.map((p) => p.expr))]) expect(mathHtml(s).replace(/<[^>]*>/g, ''), `${e.id}: ${s}`).not.toMatch(/_\{|\^\{|\[\[|\]\]|[a-z]_[a-z]/);
   });
   it('lines do not break inside an interval, after a sign or before a unit', () => {
-    expect(unido('en (−∞, 3)')).toBe('en (−∞,\u00a03)'); expect(unido('3x − 5')).toBe('3x −\u00a05'); expect(unido('con x = −5')).toBe('con x\u00a0=\u00a0−5'); expect(unido('20 €')).toBe('20\u00a0€');
+    expect(unido('en (−∞, 3)')).toBe('en (−∞,\u00a03)'); expect(unido('3x − 5')).toBe('3x −\u00a05'); expect(unido('4x³ · 2x')).toBe('4x³\u00a0·\u00a02x'); expect(unido('Tema 4 · Sesión 2')).toBe('Tema 4 ·\u00a0Sesión 2'); expect(unido('con x = −5')).toBe('con x\u00a0=\u00a0−5'); expect(unido('20 €')).toBe('20\u00a0€');
   });
 });

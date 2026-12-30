@@ -40,9 +40,9 @@ function items(s: string): Item[] {
 
 /** Plain numbers ("1/2", "15/27"), "0/0", "k/0" and units ("€/mes", "km/h") stay on the line. */
 const apila = (a: string, b: string) => /[\p{L}√([]/u.test(a.replace(/^\(([\d.,/ ]+)\)$/, '$1') + b.replace(/^\(([\d.,/ ]+)\)$/, '$1')) && !/^(y\/o|km\/h|c\/u|\p{L}\/0|[TSPE]\d+\/.*)$/u.test(`${a}/${b}`);
-/** Where a line must not end: inside an interval or a short bracket, between f′ and (x), before € % and ✓, after an operator ("3x −" and then "5" reads as +5), and around the = of "x = 5". */
+/** Where a line must not end: inside an interval or a short bracket, between f′ and (x), before € % and ✓, after an operator ("3x −" and then "5" reads as +5), inside a product, and around the = of "x = 5". */
 export const unido = (t: string) => t.replace(/([([][^()[\]\s]{1,12}), ([^()[\]\s]{1,12}[)\]])/g, '$1,\u00a0$2').replace(/\([^()\n]{3,18}\)/g, (p) => (/ [+−·=<>≤≥] /.test(p) ? p.replace(/ /g, '\u00a0') : p))
-  .replace(/′\(/g, '′\u2060(').replace(/ (?=[€%✓]|MWh)/g, '\u00a0').replace(/ ([+−·=<>≤≥≈≠→⇒⟹]) (?=\S)/g, ' $1\u00a0')
+  .replace(/′\(/g, '′\u2060(').replace(/ (?=[€%✓]|MWh)/g, '\u00a0').replace(/ ([+−·=<>≤≥≈≠→⇒⟹]) (?=\S)/g, ' $1\u00a0').replace(/ ·\u00a0(?=[\d(√]|\p{L}{1,2}(?!\p{L}))/gu, '\u00a0·\u00a0')
   .replace(/((?:^|[\s(])[a-zA-Zλ][₀-₉]?(?:′*\u2060?\([^()\s]{1,6}\))?) ([=<>≤≥]\u00a0)/g, '$1\u00a0$2').replace(/^ (=\u00a0−?[\d.,]*\d(?![^\s.,;:?)]))/, '\u00a0$1');
 /** What touches a fraction, a root or a matrix without a plain space ("5√2", "= x/2") stays on its line, and so does (x + 1) next to (x + 2). */
 const une = (it: Item[]) => {
