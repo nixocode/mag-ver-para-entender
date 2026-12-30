@@ -74,9 +74,9 @@ const apoyaEn = temas.filter((t) => t.apoya.includes(n));
       </section>
       <section aria-labelledby="formulas">
         <h2 id="formulas">Fórmulas del tema</h2>
-        <div class="tabla-wrap" tabindex="0" role="group" aria-labelledby="formulas"><table class="formulas">
-          <thead><tr><th scope="col">Concepto</th><th scope="col">Fórmula</th><th scope="col">Dónde se explica</th></tr></thead>
-          <tbody>{formulas.map((f) => <tr><th scope="row" set:html={mathHtml(f.concepto)} /><td set:html={mathHtml(f.formula)} /><td><a href={leccionHref(f.l)}>{f.l.corto}</a></td></tr>)}</tbody>
+        <div class="tabla-wrap" tabindex="0" role="group" aria-labelledby="formulas"><table class="formulas" role="table">
+          <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Concepto</th><th scope="col" role="columnheader">Fórmula</th><th scope="col" role="columnheader">Dónde se explica</th></tr></thead>
+          <tbody role="rowgroup">{formulas.map((f) => <tr role="row"><th scope="row" role="rowheader" set:html={mathHtml(f.concepto)} /><td role="cell" set:html={mathHtml(f.formula)} /><td role="cell"><a href={leccionHref(f.l)}>{f.l.corto}</a></td></tr>)}</tbody>
         </table></div>
       </section>
       <section aria-labelledby="auto">
@@ -86,7 +86,7 @@ const apoyaEn = temas.filter((t) => t.apoya.includes(n));
       </section>
       <nav class="tema-nav ui" aria-label="Otros temas">
         {prev ? <a href={`/temas/${prev.n}/`}><span aria-hidden="true">←</span> Tema {prev.n} · {prev.titulo}</a> : <a href="/"><span aria-hidden="true">←</span> Mapa del curso</a>}
-        {next ? <a href={`/temas/${next.n}/`}>Tema {next.n} · {next.titulo} <span aria-hidden="true">→</span></a> : <a href="/examen/">Simulacro de examen <span aria-hidden="true">→</span></a>}
+        {next ? <a href={`/temas/${next.n}/`}>Tema {next.n} · {next.titulo} <span aria-hidden="true">→</span></a> : <a href="/examen/">Simulacros <span aria-hidden="true">→</span></a>}
       </nav>
     </div>
   </div>
@@ -146,5 +146,14 @@ const apoyaEn = temas.filter((t) => t.apoya.includes(n));
   .formulas { border-collapse: collapse; width: 100%; }
   .formulas th, .formulas td { text-align: left; padding: var(--s2) var(--s3) var(--s2) 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
   .formulas tbody th { font-weight: 600; }
+  /* On a phone: concept and lesson on one line, the formula below. The roles keep it a table for screen readers. */
+  @media (max-width: 640px) {
+    .formulas, .formulas tbody { display: block; }
+    .formulas thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .formulas tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s1) var(--s3); padding: var(--s3) 0; border-bottom: 1px solid var(--rule); }
+    .formulas th, .formulas td { padding: 0; border: 0; }
+    .formulas td:nth-of-type(1) { grid-row: 2; grid-column: 1 / -1; }
+    .formulas td:nth-of-type(2) { font: 14px/1.9 var(--font-sans); }
+  }
   .tema-nav { display: flex; justify-content: space-between; gap: var(--s4); flex-wrap: wrap; border-top: 1px solid var(--rule); padding-top: var(--s4); }
 </style>
