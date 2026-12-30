@@ -62,7 +62,10 @@ use.viz-halo { paint-order: normal; } /* the outline alone: the letters are draw
 
 /* Plot engine layers */
 .plot__panels { display: grid; gap: var(--s3); }
-@media (min-width: 900px) { .plot__panels--multi { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); } }
+@media (min-width: 900px) {
+  .plot__panels--multi { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+  .plot__panels--multi:has(> :nth-child(3)) { grid-template-columns: minmax(0, 480px); justify-content: center; } /* f, f′ and f″ one under the other: the same x lines up */
+}
 .plot__ptitle { margin: 0 0 var(--s1); color: var(--ink-2); font-size: 13px; font-weight: 600; }
 .viz-main { stroke: var(--ink); }
 .viz-deriv { stroke: var(--tema, var(--t4)); }
