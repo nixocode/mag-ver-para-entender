@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { pick, shuffle } from '@/games/gen';
 import { Teclado } from '@/components/respuesta/Teclado';
 import { CALMA, ERRORES, extras, ORDENES, SEGUNDOS, TABLEROS, type Ficha } from './catalogo';
@@ -22,7 +23,11 @@ function Paso({ g, i, hechas, avisa, sigue }: { g: Guiado; i: number; hechas: bo
   const c = useCasillas(linea ? valoresDe(linea).length : 0, caja, inf);
   const [fallos, setFallos] = useState(0), [malas, setMalas] = useState<number[]>([]), [marcas, setMarcas] = useState<boolean[] | undefined>(), [res, setRes] = useState<boolean | null>(null);
   const prueba = (ok: boolean) => { if (ok || fallos === 1) { setRes(ok); avisa(ok && fallos === 0); } else setFallos(1); };
-  const envia = c.envia((v) => { if (res !== null || !linea) return; const x = corrige(linea, v); setMarcas(x.casillas); prueba(x.ok); if (!x.ok && fallos === 0) requestAnimationFrame(() => c.foco(x.casillas.indexOf(false))); });
+  const envia = c.envia((v) => {
+    if (res !== null || !linea) return;
+    const x = corrige(linea, v); flushSync(() => { setMarcas(x.casillas); prueba(x.ok); });
+    if (!x.ok && fallos === 0) c.foco(x.casillas.indexOf(false)); // after the hint, so a phone ends at the box, and before anything else can be typed
+  });
   const op = 'opciones' in p ? p : null, fin = i + 1 === g.pasos.length;
   return (
     <form className="ep-form" ref={caja} onSubmit={envia} noValidate>

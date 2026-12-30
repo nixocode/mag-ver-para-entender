@@ -1,6 +1,6 @@
 // The answer pad of the exercises, the self-tests and the Gauss game, with mouse, keyboard and touch.
 import AxeBuilder from '@axe-core/playwright';
-import { test, expect, devices, type Page } from '@playwright/test';
+import { test, expect, devices, type Locator, type Page } from '@playwright/test';
 
 const abre = async (page: Page, id: string) => {
   await page.goto(`/ejercicios/${id}/`); await page.locator('astro-island:not([ssr]) article.ejercicio').waitFor();
@@ -33,6 +33,16 @@ test('interval: brackets and infinity are buttons', async ({ page }) => {
   await expect(ej.locator('.feedback')).toHaveText('✓ Lo que has rellenado está bien. Te falta 1 línea.'); // a line at a time is fine, and the next one is ready to write
   await expect(b.getByLabel('Extremo izquierdo')).toBeFocused(); await page.keyboard.type('-1'); await b.getByLabel('Extremo derecho').fill('3'); await comprueba(page); await expect(ej.locator('.feedback')).toContainText('✕ Tienes bien 1 de 2.');
   await b.getByRole('button', { name: /^Izquierda: abierto/ }).click(); await comprueba(page); await ok(page);
+});
+test('the focus moves with the tap: a moment later it would leave a box that is being filled in', async ({ page }) => {
+  // The click and the look at the focus are a single piece of work for the browser, so no frame fits in between.
+  const tras = (b: Locator) => b.evaluate(async (x: HTMLElement) => { (document.activeElement as HTMLElement | null)?.blur(); x.click(); await null; return document.activeElement?.getAttribute('aria-label'); });
+  const a = (await abre(page, 'E3.8')).getByRole('group', { name: 'a)', exact: true });
+  expect(await tras(a.getByRole('button', { name: 'Menos infinito' }))).toBe('Extremo derecho'); await page.keyboard.type('-3');
+  expect(await tras(a.getByRole('button', { name: /Añadir tramo/ }))).toBe('Extremo izquierdo del tramo 2');
+  await page.goto('/exam-prep/3/#jugar-paso'); const d = page.getByRole('dialog'); await expect(d.locator('.cas__i').first()).toBeEditable();
+  for (const c of await d.locator('.cas__i').all()) await c.fill('97');
+  expect(await tras(d.getByRole('button', { name: 'Comprobar' }))).toMatch(/^Casilla 1 de/); await expect(d.locator('.ep-fb--ko')).toContainText('Pista');
 });
 test('solutions, matrix and options', async ({ page }) => {
   let ej = await abre(page, 'E1.6'); await ej.getByLabel('x, casilla 1 de 2').pressSequentially('2'); await ej.getByLabel('x, casilla 2 de 2').pressSequentially('-1/3'); await comprueba(page); await ok(page); // in any order
