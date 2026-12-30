@@ -1,6 +1,7 @@
 ---
 import Base from '@/layouts/Base.astro';
 import { glosario } from '@/data/glosario';
+import { mathHtml } from '@/lib/math';
 const items = [...glosario].sort((a, b) => a.es.localeCompare(b.es, 'es'));
 ---
 <Base title="Glosario" description="Glosario español ↔ inglés de Matemáticas Aplicadas a la Gestión.">
@@ -11,7 +12,7 @@ const items = [...glosario].sort((a, b) => a.es.localeCompare(b.es, 'es'));
     <label class="ui glo__f">Filtrar <input type="search" data-f placeholder="p. ej. marginal" /></label>
     <div class="tw"><table class="glo__t">
       <thead><tr><th scope="col">Español</th><th scope="col">English</th><th scope="col">Nota</th></tr></thead>
-      <tbody>{items.map((g) => <tr><td>{g.es}</td><td lang="en">{g.en}</td><td class="mono">{g.nota}</td></tr>)}</tbody>
+      <tbody>{items.map((g) => <tr><td>{g.es}</td><td lang="en">{g.en}</td><td class="mono" set:html={mathHtml(g.nota)} /></tr>)}</tbody>
     </table></div>
     <p class="ui" data-vacio hidden>Ningún término coincide.</p>
   </div>

@@ -1,15 +1,17 @@
 import type { ReactNode } from 'react';
 import type { PlotConfig, P } from '../core/Plot';
 import { fmt } from '../core/Plot';
+import { F } from '../core/F';
 import { nice, num } from '../core/util';
 
 // ── leyes-exponentes ───────────────────────────────────────────────────────────────────
+const menos = (v: number) => String(v).replace('-', '−');
 const LEY: Record<string, { tex: (m: number, n: number) => string; res: (m: number, n: number) => string; regla: string; val: (a: number, m: number, n: number) => number }> = {
-  prod: { tex: (m, n) => `a^${m} · a^${n}`, res: (m, n) => `a^${m + n}`, regla: 'Producto: se suman los exponentes', val: (a, m, n) => a ** (m + n) },
-  coc: { tex: (m, n) => `a^${m} / a^${n}`, res: (m, n) => `a^${m - n}`, regla: 'Cociente: se restan los exponentes', val: (a, m, n) => a ** (m - n) },
-  pot: { tex: (m, n) => `(a^${m})^${n}`, res: (m, n) => `a^${m * n}`, regla: 'Potencia de potencia: se multiplican', val: (a, m, n) => a ** (m * n) },
-  neg: { tex: (_m, n) => `a^−${n}`, res: (_m, n) => `1/a^${n}`, regla: 'Exponente negativo: recíproco', val: (a, _m, n) => a ** -n },
-  frac: { tex: (m, n) => `a^(${m}/${n})`, res: (m, n) => `ⁿ√(a^${m}) con n = ${n}`, regla: 'Exponente fraccionario: raíz', val: (a, m, n) => a ** (m / n) },
+  prod: { tex: (m, n) => `a^{${m}} · a^{${n}}`, res: (m, n) => `a^{${m + n}}`, regla: 'Producto: se suman los exponentes', val: (a, m, n) => a ** (m + n) },
+  coc: { tex: (m, n) => `a^{${m}}/a^{${n}}`, res: (m, n) => `a^{${menos(m - n)}}`, regla: 'Cociente: se restan los exponentes', val: (a, m, n) => a ** (m - n) },
+  pot: { tex: (m, n) => `(a^{${m}})^{${n}}`, res: (m, n) => `a^{${m * n}}`, regla: 'Potencia de potencia: se multiplican', val: (a, m, n) => a ** (m * n) },
+  neg: { tex: (_m, n) => `a^{−${n}}`, res: (_m, n) => `1/a^{${n}}`, regla: 'Exponente negativo: recíproco', val: (a, _m, n) => a ** -n },
+  frac: { tex: (m, n) => `a^{${m}/${n}}`, res: (m, n) => (n === 1 ? `a^{${m}}` : `${['', '', '³', '⁴'][n - 1]}√(a^{${m}})`), regla: 'Exponente fraccionario: raíz', val: (a, m, n) => a ** (m / n) },
 };
 const leyes: PlotConfig = {
   id: 'leyes-exponentes', titulo: 'Potencias como bloques', tema: 1,
@@ -23,9 +25,9 @@ const leyes: PlotConfig = {
     if (p.ley === 'prod') vis = <><span className="lx-fila">{blocks(m, 'lx--a', 'm')}</span> · <span className="lx-fila">{blocks(n, 'lx--b', 'n')}</span> = <span className="lx-fila">{blocks(m, 'lx--a', 'r')}{blocks(n, 'lx--b', 's')}</span></>;
     else if (p.ley === 'coc') vis = <><span className="lx-fila">{blocks(m, 'lx--a', 'm')}</span> / <span className="lx-fila">{blocks(n, 'lx--b', 'n')}</span> → se tachan {Math.min(m, n)} → {m >= n ? <span className="lx-fila">{blocks(m - n, 'lx--a', 'r')}</span> : <>1 / <span className="lx-fila">{blocks(n - m, 'lx--b', 'r')}</span></>}</>;
     else if (p.ley === 'pot') vis = <>{Array.from({ length: n }, (_, g) => <span key={g} className="lx-fila lx-grupo">{blocks(m, g % 2 ? 'lx--b' : 'lx--a', `g${g}`)}</span>)} → {m * n} factores</>;
-    else if (p.ley === 'neg') vis = <>a^−{n} = 1 / <span className="lx-fila">{blocks(n, 'lx--b', 'n')}</span></>;
-    else vis = <>a^({m}/{n}) es el número cuya potencia {n}.ª es a^{m}</>;
-    return <div className="ui leyes"><p className="leyes__vis">{vis}</p><p><span className="chip">{k.regla}</span> {k.tex(m, n)} = <strong>{k.res(m, n)}</strong></p><p>Con a = 2: {fmt(k.val(2, m, n), 4)}</p></div>;
+    else if (p.ley === 'neg') vis = <><F s={`a^{−${n}} = 1 /`} /> <span className="lx-fila">{blocks(n, 'lx--b', 'n')}</span></>;
+    else vis = <F s={`a^{${m}/${n}} es el número cuya potencia ${n}.ª es a^{${m}}`} />;
+    return <div className="ui leyes"><p className="leyes__vis">{vis}</p><p><span className="chip">{k.regla}</span> <F s={k.tex(m, n)} /> = <strong><F s={k.res(m, n)} /></strong></p><p>Con a = 2: {fmt(k.val(2, m, n), 4)}</p></div>;
   },
   lectura: (p) => { const m = num(p, 'm'), n = num(p, 'n'); const k = LEY[p.ley as string]; return `${k.regla}: ${k.tex(m, n)} = ${k.res(m, n)}. Con a = 2 vale ${fmt(k.val(2, m, n), 4)}.`; },
 };
@@ -33,6 +35,7 @@ const leyes: PlotConfig = {
 // ── factorizar-area · x² + bx + c ──────────────────────────────────────────────────────
 function pares(b: number, c: number) {
   const out: { m: number; n: number; ok: boolean }[] = [];
+  if (c === 0) return [{ m: 0, n: b, ok: true }]; // x(x + b)
   for (let m = -Math.abs(c); m <= Math.abs(c); m++) { if (m === 0 || c % m !== 0) continue; const n = c / m; if (m <= n) out.push({ m, n, ok: m + n === b }); }
   return out;
 }
@@ -47,8 +50,8 @@ const factorizar: PlotConfig = {
     { t: 'text', at: () => [3, 3], text: () => 'x²', anchor: 'middle' },
     { t: 'text', at: (p) => { const s = pares(num(p, 'b'), num(p, 'c')).find((k) => k.ok); return [s ? (6 + s.m) / 2 : 3, -0.7]; }, text: (p) => { const s = pares(num(p, 'b'), num(p, 'c')).find((k) => k.ok); return s ? `x ${s.m < 0 ? '−' : '+'} ${Math.abs(s.m)}` : 'no se factoriza en ℤ'; }, anchor: 'middle', cls: 'accent' },
   ] }],
-  extra: (p) => { const b = num(p, 'b'), c = num(p, 'c'); const ps = pares(b, c); return <table className="mini-table"><caption className="ui">Parejas m·n = {c}: ¿cuál suma {b}?</caption><thead><tr><th scope="col">m</th><th scope="col">n</th><th scope="col">m + n</th></tr></thead><tbody>{ps.map((k, i) => <tr key={i} className={k.ok ? 'pos' : ''}><td>{k.m}</td><td>{k.n}</td><td>{k.m + k.n}{k.ok ? ' ✓' : ''}</td></tr>)}</tbody></table>; },
-  lectura: (p) => { const b = num(p, 'b'), c = num(p, 'c'); const s = pares(b, c).find((k) => k.ok); const sg = (v: number) => (v < 0 ? `− ${Math.abs(v)}` : `+ ${v}`); return s ? `x² ${sg(b)}x ${sg(c)} = (x ${sg(s.m)})(x ${sg(s.n)}), porque ${s.m}·${s.n} = ${c} y ${s.m} + ${s.n} = ${b}.` : `Ninguna pareja de enteros con producto ${c} suma ${b}: usa la fórmula cuadrática.`; },
+  extra: (p) => { const b = num(p, 'b'), c = num(p, 'c'); const ps = pares(b, c); return <table className="mini-table"><caption className="ui">Parejas m·n = {fmt(c)}: ¿cuál suma {fmt(b)}?</caption><thead><tr><th scope="col">m</th><th scope="col">n</th><th scope="col">m + n</th></tr></thead><tbody>{ps.map((k, i) => <tr key={i} className={k.ok ? 'pos' : ''}><td>{fmt(k.m)}</td><td>{fmt(k.n)}</td><td>{fmt(k.m + k.n)}{k.ok ? ' ✓' : ''}</td></tr>)}</tbody></table>; },
+  lectura: (p) => { const b = num(p, 'b'), c = num(p, 'c'); const s = pares(b, c).find((k) => k.ok); const sg = (v: number, x = '') => (v === 0 ? '' : ` ${v < 0 ? '−' : '+'} ${Math.abs(v) === 1 && x ? '' : Math.abs(v)}${x}`), pr = (v: number) => (v < 0 ? `(${fmt(v)})` : fmt(v)); const pol = `x²${sg(b, 'x')}${sg(c)}`; return !s ? `Ninguna pareja de enteros con producto ${fmt(c)} suma ${fmt(b)}: usa la fórmula cuadrática.` : c === 0 ? `Sin término independiente, x es factor común: ${pol} = x${b === 0 ? ' · x' : `(x${sg(b)})`}.` : `${pol} = (x${sg(s.m)})(x${sg(s.n)}), porque ${fmt(s.m)} · ${pr(s.n)} = ${fmt(c)} y ${fmt(s.m)} + ${pr(s.n)} = ${fmt(b)}.`; },
 };
 
 // ── desigualdad-espejo ─────────────────────────────────────────────────────────────────
@@ -56,7 +59,7 @@ const espejo: PlotConfig = {
   id: 'desigualdad-espejo', titulo: 'Por qué se da la vuelta la desigualdad', tema: 1,
   prueba: 'Coloca a < b y pulsa «× (−1)»: la recta se refleja en 0 y el orden se invierte.',
   params: [{ key: 'a', label: 'a', min: -5, max: 5, step: 0.5, init: 1 }, { key: 'b', label: 'b', min: -5, max: 5, step: 0.5, init: 3 }, { key: 'neg', label: '× (−1)', bool: true, init: false }],
-  panels: [{ title: 'Recta real', x: [-6, 6], y: [-1, 1], height: 150, layers: [
+  panels: [{ title: 'Recta real', x: [-6, 6], y: [-1, 1], height: 150, ejes: 'x', layers: [
     { t: 'point', at: (p) => [(p.neg ? -1 : 1) * num(p, 'a'), 0], cls: 'deriv', label: (p) => (p.neg ? '−a' : 'a') },
     { t: 'point', at: (p) => [(p.neg ? -1 : 1) * num(p, 'b'), 0], cls: 'accent', label: (p) => (p.neg ? '−b' : 'b') },
     { t: 'seg', seg: (p) => [num(p, 'a'), -0.4, -num(p, 'a'), -0.4], cls: 'muted', dash: true, arrow: true, when: (p) => !!p.neg },
@@ -98,7 +101,7 @@ const absol: PlotConfig = {
   id: 'valor-absoluto-distancia', titulo: '|x − a| ≤ d es un intervalo', tema: 1,
   prueba: 'Mueve la tolerancia d: el intervalo de pesos aceptables crece y se encoge alrededor de 500 g.',
   params: [{ key: 'd', label: 'tolerancia d (g)', min: 0.5, max: 10, step: 0.5, init: 4 }],
-  panels: [{ title: 'Llenado: |w − 500| ≤ d', x: [485, 515], y: [-1, 1], height: 150, layers: [
+  panels: [{ title: 'Llenado: |w − 500| ≤ d', x: [485, 515], y: [-1, 1], height: 150, ejes: 'x', layers: [
     { t: 'seg', seg: (p) => [500 - num(p, 'd'), 0, 500 + num(p, 'd'), 0], cls: 'good' },
     { t: 'point', at: (p) => [500 - num(p, 'd'), 0], cls: 'good', label: (p) => fmt(500 - num(p, 'd')) },
     { t: 'point', at: (p) => [500 + num(p, 'd'), 0], cls: 'good', label: (p) => fmt(500 + num(p, 'd')) },

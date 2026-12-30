@@ -1,6 +1,6 @@
 import type { PlotConfig, P } from '../core/Plot';
 import { fmt } from '../core/Plot';
-import { nice, num } from '../core/util';
+import { num } from '../core/util';
 
 // ── maquina-funcion ────────────────────────────────────────────────────────────────────
 const MQ: Record<string, { f: (x: number) => number; tex: string; guard: (x: number) => string | null; x: [number, number]; y: [number, number] }> = {
@@ -22,10 +22,10 @@ const maquina: PlotConfig = {
 };
 
 // ── funcion-a-trozos ───────────────────────────────────────────────────────────────────
-const TR: Record<string, { f: (x: number) => number; tex: string; x: [number, number]; y: [number, number]; xl: string; yl: string }> = {
-  envio: { f: (x) => (x < 30 ? 5 : x < 60 ? 2.5 : 0), tex: 'Envío: 5 € (< 30 €), 2.5 € (30–60 €), gratis (≥ 60 €)', x: [0, 90], y: [-1, 7], xl: 'compra (€)', yl: 'envío (€)' },
-  parking: { f: (h) => (h <= 0 ? 0 : h <= 1 ? 3 : 3 + 2 * Math.ceil(h - 1)), tex: 'Parking: 3 € la 1.ª hora, 2 € cada hora o fracción', x: [0, 6], y: [0, 15], xl: 'horas', yl: '€' },
-  luz: { f: (k) => (k <= 150 ? 0.12 * k : 18 + 0.18 * (k - 150)), tex: 'Tramos de luz: 0.12 €/kWh hasta 150, 0.18 € después', x: [0, 400], y: [0, 70], xl: 'kWh', yl: '€' },
+const TR: Record<string, { f: (x: number) => number; saltos: number[]; tex: string; x: [number, number]; y: [number, number]; xl: string; yl: string }> = {
+  envio: { f: (x) => (x < 30 ? 5 : x < 60 ? 2.5 : 0), saltos: [30, 60], tex: 'Envío: 5 € (< 30 €), 2.5 € (30–60 €), gratis (≥ 60 €)', x: [0, 90], y: [-1, 7], xl: 'compra (€)', yl: 'envío (€)' },
+  parking: { f: (h) => (h <= 0 ? 0 : h <= 1 ? 3 : 3 + 2 * Math.ceil(h - 1)), saltos: [0, 1, 2, 3, 4, 5], tex: 'Parking: 3 € la 1.ª hora, 2 € cada hora o fracción', x: [0, 6], y: [0, 15], xl: 'horas', yl: '€' },
+  luz: { f: (k) => (k <= 150 ? 0.12 * k : 18 + 0.18 * (k - 150)), saltos: [], tex: 'Tramos de luz: 0.12 €/kWh hasta 150, 0.18 € después', x: [0, 400], y: [0, 70], xl: 'kWh', yl: '€' },
 };
 const trozos: PlotConfig = {
   id: 'funcion-a-trozos', titulo: 'Tarifas por tramos', tema: 2,
@@ -34,7 +34,7 @@ const trozos: PlotConfig = {
   handles: [{ x: 'x', yOf: (p) => TR[p.fn as string].f(num(p, 'x')), label: 'Valor de x' }],
   panels: [{ title: (p) => TR[p.fn as string].tex, x: (p) => TR[p.fn as string].x, y: (p) => TR[p.fn as string].y, xLabel: 'x', layers: [
     { t: 'curve', f: (x, p) => TR[p.fn as string].f(x) },
-    { t: 'vline', x: () => 30, cls: 'accent', when: (p) => !!p.salta && p.fn === 'envio' }, { t: 'vline', x: () => 60, cls: 'accent', when: (p) => !!p.salta && p.fn === 'envio' },
+    ...[0, 1, 2, 3, 4, 5].map((i) => ({ t: 'vline' as const, x: (p: P) => TR[p.fn as string].saltos[i], cls: 'accent' as const, when: (p: P) => !!p.salta && i < TR[p.fn as string].saltos.length })),
   ] }],
   readouts: (p) => [{ k: 'G(x)', v: `${fmt(TR[p.fn as string].f(num(p, 'x')))} €`, accent: true }],
   lectura: (p) => { const k = TR[p.fn as string]; const x = num(p, 'x'); return `Con x = ${fmt(x)} la tarifa da ${fmt(k.f(x))} €. ${p.salta ? (p.fn === 'luz' ? 'Esta tarifa no salta: los tramos empalman (continua), solo cambia la pendiente.' : 'La gráfica salta en los cambios de tramo: es discontinua ahí.') : ''}`; },
@@ -72,7 +72,7 @@ const RV: Record<string, { ys: (x: number) => number[]; tex: string; esFuncion: 
 const rectaVertical: PlotConfig = {
   id: 'recta-vertical', titulo: '¿Es función? La prueba de la recta vertical', tema: 2,
   prueba: 'Arrastra la recta vertical: si en algún sitio corta dos veces, no es función.',
-  params: [{ key: 'fn', label: 'Curva', options: Object.entries(RV).map(([v, k]) => ({ v, label: k.tex })), init: 'par' }, { key: 'x', label: 'recta x =', min: -6, max: 8, step: 0.05, init: 2 }],
+  params: [{ key: 'fn', label: 'Curva', options: Object.entries(RV).map(([v, k]) => ({ v, label: k.tex })), init: 'par' }, { key: 'x', label: 'recta en x', min: -6, max: 8, step: 0.05, init: 2 }],
   handles: [{ x: 'x', yOf: () => 0, label: 'Recta vertical' }],
   panels: [{ title: (p) => RV[p.fn as string].tex, x: (p) => RV[p.fn as string].x, y: [-5, 5], layers: [
     { t: 'xcurve', g: (y, p) => (p.fn === 'par' ? 2 * y * y : p.fn === 'par2' ? y * y - 4 : NaN) },

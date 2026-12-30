@@ -69,7 +69,7 @@ const cadena: PlotConfig = {
     { key: 'x', label: 'x', min: -3, max: 3, step: 0.1, init: 1 },
     { key: 'olvido', label: 'Ver el error «olvidar du/dx»', bool: true, init: false },
   ],
-  panels: [{ title: 'Tres ruedas: x → u → y', x: [0, 3.2], y: [-1, 1.4], height: 230, layers: [
+  panels: [{ title: 'Tres ruedas: x → u → y', x: [0, 3.2], y: [-0.6, 1.4], height: 210, ejes: 'no', layers: [
     ...[0.5, 1.6, 2.7].map((cx, i) => ({ t: 'poly' as const, cls: (['muted', 'tema', 'accent'] as const)[i], fill: false, pts: () => Array.from({ length: 24 }, (_, k) => { const a = (k / 24) * 2 * Math.PI; const r = k % 2 ? 0.42 : 0.5; return [cx + r * Math.cos(a) * 0.55, 0.3 + r * Math.sin(a)] as [number, number]; }) })),
     ...[0.5, 1.6, 2.7].map((cx, i) => ({ t: 'seg' as const, cls: (['main', 'tema', 'accent'] as const)[i], seg: (p: P) => { const k = chF(p); const x = num(p, 'x'); const ang = [x, k.u(x), k.y(k.u(x))][i] * 0.6; return [cx, 0.3, cx + 0.27 * Math.cos(ang), 0.3 + 0.5 * Math.sin(ang)] as [number, number, number, number]; } })),
     { t: 'text', at: () => [0.5, -0.45], text: (p) => `x = ${fmt(num(p, 'x'))}`, anchor: 'middle' },

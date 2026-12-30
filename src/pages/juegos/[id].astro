@@ -7,6 +7,7 @@ import Limite from '@/games/Limite';
 import Area from '@/games/Area';
 import Mercado from '@/games/Mercado';
 import Gauss from '@/games/Gauss';
+import { mathHtml } from '@/lib/math';
 import '@/games/juegos.css';
 export function getStaticPaths() { return juegos.map((j) => ({ params: { id: j.id } })); }
 const j = juegos.find((x) => x.id === Astro.params.id)!;
@@ -20,7 +21,7 @@ const otros = juegos.filter((x) => x.id !== j.id);
     <p class="jg-pag__r">{j.resumen}</p>
     <details class="jg-como">
       <summary>Cómo se juega</summary>
-      <p>{j.como}</p>
+      <p set:html={mathHtml(j.como)} />
     </details>
     <div class="jg-juego">
       {j.id === 'derivada' && <Derivada client:load />}
