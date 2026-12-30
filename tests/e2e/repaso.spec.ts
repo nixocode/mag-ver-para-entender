@@ -1,4 +1,5 @@
 // The review guide (/repaso/) and the mock exams (/examen/).
+import AxeBuilder from '@axe-core/playwright';
 import { test, expect } from '@playwright/test';
 
 test.describe('/repaso', () => {
@@ -84,6 +85,39 @@ test.describe('/examen', () => {
     await page.goto('/');
     await expect(page.locator('[data-mapa] [data-parada="f:s2"]')).toHaveAttribute('data-estado', 'hecha');
     await expect(page.locator('[data-mapa] [data-parada="f:s1"]')).toHaveAttribute('data-estado', 'nada');
+  });
+
+  test('the boxes correct an exercise and give its points, which can still be changed', async ({ page }) => {
+    await page.goto('/examen/2/');
+    const e = page.locator('.sim__e').nth(10), pts = e.getByLabel(/^Puntos del ejercicio 11/), comprueba = () => e.getByRole('button', { name: 'Comprobar', exact: true }).click();
+    await e.getByText('Comprobar el ejercicio 11').click();
+    for (const [n, v] of [['det(A)', '7'], ['det(Ax)', '14'], ['det(Ay)', '21'], ['det(Az)', '28'], ['x', '2'], ['y', '3'], ['z', '5']]) await e.getByLabel(n, { exact: true }).fill(v);
+    await comprueba();
+    await expect(e.locator('.feedback')).toHaveText('✕ Tienes bien 2 de 3. Revisa lo que tiene ✗. 0,75 puntos.');
+    await expect(pts).toHaveValue('0.75');
+    expect((await new AxeBuilder({ page: page as never }).include('.sim__e:nth-child(11)').analyze()).violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? ''))).toEqual([]);
+    await e.getByLabel('z', { exact: true }).fill('4');
+    await comprueba();
+    await expect(e.locator('.feedback')).toHaveText('✓ ¡Correcto! 1 punto.');
+    await expect(pts).toHaveValue('1');
+    await page.reload();
+    await expect(pts).toHaveValue('1');
+    await pts.selectOption('0.5');
+    await expect(page.locator('[data-sim-pts]')).toHaveText('0,5');
+  });
+
+  test('every exercise of the mock exams takes its boxes on a phone', async ({ browser }) => {
+    const page = await (await browser.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true })).newPage();
+    for (const [n, total] of [[1, 10], [2, 12]]) {
+      await page.goto(`/examen/${n}/`);
+      for (let i = 1; i <= total; i++) await page.getByText(`Comprobar el ejercicio ${i}`, { exact: true }).tap();
+      await expect(page.locator('.sim__e .partes')).toHaveCount(total);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+    }
+    await page.locator('.sim__e').last().locator('input').first().tap(); // the keypad of the site, not the one of the phone
+    await page.getByRole('group', { name: 'Teclado' }).getByRole('button', { name: '3', exact: true }).tap();
+    await expect(page.locator('.sim__e').last().locator('input').first()).toHaveValue('3');
+    await page.close();
   });
 
   test('the timer stays in view, pauses, survives a reload and starts again', async ({ page }) => {

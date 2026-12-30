@@ -336,7 +336,7 @@ const props = (id: string) => { const i = partes.findIndex((p) => p.id === id); 
 
   .pr-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); margin-bottom: var(--s4); }
   @media (min-width: 820px) { .pr-tools { position: sticky; top: calc(var(--pegado) + var(--s2)); z-index: 4; } .pr { scroll-margin-top: calc(var(--pegado) + 96px); } }
-  .pr-tools select { font: inherit; font-family: var(--font-sans); min-height: 40px; padding: 0 var(--s2); border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); color: var(--ink); }
+  .pr-tools select { max-width: 100%; font: inherit; font-family: var(--font-sans); min-height: 40px; padding: 0 var(--s2); border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); color: var(--ink); }
   .pr-tools__s { margin: 0; font-size: 14px; color: var(--good); }
   .pr-g { margin-top: var(--s5); }
   .pr-g h3 { display: flex; align-items: center; gap: var(--s2); }

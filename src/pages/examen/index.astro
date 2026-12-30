@@ -17,7 +17,7 @@ const pool = (await ejercicios()).map(aQuiz);
     <ul class="cond">{condiciones.map((c) => <li>{c}</li>)}</ul>
 
     <h2>En papel</h2>
-    <p>Los dos de la guía, con los mismos 90 minutos que el examen. Al terminar, puntúa cada ejercicio con los resultados.</p>
+    <p>Los dos de la guía, con los mismos 90 minutos que el examen. Al terminar, escribe tus resultados y la página los corrige.</p>
     <ol class="sims" style={colores(0)}>
       {simulacros.map((s, i) => {
         const p = final[i];
