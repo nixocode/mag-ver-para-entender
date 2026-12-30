@@ -1,14 +1,14 @@
 ---
-// One step of a session. The page holds all of them; src/lib/pasos.ts shows one at a time.
+// One step of a page. The page holds all of them; src/lib/pasos.ts shows one at a time.
 import { mathHtml } from '@/lib/math';
 import type { Parada, Paso } from '@/lib/ruta';
-interface Props { paso: Paso; i: number; total: number; ant?: Paso; sig?: Paso; fin?: Parada }
-const { paso, i, total, ant, sig, fin } = Astro.props;
+interface Props { paso: Paso; i: number; total: number; ant?: Paso; sig?: Paso; fin?: Parada; unidad?: string }
+const { paso, i, total, ant, sig, fin, unidad = 'Paso' } = Astro.props;
 ---
 <section class="paso" id={paso.id} aria-labelledby={`${paso.id}-h`}>
   <div class="paso__in">
     <header class="paso__cab">
-      <p class="paso__n ui">Paso {i + 1} de {total}</p>
+      <p class="paso__n ui">{unidad} {i + 1} de {total}</p>
       <h2 id={`${paso.id}-h`} tabindex="-1" set:html={mathHtml(paso.titulo)} />
       {paso.promesa && <p class="paso__promesa" set:html={mathHtml(paso.promesa)} />}
       {paso.partes.length > 2 && (

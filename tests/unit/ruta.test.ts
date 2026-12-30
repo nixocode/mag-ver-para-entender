@@ -11,7 +11,8 @@ import { lecciones, leccionHref } from '@/lessons';
 import * as A from '@/lib/avance';
 import { borrar, exportar, importar, juntar } from '@/lib/copia';
 import { guardar } from '@/lib/progress';
-import { ejerciciosDe, lineaDe, lugar, pasosDe, plano, siguienteDe } from '@/lib/ruta';
+import { K_REPASO, cambiarRepaso, leerRepaso, notaDe, textoNota } from '@/lib/repaso';
+import { ejerciciosDe, final, lineaDe, lugar, pasosDe, plano, siguienteDe } from '@/lib/ruta';
 
 const banco = (YAML.parse(readFileSync('content-src/seed/ejercicios_seed.yaml', 'utf8')) as unknown[]).map((e) => Ejercicio.parse(expand(e as never)));
 const lineas = temas.map((t) => lineaDe(t.n, banco));
@@ -34,7 +35,8 @@ describe('route', () => {
   it('leads from the first stop to the last one without skipping any', () => {
     const visto = [paradas[0].clave];
     for (let p = siguienteDe(lineas, visto[0]); p; p = siguienteDe(lineas, p.clave)) visto.push(p.clave);
-    expect(visto).toEqual(paradas.map((p) => p.clave));
+    expect(visto).toEqual([...paradas, ...final].map((p) => p.clave));
+    expect(visto.slice(-4)).toEqual(['x:8', 'f:s1', 'f:s2', 'x:mezcla']);
   });
   it('shows every exercise of the bank in the list of its tema', () => {
     expect(temas.flatMap((t) => ejerciciosDe(t.n, banco)).length).toBe(banco.length);
@@ -57,10 +59,10 @@ describe('route', () => {
 
 describe('menu', () => {
   it('has one section for every page of the site that needs one', () => {
-    const de = { Mapa: ['/', '/temas/', ...paradas.filter((p) => p.sesion).map((p) => p.href)], Practicar: ['/juegos/', '/juegos/gauss/', '/visuales/', '/visuales/3/', '/ejercicios/', '/ejercicios/E4.6/', '/ejercicios/tema/4/', '/imprimir/2/'], 'Exam prep': ['/exam-prep/', '/exam-prep/7/', '/repaso/', '/examen/'], 'Fórmulas': ['/formulario/', '/metodo/', '/glosario/'] };
+    const de = { Mapa: ['/', '/temas/', ...paradas.filter((p) => p.sesion).map((p) => p.href)], Practicar: ['/juegos/', '/juegos/gauss/', '/visuales/', '/visuales/3/', '/ejercicios/', '/ejercicios/E4.6/', '/ejercicios/tema/4/', '/imprimir/2/'], 'Exam prep': ['/exam-prep/', '/exam-prep/7/', '/repaso/', '/examen/', '/examen/2/'], 'Fórmulas': ['/formulario/', '/metodo/', '/glosario/'] };
     for (const [t, hs] of Object.entries(de)) for (const h of hs) expect(seccionDe(h)?.t, h).toBe(t);
     for (const h of ['/buscar/', '/progreso/', '/acerca/']) expect(seccionDe(h), h).toBeUndefined();
-    expect([pestanaDe('/juegos/gauss/')?.t, pestanaDe('/examen/')?.t, pestanaDe('/glosario/')?.t, pestanaDe('/')]).toEqual(['Juegos', 'Simulacro', 'Glosario', undefined]);
+    expect([pestanaDe('/juegos/gauss/')?.t, pestanaDe('/examen/2/')?.t, pestanaDe('/glosario/')?.t, pestanaDe('/')]).toEqual(['Juegos', 'Simulacros', 'Glosario', undefined]);
   });
 });
 
@@ -86,6 +88,18 @@ describe('progress', () => {
     guardar('E4.2', { estado: 'en-papel', pistasUsadas: 1, intentos: 0, ts: 0 });
     const n = (clave: string) => { const p = paradas.find((x) => x.clave === clave)!; return A.avanceDe(A.foto(), clave, p.partes, p.min).n; };
     expect([n('v:4'), n('e:4'), n('v:5'), n('e:5')]).toEqual([1, 1, 0, 0]);
+  });
+  it('counts the scored exercises of a mock exam and gives its grade', () => {
+    const s2 = final[1], n = () => A.avanceDe(A.foto(), s2.clave, s2.partes);
+    expect(textoNota(leerRepaso().sim.s2, 12, 10 / 12)).toBeUndefined();
+    cambiarRepaso((r) => { r.sim.s2 = { 1: '1', 2: '0.5', 3: '' }; });
+    expect(n()).toEqual({ n: 2, total: 12, estado: 'media' });
+    expect(textoNota(leerRepaso().sim.s2, 12, 10 / 12)).toBe('2 de 12 corregidos');
+    cambiarRepaso((r) => { r.sim.s2 = Object.fromEntries(s2.partes.map((p, i) => [p, i < 9 ? '1' : '0'])); r.dias.push(3); });
+    expect(n().estado).toBe('hecha');
+    expect(notaDe(leerRepaso().sim.s2, 12, 10 / 12)).toEqual({ puntos: 9, hechos: 12, nota: 7.5 });
+    expect(leerRepaso().dias).toEqual([3]);
+    for (const roto of ['{broken', 'null', '[]', '{"dias":"x","bit":{},"sim":4}']) { localStorage.setItem(K_REPASO, roto); expect(leerRepaso(), roto).toEqual({ dias: [], bit: [], sim: {} }); }
   });
   it('survives a broken or blocked storage', () => {
     for (const k of [A.K_LECCIONES, A.K_ULTIMO, A.K_RETOS]) localStorage.setItem(k, '{broken');

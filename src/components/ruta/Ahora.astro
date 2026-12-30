@@ -7,7 +7,8 @@ import type { Linea } from '@/lib/ruta';
 interface Props { lineas: Linea[] }
 const primera = Astro.props.lineas[0].paradas[0];
 const nombres = Object.fromEntries(Astro.props.lineas.map((l) => [`T${l.tema.n}`, l.tema.n]));
-const temasDe = (s: string) => (/ a /.test(s) ? [] : [...s.matchAll(/T([1-8])/g)].map((m) => nombres[`T${m[1]}`]));
+/** Lines of the map that the plan touches on a day: its temas, or the exam line on the days of a mock exam or the exam itself. */
+const lineasDe = (d: (typeof dias)[number]) => (d.href?.startsWith('/examen/') || d.temas === 'Examen' ? ['final'] : / a /.test(d.temas) ? [] : [...d.temas.matchAll(/T([1-8])/g)].map((m) => nombres[`T${m[1]}`]));
 const fechas = [course.examenFinal, course.revaluacion].map((f) => ({ dia: f.fecha.slice(0, 10), hora: f.fecha.slice(11, 16) }));
 const largo = (d: string) => new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`));
 ---
@@ -20,7 +21,7 @@ const largo = (d: string) => new Intl.DateTimeFormat('es-ES', { weekday: 'long',
   </a>
   {dias.map((d) => {
     const contenido = <><span class="ahora__e">Hoy en tu plan · {d.dia}</span><strong>{d.que === 'Nada' ? 'Descanso' : d.que}</strong><span class="ahora__d">{d.que === 'Nada' ? 'Hoy no toca nada' : d.temas.replace(/T(\d)/g, 'Tema $1')}</span></>;
-    const datos = { 'data-dia': d.fecha, 'data-hasta': d.hasta ?? d.fecha, 'data-temas': temasDe(d.temas).join(' '), hidden: true };
+    const datos = { 'data-dia': d.fecha, 'data-hasta': d.hasta ?? d.fecha, 'data-temas': lineasDe(d).join(' '), hidden: true };
     const href = d.href?.startsWith('#') ? `/exam-prep/${d.href}` : d.href;
     return href ? <a class="ahora__c" href={href} {...datos}>{contenido}<span class="ahora__ir" aria-hidden="true">→</span></a> : <a class="ahora__c" href="/exam-prep/#h-plan" {...datos}>{contenido}<span class="ahora__ir" aria-hidden="true">→</span></a>;
   })}

@@ -1,21 +1,21 @@
 ---
-// The steps of a session: a list that stays on the left on a computer, and a bar on top that opens it on a phone.
+// The steps of a page: a list that stays on the left on a computer, and a bar on top that opens it on a phone.
 // One piece of HTML for both, so there is a single list of steps. src/lib/pasos.ts moves it; without JavaScript it is a
 // plain index of the page.
 import { mathHtml } from '@/lib/math';
 import type { Paso } from '@/lib/ruta';
-interface Props { pasos: Paso[]; tema: number; sesion: number; nombre: string }
-const { pasos, tema, sesion, nombre } = Astro.props;
+interface Props { pasos: Paso[]; nombre: string; sub: string; etiqueta: string; unidad: string; cuenta: boolean }
+const { pasos, nombre, sub, etiqueta, unidad, cuenta } = Astro.props;
 ---
-<nav class="riel ui no-print" aria-label="Pasos de la sesión" data-riel>
+<nav class="riel ui no-print" aria-label={etiqueta} data-riel>
   <details class="riel__caja" open>
     <summary class="riel__barra">
       <span class="riel__segs" aria-hidden="true">{pasos.map(() => <span data-seg></span>)}</span>
-      <span class="riel__ahora"><span class="riel__num">Paso <span data-num>1</span> de {pasos.length}</span> <span class="riel__nombre" data-nombre set:html={mathHtml(pasos[0].titulo)} /></span>
+      <span class="riel__ahora"><span class="riel__num">{unidad} <span data-num>1</span> de {pasos.length}</span> <span class="riel__nombre" data-nombre set:html={mathHtml(pasos[0].titulo)} /></span>
       <span class="riel__flecha" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" /></svg></span>
     </summary>
     <div class="riel__panel">
-      <p class="riel__h"><span class="riel__sub">Tema {tema} · Sesión {sesion}</span> <strong>{nombre}</strong> <span class="riel__sub"><span data-hechos>0</span> de {pasos.length} pasos hechos</span></p>
+      <p class="riel__h"><span class="riel__sub">{sub}</span> <strong>{nombre}</strong> {cuenta && <span class="riel__sub"><span data-hechos>0</span> de {pasos.length} pasos hechos</span>}</p>
       <ol class="riel__pasos">
         {pasos.map((p, i) => (
           <li class="riel__paso" data-paso={p.id}>
@@ -33,7 +33,7 @@ const { pasos, tema, sesion, nombre } = Astro.props;
         ))}
       </ol>
       <div class="riel__pie" data-pie hidden>
-        <button type="button" data-marcar>Marcar la sesión como hecha</button>
+        {cuenta && <button type="button" data-marcar>Marcar la sesión como hecha</button>}
         <button type="button" data-vista>Ver todo en una página</button>
       </div>
     </div>

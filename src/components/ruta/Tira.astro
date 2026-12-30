@@ -2,13 +2,13 @@
 // The tema line. Base.astro puts it on top of every page that belongs to a tema, so the same bar always says which
 // tema this is, which stops it has, how far you are in each one and where you are now.
 import { ejercicios } from '@/lib/site';
-import { lineaDe } from '@/lib/ruta';
+import { colores, lineaDe } from '@/lib/ruta';
 import Parada from './Parada.astro';
 interface Props { tema: number; clave: string | null }
 const { tema: n, clave } = Astro.props;
 const l = lineaDe(n, await ejercicios());
 ---
-<nav class="tira ui no-print" aria-label={`Tema ${n}: ${l.tema.titulo}`} data-tira={clave} data-ruta={Astro.url.pathname.startsWith('/imprimir/') ? undefined : Astro.url.pathname.replace(/\/?$/, '/')} style={`--c: var(--t${n}); --tx: var(--t${n}-text); --tint: var(--t${n}-tint)`}>
+<nav class="tira ui no-print" aria-label={`Tema ${n}: ${l.tema.titulo}`} data-tira={clave} data-ruta={Astro.url.pathname.startsWith('/imprimir/') ? undefined : Astro.url.pathname.replace(/\/?$/, '/')} style={colores(n)}>
   <div class="container tira__fila">
     <a class="tira__tema" href={l.href}><span class="num" aria-hidden="true">{n}</span><span class="tira__t"><span class="sr-only">Tema {n}: </span>{l.tema.titulo}</span></a>
     <ol class="paradas">{l.paradas.map((p) => <Parada p={p} actual={p.clave === clave} />)}</ol>

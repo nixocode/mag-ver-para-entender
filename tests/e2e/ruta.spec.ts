@@ -122,7 +122,7 @@ test.describe('course map', () => {
     await expect(page.locator('[data-dia]:visible')).toContainText('Todas las reglas de derivación');
     await expect(page.locator('[data-examen]:visible')).toContainText('21 días para el examen');
     await expect(page.locator('[data-tema="4"]')).toContainText('Hoy');
-    await expect(page.locator('[data-mapa] [data-tema]')).toHaveCount(8);
+    await expect(page.locator('[data-mapa] [data-linea] h3 a')).toHaveText([/Números reales/, /Funciones y gráficas/, /Límites y continuidad/, /Diferenciación/, /Aplicaciones de la derivada/, /Cálculo integral/, /Funciones de varias variables/, /Sistemas matriciales/, 'Examen final']);
   });
 
   test('shows the progress and opens a session where it was left', async ({ page }) => {
@@ -200,7 +200,7 @@ test('the line of the tema is on each of its pages and fills up when an exercise
 });
 
 test('menu: four sections, tabs inside them, and the current one is marked', async ({ page }) => {
-  for (const [url, seccion, pestana] of [['/', 'Mapa', ''], ['/juegos/', 'Practicar', 'Juegos'], ['/examen/', 'Exam prep', 'Simulacro'], ['/repaso/', 'Exam prep', 'Repaso con IA'], ['/metodo/', 'Fórmulas', 'Método']]) {
+  for (const [url, seccion, pestana] of [['/', 'Mapa', ''], ['/juegos/', 'Practicar', 'Juegos'], ['/examen/', 'Exam prep', 'Simulacros'], ['/repaso/', 'Exam prep', 'Repaso con IA'], ['/metodo/', 'Fórmulas', 'Método']]) {
     await page.goto(url);
     const nav = page.getByRole('navigation', { name: 'Principal' });
     await expect(nav.getByRole('link')).toHaveText(['Mapa', 'Practicar', 'Exam prep', 'Fórmulas']);
@@ -211,7 +211,7 @@ test('menu: four sections, tabs inside them, and the current one is marked', asy
   await page.goto('/glosario/');
   await page.evaluate(() => window.scrollTo(0, 900));
   await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Exam prep' }).click(); // the tabs stay on top
-  await page.getByRole('navigation', { name: 'Exam prep', exact: true }).getByRole('link', { name: 'Simulacro' }).click();
+  await page.getByRole('navigation', { name: 'Exam prep', exact: true }).getByRole('link', { name: 'Simulacros' }).click();
   await expect(page).toHaveURL(/\/examen\/$/);
 });
 

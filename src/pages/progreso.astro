@@ -1,6 +1,7 @@
 ---
 import Base from '@/layouts/Base.astro';
-import { ruta, type Tipo } from '@/lib/ruta';
+import { simulacros } from '@/data/repaso';
+import { final, ruta, type Tipo } from '@/lib/ruta';
 const lineas = await ruta();
 const cols: { tipo: Tipo; t: string; corto: string }[] = [{ tipo: 'sesion', t: 'Pasos de las sesiones', corto: 'Pasos' }, { tipo: 'visuales', t: 'Retos visuales', corto: 'Visuales' }, { tipo: 'ejercicios', t: 'Ejercicios', corto: 'Ejercicios' }, { tipo: 'examprep', t: 'Juegos de Exam prep', corto: 'Exam prep' }];
 const datos = (l: (typeof lineas)[number], tipo: Tipo) => JSON.stringify(l.paradas.filter((p) => p.tipo === tipo).map((p) => [p.clave, p.partes, p.min ?? 0]));
@@ -22,6 +23,7 @@ const total = (l: (typeof lineas)[number], tipo: Tipo) => l.paradas.filter((p) =
       </tbody>
       <tfoot role="rowgroup"><tr role="row"><th scope="row" role="rowheader">Total</th>{cols.map((c) => <td role="cell" data-corto={c.corto}><strong data-total={c.tipo}>0</strong> de {lineas.reduce((s, l) => s + total(l, c.tipo), 0)}</td>)}</tr></tfoot>
     </table>
+    <p class="ui prog__sim">{simulacros.map((s, i) => <span><a href={final[i].href}>{s.titulo}</a>: <span data-sim={s.id} data-n={s.ejercicios.length} data-factor={s.factor}>sin hacer</span></span>)}</p>
 
     <h2 class="prog__copia">Copia de seguridad</h2>
     <p>Para pasarlo a otro dispositivo, exporta un archivo aquí e impórtalo allí. Al importar no se pierde nada de lo que ya tengas.</p>
@@ -42,6 +44,7 @@ const total = (l: (typeof lineas)[number], tipo: Tipo) => l.paradas.filter((p) =
 <script>
   import { alCambiar, foto, hechosDe } from '@/lib/avance';
   import { borrar, exportar, importar } from '@/lib/copia';
+  import { leerRepaso, textoNota } from '@/lib/repaso';
   const root = document.querySelector<HTMLElement>('.prog')!;
   const msg = root.querySelector<HTMLElement>('[data-msg]')!, txt = root.querySelector<HTMLTextAreaElement>('[data-txt]')!;
   const pintar = () => {
@@ -54,6 +57,8 @@ const total = (l: (typeof lineas)[number], tipo: Tipo) => l.paradas.filter((p) =
       totales[td.dataset.col!] = (totales[td.dataset.col!] ?? 0) + n;
     });
     root.querySelectorAll<HTMLElement>('[data-total]').forEach((t) => { t.textContent = String(totales[t.dataset.total!] ?? 0); });
+    const { sim } = leerRepaso();
+    root.querySelectorAll<HTMLElement>('[data-sim]').forEach((e) => { e.textContent = textoNota(sim[e.dataset.sim!], Number(e.dataset.n), Number(e.dataset.factor)) ?? 'sin hacer'; });
     if (document.activeElement !== txt) txt.value = exportar();
   };
   alCambiar(pintar);
@@ -75,6 +80,7 @@ const total = (l: (typeof lineas)[number], tipo: Tipo) => l.paradas.filter((p) =
   .prog { padding-block: var(--s5) var(--s6); max-width: 1000px; }
   .prog h1 { margin-bottom: var(--s2); }
   .prog__copia { margin-top: var(--s7); }
+  .prog__sim { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s6); margin: var(--s4) 0 0; max-width: none; color: var(--ink-2); }
   .prog__t { border-collapse: collapse; width: 100%; margin-block: var(--s3) 0; font-size: 15px; font-variant-numeric: tabular-nums; }
   .prog__t th, .prog__t td { text-align: left; padding: var(--s2) var(--s4) var(--s2) 0; border-bottom: 1px solid var(--rule); vertical-align: middle; }
   .prog__t thead th { font-size: 14px; font-weight: 600; color: var(--ink-2); }

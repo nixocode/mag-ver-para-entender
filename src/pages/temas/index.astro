@@ -5,7 +5,8 @@ import ListaPasos from '@/components/ruta/ListaPasos.astro';
 import { temas } from '@/config/course';
 import { leccionesDe, leccionHref, lecciones } from '@/lessons';
 import { mathHtml } from '@/lib/math';
-import { pasosDe, ruta } from '@/lib/ruta';
+import { colores, final, pasosDe, ruta } from '@/lib/ruta';
+import Icono from '@/components/ruta/Icono.astro';
 import { ejercicios } from '@/lib/site';
 const banco = await ejercicios(), lineas = await ruta();
 const total = lecciones.reduce((s, l) => s + pasosDe(l, banco).length, 0);
@@ -16,6 +17,7 @@ const total = lecciones.reduce((s, l) => s + pasosDe(l, banco).length, 0);
     <p>Ocho temas, {lecciones.length} sesiones y {total} pasos. Los que ya has hecho salen marcados. <a href="/">Volver al mapa</a></p>
     <nav class="saltos ui" aria-label="Ir a un tema">
       {temas.map((t) => <a href={`#tema-${t.n}`} style={`--c: var(--t${t.n}); --tx: var(--t${t.n}-text)`}><span class="num" aria-hidden="true">{t.n}</span><span><span class="sr-only">Tema {t.n}: </span>{t.titulo}</span></a>)}
+      <a href="#final" style={colores(0)}><span class="num" aria-hidden="true"><Icono tipo="examprep" class="indice__ic" /></span><span>Examen final</span></a>
     </nav>
     {lineas.map((l) => (
       <section id={`tema-${l.tema.n}`} aria-labelledby={`h-${l.tema.n}`} style={`--c: var(--t${l.tema.n}); --tx: var(--t${l.tema.n}-text)`}>
@@ -29,6 +31,10 @@ const total = lecciones.reduce((s, l) => s + pasosDe(l, banco).length, 0);
         <p class="ui indice__p">Practicar: {l.paradas.filter((p) => p.sesion === 0).map((p, i) => <>{i > 0 && ' · '}<a href={p.href}>{p.corto}</a></>)}</p>
       </section>
     ))}
+    <section id="final" aria-labelledby="h-final" style={colores(0)}>
+      <h2 id="h-final"><a href="/examen/"><span class="num" aria-hidden="true"><Icono tipo="examprep" class="indice__ic" /></span><span>Examen final</span></a></h2>
+      <p class="ui indice__p">{final.map((p, i) => <>{i > 0 && ' · '}<a href={p.href}>{p.corto}</a></>)} · <a href="/exam-prep/#h-plan">Plan día a día</a></p>
+    </section>
   </div>
 </Base>
 <script>
@@ -49,4 +55,5 @@ const total = lecciones.reduce((s, l) => s + pasosDe(l, banco).length, 0);
   .indice h3 a { color: var(--ink); text-decoration: none; }
   .indice__n { font-size: 14px; font-weight: 600; color: var(--tx); margin-right: var(--s1); }
   .indice__p { margin: var(--s3) 0 0; }
+  .indice :global(.indice__ic) { width: 18px; height: 18px; }
 </style>

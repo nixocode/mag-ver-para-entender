@@ -1,5 +1,6 @@
 ---
-// Icons of the three practice stops: a point on a curve (Visuales), a pencil (Ejercicios) and the flag at the end of the line (Exam prep).
+// Icons of the practice stops: a point on a curve (Visuales), a pencil (Ejercicios), the flag at the end of the line (Exam
+// prep) and a stopwatch (mock exams).
 import type { Tipo } from '@/lib/ruta';
 interface Props { tipo: Tipo; class?: string }
 const { tipo, class: cls } = Astro.props;
@@ -8,6 +9,7 @@ const trazos: Record<Tipo, string> = {
   visuales: '<path d="M3.5 19C8 19 9.5 5 20.5 5"/><circle cx="11.6" cy="12.4" r="3" fill="currentColor"/>',
   ejercicios: '<path d="M4 20l1.2-4.6L16 4.6a1.9 1.9 0 0 1 2.7 0l.7.7a1.9 1.9 0 0 1 0 2.7L8.6 18.8z"/><path d="M13.8 6.8l3.4 3.4"/>',
   examprep: '<path d="M6 21V4"/><path d="M6 4.5h12l-2.6 4 2.6 4H6z" fill="currentColor"/>',
+  simulacro: '<circle cx="12" cy="13.8" r="7.2"/><path d="M12 9.8v4l2.6 1.9M9.6 3.2h4.8M12 3.2v3.2"/>',
 };
 ---
 <svg class:list={['icono', cls]} viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={trazos[tipo]} />

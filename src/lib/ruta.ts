@@ -1,10 +1,12 @@
 // The course as a route. Every navigation piece is drawn from this model, so they always agree: the course map (home),
 // the tema line on top of each tema page, the tema page, the steps of a session and the "next stop" links.
-// Each tema has the same stops in the same order: its sessions, then Visuales, Ejercicios and Exam prep.
+// Each tema has the same stops in the same order: its sessions, then Visuales, Ejercicios and Exam prep. The course ends
+// with the stops that cover all of them: the two mock exams and the mixed game.
 // Build time only (it reads the content collection); the browser gets it as HTML and data attributes.
 import { temas, type TemaMeta } from '@/config/course';
 import { retosDe } from '@/config/retos';
 import type { EjercicioT } from '@/content/schemas';
+import { simulacros } from '@/data/repaso';
 import { DOMINADO, deTema } from '@/games/examprep/gen';
 import { ejemplosDe, leccionHref, leccionesDe } from '@/lessons';
 import type { Leccion } from '@/lessons/types';
@@ -14,10 +16,11 @@ import { ejercicios, gradable } from './site';
 /** Something to land on inside a step: a graph or a worked example. */
 export type Parte = { id: string; titulo: string; tipo: 'grafico' | 'ejemplo' };
 export type Paso = { id: string; titulo: string; promesa?: string; partes: Parte[] };
-export type Tipo = 'sesion' | 'visuales' | 'ejercicios' | 'examprep';
+export type Tipo = 'sesion' | 'visuales' | 'ejercicios' | 'examprep' | 'simulacro';
 export type Parada = {
-  /** `s:4/derivada-y-reglas`, `v:4`, `e:4` or `x:4`: what src/lib/avance.ts counts. */
+  /** `s:4/derivada-y-reglas`, `v:4`, `e:4`, `x:4` or `f:s1`: what src/lib/avance.ts counts. */
   clave: string;
+  /** `tema` is 0 in the stops that cover the whole course. */
   tipo: Tipo; tema: number; href: string;
   /** Session number; 0 in the practice stops. */
   sesion: number;
@@ -72,9 +75,18 @@ export async function ruta(): Promise<Linea[]> {
   return temas.map((t) => lineaDe(t.n, banco));
 }
 
-/** The stop that comes after `clave`, crossing into the next tema at the end of a line. */
+/** The end of the course: the two mock exams of the guide and the game with one question of each tema. */
+export const final: Parada[] = [
+  ...simulacros.map((s, i): Parada => ({ clave: `f:${s.id}`, tipo: 'simulacro', tema: 0, href: `/examen/${i + 1}/`, sesion: 0, corto: s.titulo, titulo: s.titulo, partes: s.ejercicios.map((e) => String(e.n)), unidad: 'ejercicios' })),
+  { clave: 'x:mezcla', tipo: 'examprep', tema: 0, href: '/exam-prep/#mezcla', sesion: 0, corto: 'Mezcla de los 8 temas', titulo: 'Mezcla de los 8 temas', partes: ['mezcla'], unidad: 'juegos', min: DOMINADO },
+];
+
+/** Colours of a tema (or of the end of the course, with 0) for everything drawn inside the element that gets this style. */
+export const colores = (tema: number) => (tema ? `--c: var(--t${tema}); --tx: var(--t${tema}-text); --tint: var(--t${tema}-tint)` : '--c: var(--accent); --tx: var(--accent-text); --tint: var(--accent-tint)');
+
+/** The stop that comes after `clave`, crossing into the next tema at the end of a line and into the mock exams after the last one. */
 export function siguienteDe(lineas: Linea[], clave: string): Parada | undefined {
-  const todas = lineas.flatMap((l) => l.paradas);
+  const todas = [...lineas.flatMap((l) => l.paradas), ...final];
   return todas[todas.findIndex((p) => p.clave === clave) + 1];
 }
 

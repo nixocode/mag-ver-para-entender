@@ -1,7 +1,9 @@
 ---
 // The course map: one line per tema, with its sessions and its three practice stops always in the same columns, so the
-// whole course and your progress fit in one look. The curves on the left join each tema to the one it builds on.
-import type { Linea } from '@/lib/ruta';
+// whole course and your progress fit in one look. The curves on the left join each tema to the one it builds on. The last
+// line is the exam: the stops that cover every tema.
+import { course } from '@/config/course';
+import { colores, final, type Linea } from '@/lib/ruta';
 import TemaGlyph from '@/components/ui/TemaGlyph.astro';
 import Icono from './Icono.astro';
 import Parada from './Parada.astro';
@@ -10,6 +12,7 @@ const { lineas } = Astro.props;
 const X = 72, y = (n: number) => (n - 1) * 100;
 const curva = (a: number, b: number) => { const k = b - a === 1 ? 0 : 20 + 9 * (b - a); return `M${X},${y(a)} C${X - k},${y(a)} ${X - k},${y(b)} ${X},${y(b)}`; };
 const uniones = lineas.flatMap((l) => l.tema.apoya.map((a) => ({ a, b: l.tema.n, d: curva(a, l.tema.n) })));
+const dia = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', timeZone: 'Europe/Madrid' }).format(new Date(course.examenFinal.fecha));
 const ultimaSesion = (l: Linea) => l.paradas.filter((p) => p.tipo === 'sesion').length;
 ---
 <div class="mapa" data-mapa>
@@ -18,12 +21,12 @@ const ultimaSesion = (l: Linea) => l.paradas.filter((p) => p.tipo === 'sesion').
     <span><Icono tipo="visuales" class="mapa__ic" /> Visuales</span><span><Icono tipo="ejercicios" class="mapa__ic" /> Ejercicios</span><span><Icono tipo="examprep" class="mapa__ic" /> Exam prep</span>
   </div>
   <div class="mapa__cuerpo">
-    <svg class="mapa__uniones" viewBox={`0 0 ${X} ${lineas.length * 100}`} preserveAspectRatio="none" aria-hidden="true">
+    <svg class="mapa__uniones" viewBox={`0 0 ${X} ${(lineas.length + 1) * 100}`} preserveAspectRatio="none" aria-hidden="true">
       {uniones.map((u) => <path d={u.d} style={`stroke: var(--t${u.b})`} data-de={u.a} data-a={u.b} />)}
     </svg>
     <ol class="mapa__lineas">
       {lineas.map((l) => (
-        <li class="linea glyph-host" data-tema={l.tema.n} style={`--c: var(--t${l.tema.n}); --tx: var(--t${l.tema.n}-text); --tint: var(--t${l.tema.n}-tint)`}>
+        <li class="linea glyph-host" data-linea data-tema={l.tema.n} data-nombre={`Tema ${l.tema.n}`} style={colores(l.tema.n)}>
           <div class="linea__tema">
             <span class="num" aria-hidden="true">{l.tema.n}</span>
             <h3><a href={l.href}><span class="sr-only">Tema {l.tema.n}: </span>{l.tema.titulo}</a> <span class="linea__hoy ui" data-hoy hidden>Hoy</span></h3>
@@ -33,6 +36,15 @@ const ultimaSesion = (l: Linea) => l.paradas.filter((p) => p.tipo === 'sesion').
           <a class="linea__sig ui" href={l.paradas[0].href} data-sig>Sigue: <strong data-sig-t>{l.paradas[0].corto}</strong> <span aria-hidden="true">→</span></a>
         </li>
       ))}
+      <li class="linea linea--final" data-linea data-tema="final" data-nombre="Examen final" style={colores(0)}>
+        <div class="linea__tema">
+          <span class="num" aria-hidden="true"><Icono tipo="examprep" class="mapa__fin" /></span>
+          <h3><a href="/examen/">Examen final</a> <span class="linea__hoy ui" data-hoy hidden>Hoy</span></h3>
+          <span class="linea__fecha ui">{dia}</span>
+        </div>
+        <ol class="paradas">{final.map((p) => <Parada p={p} />)}</ol>
+        <a class="linea__sig ui" href={final[0].href} data-sig>Sigue: <strong data-sig-t>{final[0].corto}</strong> <span aria-hidden="true">→</span></a>
+      </li>
     </ol>
   </div>
 </div>
@@ -53,6 +65,8 @@ const ultimaSesion = (l: Linea) => l.paradas.filter((p) => p.tipo === 'sesion').
   .linea__tema h3 a:hover { text-decoration: underline; }
   .linea__hoy { display: inline-block; vertical-align: 2px; margin-left: 2px; padding: 1px 9px; border-radius: 999px; background: var(--accent-fill); color: var(--on-accent); font-size: 12px; font-weight: 600; line-height: 1.5; }
   .linea :global(.linea__glyph) { flex: none; width: 60px; height: 30px; margin-right: var(--s4); opacity: 0.85; }
+  .linea :global(.mapa__fin) { width: 18px; height: 18px; }
+  .linea__fecha { flex: none; margin-right: var(--s4); font-size: 14px; font-weight: 600; color: var(--tx); }
 
   @media (min-width: 1000px) {
     .mapa__lineas { display: grid; grid-auto-rows: 1fr; }
@@ -73,6 +87,10 @@ const ultimaSesion = (l: Linea) => l.paradas.filter((p) => p.tipo === 'sesion').
     .linea :global(:not([data-tipo="sesion"]) > .parada__a > .parada__t) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .linea :global(:not([data-tipo="sesion"]) > .parada__a) { justify-items: center; }
     .linea__sig { display: none; }
+    .linea--final .paradas { grid-template-columns: repeat(3, minmax(0, 1fr)) 306px; }
+    .linea--final :global(.parada > .parada__a > .parada__t) { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; }
+    .linea--final :global(.parada > .parada__a) { justify-items: start; }
+    .linea--final :global(.parada__c) { display: none; }
   }
   @media (max-width: 999px) {
     .mapa__uniones, .mapa__c1 { display: none; }

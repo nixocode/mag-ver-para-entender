@@ -2,15 +2,17 @@
 // all count with `avanceDe`, so their numbers agree. The key of a stop says what is counted:
 //   s:4/derivada-y-reglas → steps of that session    v:4 → visual challenges
 //   e:4 → exercises solved                           x:4 → Exam prep games with a best score of at least `min`
+//   f:s1 → exercises of a mock exam already scored
 import { mejores } from '@/games/examprep/progreso';
 import { leerTodo } from './progress';
+import { leerRepaso, type Puntos } from './repaso';
 
 export const K_LECCIONES = 'mag:v1:lecciones', K_ULTIMO = 'mag:v1:ultimo', K_RETOS = 'mag:v1:retos';
 
 export type Estado = 'nada' | 'media' | 'hecha';
 export type Avance = { n: number; total: number; estado: Estado };
 type Sesion = { h: string[]; ts: number };
-export type Foto = { pasos: Record<string, Sesion>; retos: string[]; ejercicios: string[]; juegos: Record<string, number> };
+export type Foto = { pasos: Record<string, Sesion>; retos: string[]; ejercicios: string[]; juegos: Record<string, number>; simulacros: Puntos };
 /** Last place visited: the stop, where to go back to, and the name of the step. */
 export type Ultimo = { clave: string; href: string; paso?: string; ts: number };
 
@@ -24,6 +26,7 @@ export function foto(): Foto {
     retos: Array.isArray(retos) ? (retos as string[]) : [],
     ejercicios: Object.entries(leerTodo()).filter(([, r]) => r.estado === 'comprobado' || r.estado === 'resuelto-sin-pistas').map(([id]) => id),
     juegos: mejores(),
+    simulacros: leerRepaso().sim,
   };
 }
 
@@ -32,6 +35,7 @@ export function hechosDe(f: Foto, clave: string, partes: string[], min = 0): str
   if (clave[0] === 's') { const h = f.pasos[id]?.h ?? []; return partes.filter((p) => h.includes(p)); }
   if (clave[0] === 'v') return partes.filter((p) => f.retos.includes(p));
   if (clave[0] === 'e') return partes.filter((p) => f.ejercicios.includes(p));
+  if (clave[0] === 'f') return partes.filter((p) => (f.simulacros[id]?.[p] ?? '') !== '');
   return partes.filter((p) => (f.juegos[p] ?? -1) >= min);
 }
 

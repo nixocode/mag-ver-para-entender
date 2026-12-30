@@ -9,11 +9,11 @@ import { lecciones, leccionHref } from '@/lessons';
 const K = (s?: string) => (s ? katex.renderToString(s, { throwOnError: false, output: 'htmlAndMathml' }) : '');
 const donde = (slugs?: string[]) => (slugs ?? []).map((s) => lecciones.find((l) => l.slug === s)).filter(Boolean).map((l) => ({ h: leccionHref(l!), t: `T${l!.tema} · ${l!.titulo}` }));
 ---
-<Base title="Formulario" description="El formulario oficial del examen, en la misma notación, con ejemplos y enlaces a las lecciones.">
+<Base title="Formulario" description="El formulario de la asignatura en su misma notación, con ejemplos y enlaces a las lecciones.">
   <div class="container form">
     <p class="eyebrow">Notación del examen</p>
     <h1>Formulario</h1>
-    <p class="lead">Transcripción de las dos páginas del formulario que se entrega en el examen, en su misma notación (Ln, sen, tg). Pulsa una fila para ver un ejemplo y dónde se usa. <button class="btn btn--ghost no-embed" type="button" data-print>Imprimir una copia A4</button></p>
+    <p class="lead">Transcripción de las dos páginas del formulario de la asignatura, en su misma notación (Ln, sen, tg). Pulsa una fila para ver un ejemplo y dónde se usa. <button class="btn btn--ghost no-embed" type="button" data-print>Imprimir una copia A4</button></p>
     <p class="ui aviso">Transcrito a partir del PDF del curso; si ves una diferencia con el original, manda una errata.</p>
 
     <h2>Página 1 · Tabla de derivadas</h2>

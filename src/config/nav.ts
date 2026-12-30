@@ -4,7 +4,7 @@ export type Seccion = { t: string; href: string; prefijos: string[]; tabs: Pesta
 export const secciones: Seccion[] = [
   { t: 'Mapa', href: '/', prefijos: ['/temas/'], tabs: [] },
   { t: 'Practicar', href: '/juegos/', prefijos: ['/juegos/', '/visuales/', '/ejercicios/', '/imprimir/'], tabs: [{ href: '/juegos/', t: 'Juegos' }, { href: '/visuales/', t: 'Visuales' }, { href: '/ejercicios/', t: 'Ejercicios' }] },
-  { t: 'Exam prep', href: '/exam-prep/', prefijos: ['/exam-prep/', '/repaso/', '/examen/'], tabs: [{ href: '/exam-prep/', t: 'Plan y juegos' }, { href: '/repaso/', t: 'Repaso con IA' }, { href: '/examen/', t: 'Simulacro' }] },
+  { t: 'Exam prep', href: '/exam-prep/', prefijos: ['/exam-prep/', '/repaso/', '/examen/'], tabs: [{ href: '/exam-prep/', t: 'Plan y juegos' }, { href: '/examen/', t: 'Simulacros' }, { href: '/repaso/', t: 'Repaso con IA' }] },
   { t: 'Fórmulas', href: '/formulario/', prefijos: ['/formulario/', '/metodo/', '/glosario/'], tabs: [{ href: '/formulario/', t: 'Formulario' }, { href: '/metodo/', t: 'Método' }, { href: '/glosario/', t: 'Glosario' }] },
 ];
 const barra = (p: string) => (p.endsWith('/') ? p : `${p}/`);

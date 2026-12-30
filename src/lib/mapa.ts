@@ -4,10 +4,10 @@ import { alCambiar, avanceEl, diasEntre, foto, hoyMadrid, marcarPasos, pasoPendi
 import { link } from './link';
 
 const partes = (p: HTMLElement) => (p.dataset.partes ?? '').split(' ').filter(Boolean);
-const lineaDe = (p: HTMLElement) => p.closest<HTMLElement>('[data-tema]')!;
+const lineaDe = (p: HTMLElement) => p.closest<HTMLElement>('[data-linea]')!;
 const enlace = (p: HTMLElement) => p.querySelector<HTMLAnchorElement>('a.parada__a')!;
 const nombre = (p: HTMLElement) => p.querySelector('.parada__t')!.lastChild!.textContent!.trim();
-const donde = (p: HTMLElement) => { const n = p.querySelector('.parada__n')?.textContent; return `Tema ${lineaDe(p).dataset.tema}${n ? ` · Sesión ${n}` : ''}`; };
+const donde = (p: HTMLElement) => { const n = p.querySelector('.parada__n')?.textContent; return `${lineaDe(p).dataset.nombre}${n ? ` · Sesión ${n}` : ''}`; };
 
 export function iniciarMapa(mapa: HTMLElement, ahora: HTMLElement | null, editar: HTMLButtonElement | null): void {
   const paradas = [...mapa.querySelectorAll<HTMLElement>('[data-parada]')];
@@ -22,7 +22,7 @@ export function iniciarMapa(mapa: HTMLElement, ahora: HTMLElement | null, editar
       const a = enlace(p), sig = pasoPendiente(f, p.dataset.parada!, partes(p));
       a.setAttribute('href', a.dataset.base! + (sig ? `#${sig}` : ''));
     }
-    for (const l of mapa.querySelectorAll<HTMLElement>('[data-tema]')) {
+    for (const l of mapa.querySelectorAll<HTMLElement>('[data-linea]')) {
       const a = l.querySelector<HTMLAnchorElement>('[data-sig]')!, p = paradas.find((x) => lineaDe(x) === l && !hecha(x));
       a.hidden = !p;
       if (p) { a.setAttribute('href', enlace(p).getAttribute('href')!); a.querySelector('[data-sig-t]')!.textContent = nombre(p); }
@@ -38,8 +38,7 @@ export function iniciarMapa(mapa: HTMLElement, ahora: HTMLElement | null, editar
     const pon = (k: string, t: string) => { c.querySelector(`[data-sigue-${k}]`)!.textContent = t; };
     pon('e', seguir ? 'Sigue donde lo dejaste' : 'Siguiente parada'); pon('t', nombre(p)); pon('d', donde(p) + (seguir && u!.paso ? ` · ${u!.paso}` : ''));
     c.setAttribute('href', seguir ? link(u!.href) : enlace(p).getAttribute('href')!);
-    const t = lineaDe(p).dataset.tema;
-    c.style.cssText = `--c: var(--t${t}); --tx: var(--t${t}-text); --tint: var(--t${t}-tint)`;
+    c.style.cssText = lineaDe(p).style.cssText;
   });
 
   // Today, as the study plan has it, in the panel and on the map.

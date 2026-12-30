@@ -1,4 +1,4 @@
-// A session one step at a time. The address says which step is open (#bloque-2), so links, bookmarks, the back button and
+// A page one step at a time: the lessons and, without counting, the review guide. The address says which step is open (#bloque-2), so links, bookmarks, the back button and
 // links to one graph or example (#viz-…, #ejemplo-3) all land in the right place. The other steps stay in the page as
 // hidden="until-found": the browser's own search can still open them, and printing shows everything.
 import { alCambiar, alVer, foto, guardarUltimo, hechosDe, marcarPasos } from './avance';
@@ -6,7 +6,7 @@ import { alCambiar, alVer, foto, guardarUltimo, hechosDe, marcarPasos } from './
 const K_VISTA = 'mag:v1:vista';
 
 export function iniciarPasos(raiz: HTMLElement): void {
-  const sesion = raiz.dataset.sesion!, ruta = raiz.dataset.ruta!;
+  const sesion = raiz.dataset.sesion, ruta = raiz.dataset.ruta!; // no `sesion`: nothing is counted
   const pasos = [...raiz.querySelectorAll<HTMLElement>('.paso')], ids = pasos.map((p) => p.id);
   const riel = raiz.querySelector<HTMLElement>('[data-riel]')!, caja = riel.querySelector('details')!;
   const entradas = [...riel.querySelectorAll<HTMLElement>('[data-paso]')], segs = [...riel.querySelectorAll<HTMLElement>('[data-seg]')];
@@ -22,7 +22,7 @@ export function iniciarPasos(raiz: HTMLElement): void {
     riel.querySelector('[data-nombre]')!.innerHTML = entradas[i].querySelector('.riel__t')!.innerHTML;
     if (actual >= 0 && !todo) pasos[i].setAttribute('data-entra', '');
     actual = i;
-    alVer(() => guardarUltimo({ clave: `s:${sesion}`, href: `${ruta}#${ids[actual]}`, paso: `Paso ${actual + 1} de ${ids.length}` }));
+    if (sesion) alVer(() => guardarUltimo({ clave: `s:${sesion}`, href: `${ruta}#${ids[actual]}`, paso: `Paso ${actual + 1} de ${ids.length}` }));
   };
 
   /** Opens the step that holds `hash` and leaves its start (or the graph or example asked for) at the top of the screen. */
@@ -45,7 +45,7 @@ export function iniciarPasos(raiz: HTMLElement): void {
   raiz.addEventListener('click', (e) => {
     const a = (e.target as HTMLElement).closest('a');
     if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if (a.dataset.hecho) marcarPasos(sesion, [a.dataset.hecho], true);
+    if (sesion && a.dataset.hecho) marcarPasos(sesion, [a.dataset.hecho], true);
     const h = a.getAttribute('href') ?? '';
     if (!h.startsWith('#') || !document.getElementById(h.slice(1))?.closest('.paso')) return;
     e.preventDefault();
@@ -63,15 +63,17 @@ export function iniciarPasos(raiz: HTMLElement): void {
   document.addEventListener('pointerdown', (e) => { if (caja.open && !ancha.matches && !riel.contains(e.target as Node)) caja.open = false; });
 
   // Finished steps, here and in the tema line above.
-  const marcar = riel.querySelector<HTMLButtonElement>('[data-marcar]')!, vista = riel.querySelector<HTMLButtonElement>('[data-vista]')!;
-  const hechos = () => hechosDe(foto(), `s:${sesion}`, ids);
-  alCambiar(() => {
-    const h = hechos();
-    entradas.forEach((e, j) => { const si = h.includes(ids[j]); e.toggleAttribute('data-hecho', si); segs[j].toggleAttribute('data-hecho', si); e.querySelector('[data-dicho]')!.textContent = si ? ', hecho' : ''; });
-    riel.querySelector('[data-hechos]')!.textContent = String(h.length);
-    marcar.textContent = h.length === ids.length ? 'Quitar la marca de hecha' : 'Marcar la sesión como hecha';
-  });
-  marcar.addEventListener('click', () => marcarPasos(sesion, ids, hechos().length < ids.length));
+  const marcar = riel.querySelector<HTMLButtonElement>('[data-marcar]'), vista = riel.querySelector<HTMLButtonElement>('[data-vista]')!;
+  if (sesion && marcar) {
+    const hechos = () => hechosDe(foto(), `s:${sesion}`, ids);
+    alCambiar(() => {
+      const h = hechos();
+      entradas.forEach((e, j) => { const si = h.includes(ids[j]); e.toggleAttribute('data-hecho', si); segs[j].toggleAttribute('data-hecho', si); e.querySelector('[data-dicho]')!.textContent = si ? ', hecho' : ''; });
+      riel.querySelector('[data-hechos]')!.textContent = String(h.length);
+      marcar.textContent = h.length === ids.length ? 'Quitar la marca de hecha' : 'Marcar la sesión como hecha';
+    });
+    marcar.addEventListener('click', () => marcarPasos(sesion, ids, hechos().length < ids.length));
+  }
 
   // One page with everything, for whoever prefers to scroll. The list then follows the reader.
   const seguir = () => {
