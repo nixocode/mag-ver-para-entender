@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import type { EjercicioT } from '@/content/schemas';
 import { partes } from '@/data/partes';
 import type { Juicio } from '@/lib/check';
@@ -6,41 +6,25 @@ import { mathHtml } from '@/lib/math';
 import { leer, guardar, type Registro } from '@/lib/progress';
 import { promptSocratico } from '@/lib/prompt';
 import StepReveal from '../method/StepReveal';
-import { Partes, type PartesRef } from '../respuesta/Partes';
-import { Teclado } from '../respuesta/Teclado';
+import { Comprueba, sinFallos } from '../respuesta/Comprueba';
 import AIPromptButton from './AIPromptButton';
 
 const NIVEL: Record<EjercicioT['nivel'], string> = { basico: 'Básico', intermedio: 'Intermedio', avanzado: 'Avanzado', examen: 'Tipo examen' };
 const H = (s: string) => ({ __html: mathHtml(s) });
-/** Nothing wrong so far, even if there are lines left to fill in. */
-const correcto = (v: Juicio) => v.bien.every((b) => !b || b.every(Boolean));
 
 /** The pen-and-paper study loop (§5.5): paper first → 3 hints → check → solution → otra vía → AI prompt. */
 export default function Ejercicio({ e }: { e: EjercicioT }) {
   const uid = useId();
   const [reg, setReg] = useState<Registro>({ estado: 'sin-empezar', pistasUsadas: 0, intentos: 0, ts: 0 });
   const [papel, setPapel] = useState(false);
-  const suyas = partes[e.id], [resp, setResp] = useState<{ raws: string[]; hechas: boolean[] }>({ raws: [], hechas: [] });
-  const [falta, setFalta] = useState(false);
-  const form = useRef<HTMLFormElement>(null), campo = useRef<PartesRef>(null);
-  const [ver, setVer] = useState<Juicio | null>(null);
   const [solucion, setSolucion] = useState(false);
   const [via, setVia] = useState(0);
   useEffect(() => { const r = leer(e.id); setReg(r); if (r.estado !== 'sin-empezar') setPapel(true); }, [e.id]);
   const update = (p: Partial<Registro>) => setReg((r) => { const n = { ...r, ...p }; guardar(e.id, n); return n; });
 
   const pista = () => { setPapel(true); update({ pistasUsadas: Math.min(3, reg.pistasUsadas + 1), estado: reg.estado === 'sin-empezar' ? 'en-papel' : reg.estado }); };
-  const primitiva = e.tema === 6 && /∫/.test(e.enunciado), principal = e.respuesta.tipo === 'numero' ? e.respuesta.valor : undefined;
-  const onCheck = async (ev: React.FormEvent) => {
-    ev.preventDefault();
-    if (!resp.hechas.some(Boolean)) { setVer(null); setFalta(true); campo.current?.foco(); return; } // not an attempt yet
-    setFalta(false);
-    const { juzga } = await import('@/lib/check'); // mathjs loads on the first check, not with the page
-    const v = juzga(suyas, resp.raws, resp.hechas, e.diagnosticos, { primitiva, principal });
-    setVer(v);
-    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) (document.activeElement as HTMLElement | null)?.blur(); // closes the keypad, which would cover the verdict
-    if (v.ok || !correcto(v)) update({ intentos: reg.intentos + 1, estado: v.ok ? (reg.pistasUsadas === 0 ? 'resuelto-sin-pistas' : 'comprobado') : reg.estado === 'sin-empezar' ? 'en-papel' : reg.estado });
-    else campo.current?.foco(); // right so far: on to the next line
+  const corregido = (v: Juicio) => { // right so far is not an attempt yet
+    if (v.ok || !sinFallos(v)) update({ intentos: reg.intentos + 1, estado: v.ok ? (reg.pistasUsadas === 0 ? 'resuelto-sin-pistas' : 'comprobado') : reg.estado === 'sin-empezar' ? 'en-papel' : reg.estado });
   };
 
   return (
@@ -73,18 +57,11 @@ export default function Ejercicio({ e }: { e: EjercicioT }) {
             {reg.pistasUsadas < 3 && <button type="button" className="btn btn--ghost" onClick={pista}>Pista {reg.pistasUsadas + 1} · {e.pistas[reg.pistasUsadas].titulo}</button>}
           </section>
 
-          <form className="ejercicio__check" ref={form} onSubmit={onCheck} onFocus={() => { void import('@/lib/check'); }} noValidate>
-            <p className="ui ejercicio__pide" aria-hidden="true"><strong>Comprobar resultado</strong></p>
-            <div className="ejercicio__resp">
-              <Partes ref={campo} partes={suyas} label="Tu resultado" primitiva={primitiva} bien={ver?.bien} set={(raws, hechas, i) => { setResp({ raws, hechas }); setFalta(false); setVer((x) => (!x || x.ok ? null : { ...x, bien: x.bien.map((b, k) => (k === i ? null : b)) })); }} />
-              <button type="submit" className="btn btn--primary">Comprobar</button>
-            </div>
-            <p aria-live="polite" className={`feedback ${ver ? (correcto(ver) ? 'is-ok' : 'is-bad') : ''}`}>
-              {falta && 'Falta algo por rellenar.'}
-              {ver && (ver.ok ? <>✓ ¡Correcto!{ver.aviso ? ` ${ver.aviso}` : ''}</> : correcto(ver) ? <>✓ {ver.mensaje}</> : <>✕ {ver.mensaje}{reg.pistasUsadas < 3 ? ' ¿Quieres la siguiente pista?' : ''}</>)}
-            </p>
-            <Teclado raiz={form} fijo enviar="Comprobar" />
-          </form>
+          <div className="ejercicio__check">
+            <p className="ui ejercicio__pide"><strong>Comprobar resultado</strong></p>
+            <Comprueba partes={partes[e.id]} diags={e.diagnosticos} primitiva={e.tema === 6 && /∫/.test(e.enunciado)} principal={e.respuesta.tipo === 'numero' ? e.respuesta.valor : undefined}
+              alCorregir={corregido} coletilla={(v) => (reg.pistasUsadas < 3 && !sinFallos(v) ? ' ¿Quieres la siguiente pista?' : '')} />
+          </div>
 
           <div className="row">
             <button type="button" className="btn" aria-expanded={solucion} onClick={() => setSolucion((s) => !s)}>{solucion ? 'Ocultar resolución' : 'Ver resolución paso a paso'}</button>

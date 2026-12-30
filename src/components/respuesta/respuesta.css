@@ -47,7 +47,7 @@
 .ed__b { display: flex; flex-wrap: wrap; gap: 6px; }
 .ed__k { min-width: 44px; min-height: 44px; padding: 0 var(--s2); border: 1px solid var(--rule); border-radius: var(--radius-s); background: var(--paper); color: var(--ink); font: 600 17px/1 var(--font-sans); cursor: pointer; }
 .ed__k:hover { border-color: var(--ink-2); } .ed__k sup { font-size: 0.7em; line-height: 0; }
-@media not all and (hover: hover) and (pointer: fine) { .ed__b, form:has(.tec--fijo) .ejercicio__resp > .btn { display: none; } }
+@media not all and (hover: hover) and (pointer: fine) { .ed__b, .cmp:has(.tec--fijo) .cmp__r > .btn { display: none; } }
 /* In a list of questions only the one being answered shows its buttons; the space is kept so nothing moves */
 .quiz .ed:not(:focus-within) > .ed__b, .quiz .rsp:not(:focus-within) > .rsp__txt { visibility: hidden; }
 
@@ -67,6 +67,16 @@
     .parte--sola > .parte__r { grid-column: 1 / -1; }
   }
 }
+
+/* The boxes with their button and the verdict */
+.cmp { display: grid; gap: var(--s2); min-width: 0; }
+.cmp__r { display: grid; gap: var(--s3); min-width: 0; }
+.cmp__r > .btn { justify-self: start; }
+.feedback { margin: 0; min-height: 1.5em; font-family: var(--font-sans); font-size: 15px; }
+.feedback.is-ok { color: var(--good); font-weight: 600; animation: pop 360ms var(--ease); }
+.feedback.is-bad { color: var(--bad); animation: shake 320ms; }
+@keyframes pop { 0% { transform: scale(0.96); opacity: 0; } 60% { transform: scale(1.02); } 100% { transform: none; opacity: 1; } }
+@keyframes shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 
 /* The answers that are not numbers */
 .rsp { display: grid; gap: var(--s2); min-width: 0; }

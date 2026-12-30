@@ -1,11 +1,13 @@
-// What the 80 exercises ask for (src/data/partes.ts): complete, consistent with the seed and marked properly.
+// What the 80 exercises and the two mock exams ask for (src/data/partes.ts): complete, consistent with the seed and marked properly.
 // The values themselves are worked out again with sympy in verify/verify_all.py (ids PT.*).
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import YAML from 'yaml';
 import { expand } from '../../scripts/import_seed';
 import { Ejercicio } from '@/content/schemas';
-import { partes, type Parte } from '@/data/partes';
+import { partes, partesSim, type Parte } from '@/data/partes';
+import { simulacros } from '@/data/repaso';
+import { puntosDe } from '@/components/examprep/Autocorreccion';
 import { nombres } from '@/components/respuesta/Partes';
 import { conValores, leeNumero, resuelta, valoresDe } from '@/games/examprep/huecos';
 import { unido } from '@/games/examprep/Mates';
@@ -20,6 +22,8 @@ const cajas = (r: string) => [...r.matchAll(/⟦[±≈]*([^⟧]*)⟧/g)].map((m)
 const bien = (r: Parte[1]) => (typeof r === 'string' ? cajas(r).join('|') : r.tipo === 'opcion' ? String(r.correcta) : r.valor);
 const juez = (id: string, raws: string[], hechas = raws.map((x) => x !== '')) => { const e = de(id); return juzga(partes[id], raws, hechas, e.diagnosticos, { primitiva: e.tema === 6 && /∫/.test(e.enunciado), principal: e.respuesta.tipo === 'numero' ? e.respuesta.valor : undefined }); };
 const buenas = (id: string) => partes[id].map(([, r]) => bien(r));
+/** Every way of getting one thing wrong in a line: each box, each other option, another interval or formula. */
+const errores = (r: Parte[1]) => (typeof r === 'string' ? cajas(r).map((_, k) => cajas(r).map((c, j) => (j === k ? '123,456' : c)).join('|')) : r.tipo === 'opcion' ? r.opciones.map((_, k) => String(k)).filter((k) => k !== bien(r)) : [r.tipo === 'intervalo' ? '(0, 1)' : 'x+123']);
 const linea = (r: string) => resuelta(r).replace(/\[\[(.+?)\/\/(.+?)\]\]/g, '(($1)/($2))').replace(/\^\{([^}]*)\}/g, '^($1)').replace(/(\d),(\d)/g, '$1.$2').replace(/ \+ C$/, '');
 
 describe('what each exercise asks for', () => {
@@ -37,8 +41,7 @@ describe('what each exercise asks for', () => {
     const ok = buenas(e.id), v = juez(e.id, ok);
     expect(v).toMatchObject({ ok: true, falta: 0 }); expect(v.bien.flat().every(Boolean)).toBe(true); expect(v.mensaje).toBeUndefined();
     ps.forEach(([, x], i) => {
-      const mal = typeof x === 'string' ? cajas(x).map((_, k) => ok[i].split('|').map((c, j) => (j === k ? '123,456' : c)).join('|')) : x.tipo === 'opcion' ? x.opciones.map((_, k) => String(k)).filter((k) => k !== ok[i]) : [x.tipo === 'intervalo' ? '(0, 1)' : 'x+123'];
-      mal.forEach((m, k) => {
+      errores(x).forEach((m, k) => {
         const w = juez(e.id, ok.map((o, j) => (j === i ? m : o)));
         expect(w.ok, m).toBe(false); expect(w.mensaje, m).toBeTruthy(); expect(w.bien[i]!.every(Boolean), m).toBe(false);
         if (typeof x === 'string') expect(w.bien[i]![k], m).toBe(false);
@@ -48,8 +51,28 @@ describe('what each exercise asks for', () => {
     });
   });
   it('the boxes of an exercise have different names', () => {
-    for (const [id, ps] of Object.entries(partes)) { const ns = ps.flatMap(([a, r]) => (typeof r === 'string' ? nombres(a, r) : [])); expect(new Set(ns).size, `${id}: ${ns.join(' | ')}`).toBe(ns.length); for (const n of ns) expect(n, id).not.toMatch(/[⟦⟧{}[\]§‖]|undefined/); }
-    expect(nombres('Área máxima:', '⟦15000⟧ m²')).toEqual(['Área máxima']); expect(nombres('', 'x = ⟦12⟧, y = ⟦6⟧')).toEqual(['x', 'y']); expect(nombres('AB =', '‖⟦6⟧,⟦−3⟧;⟦12⟧,⟦3⟧‖')).toEqual(['AB, fila 1, columna 1', 'AB, fila 1, columna 2', 'AB, fila 2, columna 1', 'AB, fila 2, columna 2']);
+    for (const [id, ps] of Object.entries({ ...partes, ...partesSim })) { const ns = ps.flatMap(([a, r]) => (typeof r === 'string' ? nombres(a, r) : [])); expect(new Set(ns).size, `${id}: ${ns.join(' | ')}`).toBe(ns.length); for (const n of ns) expect(n, id).not.toMatch(/[⟦⟧{}[\]§‖]|undefined/); }
+    expect(nombres('Área máxima:', '⟦15000⟧ m²')).toEqual(['Área máxima']); expect(nombres('', 'x = ⟦12⟧, y = ⟦6⟧')).toEqual(['x', 'y']); expect(nombres('', 'det(A) = ⟦7⟧, det(A_{x}) = ⟦14⟧')).toEqual(['det(A)', 'det(Ax)']); expect(nombres('AB =', '‖⟦6⟧,⟦−3⟧;⟦12⟧,⟦3⟧‖')).toEqual(['AB, fila 1, columna 1', 'AB, fila 1, columna 2', 'AB, fila 2, columna 1', 'AB, fila 2, columna 2']);
+  });
+});
+
+describe('the mock exams', () => {
+  const todos = simulacros.flatMap((s) => s.ejercicios);
+  it('each exercise has its boxes, with all its parts', () => {
+    expect(Object.keys(partesSim).sort()).toEqual(todos.map((e) => e.verify).sort());
+    for (const e of todos) expect(partesSim[e.verify].map(([a]) => /^[a-d]\)/.exec(a)?.[0]).filter(Boolean), e.verify).toEqual(e.enunciado.match(/(?<=^|\s)[a-d]\)/g) ?? []);
+  });
+  it('the right answers get the point, and any mistake loses part of it', () => {
+    for (const [id, ps] of Object.entries(partesSim)) {
+      const ok = ps.map(([, r]) => bien(r)), nota = (raws: string[]) => { const v = juzga(ps, raws, raws.map((x) => x !== '')); return [v.ok, puntosDe(ps, v.bien)] as const; };
+      expect(nota(ok), id).toEqual([true, 1]); expect(nota(ok.map(() => ''))[1], id).toBe(0);
+      ps.forEach(([, r], i) => errores(r).forEach((m) => { const [bueno, p] = nota(ok.map((o, j) => (j === i ? m : o))); expect(bueno, `${id} ${m}`).toBe(false); expect(p, `${id} ${m}`).toBeLessThan(1); expect(p * 4 % 1).toBe(0); }));
+    }
+  });
+  it('a), b) and c) weigh the same', () => {
+    const ps = partesSim['SIM1.9'], b = (...x: (0 | 1)[]) => puntosDe(ps, x.map((v) => [v === 1])); // a, b and two lines of c
+    expect([b(1, 1, 1, 1), b(1, 1, 1, 0), b(1, 1, 0, 0), b(1, 0, 0, 0), b(0, 0, 1, 0), b(0, 0, 0, 0)]).toEqual([1, 0.75, 0.75, 0.25, 0.25, 0]);
+    expect(puntosDe(partesSim['SIM1.7'], [[true, true], [true, true], [true, true], [true, true], [true], [true], null])).toBe(0.75); // seven lines, one empty
   });
 });
 
