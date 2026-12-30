@@ -2,6 +2,9 @@ import type { PlotConfig, P } from '../core/Plot';
 import { fmt } from '../core/Plot';
 import { roots, d1, d2, sgn, S, nice, num } from '../core/util';
 
+/** A sign and its word in a cell of a sign table: one above the other on a phone. */
+const Dibujo = ({ s, t }: { s: string; t: string }) => <><span className="sign-table__s">{s}</span> {t}</>;
+
 // ── trazado-curvas · f, f′ y f″ a la vez ──────────────────────────────────────────────
 const TC: Record<string, { f: (x: number) => number; tex: string; x: [number, number]; y: [number, number]; y1: [number, number]; y2: [number, number] }> = {
   a: { f: (x) => 18 * x - (2 / 3) * x ** 3, tex: 'y = 18x − (2/3)x³', x: [-6, 6], y: [-60, 60], y1: [-60, 30], y2: [-30, 30] },
@@ -51,9 +54,9 @@ const trazado: PlotConfig = {
         <thead><tr><th scope="col">intervalo</th>{mids.map((_, i) => <th key={i} scope="col">({i === 0 ? '−∞' : nice(edges[i])}, {i === mids.length - 1 ? '∞' : nice(edges[i + 1])})</th>)}</tr></thead>
         <tbody>
           <tr><th scope="row">f′</th>{mids.map((m, i) => <td key={i}><S v={f1(m)} /></td>)}</tr>
-          <tr><th scope="row">f</th>{mids.map((m, i) => <td key={i}>{f1(m) > 0 ? '↗ crece' : '↘ decrece'}</td>)}</tr>
+          <tr><th scope="row">f</th>{mids.map((m, i) => <td key={i}><Dibujo s={f1(m) > 0 ? '↗' : '↘'} t={f1(m) > 0 ? 'crece' : 'decrece'} /></td>)}</tr>
           <tr><th scope="row">f″</th>{mids.map((m, i) => <td key={i}><S v={f2(m)} /></td>)}</tr>
-          <tr><th scope="row">forma</th>{mids.map((m, i) => <td key={i}>{f2(m) > 0 ? '∪ arriba' : '∩ abajo'}</td>)}</tr>
+          <tr><th scope="row">forma</th>{mids.map((m, i) => <td key={i}><Dibujo s={f2(m) > 0 ? '∪' : '∩'} t={f2(m) > 0 ? 'arriba' : 'abajo'} /></td>)}</tr>
         </tbody>
       </table>
     );

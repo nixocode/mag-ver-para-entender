@@ -61,7 +61,6 @@
 .plot__panels { display: grid; gap: var(--s3); }
 @media (min-width: 900px) { .plot__panels--multi { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); } }
 .plot__ptitle { margin: 0 0 var(--s1); color: var(--ink-2); font-size: 13px; font-weight: 600; }
-.plot__extra { overflow-x: auto; }
 .viz-main { stroke: var(--ink); }
 .viz-deriv { stroke: var(--tema, var(--t4)); }
 .viz-accent { stroke: var(--accent); }
@@ -149,6 +148,9 @@
 .explorable__num { max-width: 100%; min-width: 0; flex-wrap: wrap; }
 .explorable__num select { min-width: 0; max-width: 100%; }
 .mini-table { display: block; overflow-x: auto; max-width: 100%; }
+.mini-table--lados th[colspan] { text-align: center; font: 600 13px var(--font-sans); }
+.mini-table--lados :is(th, td):nth-child(3), .mini-table--lados th[colspan]:last-child { border-left: 1px solid var(--rule); }
+@media (max-width: 480px) { .sign-table th, .sign-table td { padding: 4px; font-size: 12px; } .sign-table__s { display: block; } .mini-table--lados :is(th, td) { padding-inline: 7px; } }
 
 /* Sliders: a thicker track and a big thumb that is easy to grab on a phone */
 .explorable input[type="range"] { accent-color: var(--accent-fill); width: 100%; min-height: 32px; cursor: pointer; }

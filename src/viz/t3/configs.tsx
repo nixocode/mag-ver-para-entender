@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import type { PlotConfig, P } from '../core/Plot';
 import { fmt } from '../core/Plot';
 import { F } from '../core/F';
@@ -15,11 +16,14 @@ const acercarse: PlotConfig = {
     { t: 'point', at: (p) => { const x = 50 + (p.lado === 'izq' ? -1 : 1) * num(p, 'h'); return [x, Cm(x)]; }, cls: 'accent' },
     { t: 'hline', y: () => 18, cls: 'accent', label: () => 'límite 18' },
   ] }],
-  extra: (p) => {
-    const xs = [10, 1, 0.1, 0.01, 0.001];
-    return <table className="mini-table"><caption className="ui">Tabla de valores</caption><thead><tr><th scope="col">x</th>{xs.map((h) => <th key={`l${h}`} scope="col">{fmt(50 - h, 3)}</th>)}<th scope="col">→ 50 ←</th>{[...xs].reverse().map((h) => <th key={`r${h}`} scope="col">{fmt(50 + h, 3)}</th>)}</tr></thead>
-      <tbody><tr><th scope="row">C(x)</th>{xs.map((h) => <td key={`l${h}`}>{fmt(Cm(50 - h), 4)}</td>)}<td><strong>18</strong></td>{[...xs].reverse().map((h) => <td key={`r${h}`}>{fmt(Cm(50 + h), 4)}</td>)}</tr></tbody></table>;
-  },
+  extra: () => (
+    <table className="mini-table mini-table--lados"><caption className="ui">Tabla de valores</caption>
+      <thead><tr><th scope="colgroup" colSpan={2}>por la izquierda</th><th scope="colgroup" colSpan={2}>por la derecha</th></tr>
+        <tr>{[0, 1].map((k) => <Fragment key={k}><th scope="col">x</th><th scope="col">C(x)</th></Fragment>)}</tr></thead>
+      <tbody>{[10, 1, 0.1, 0.01, 0.001].map((h) => <tr key={h}>{[-h, h].map((d) => <Fragment key={d}><td>{fmt(50 + d, 3)}</td><td>{fmt(Cm(50 + d), 4)}</td></Fragment>)}</tr>)}
+        <tr>{[0, 1].map((k) => <Fragment key={k}><td><strong>→ 50</strong></td><td><strong>→ 18</strong></td></Fragment>)}</tr></tbody>
+    </table>
+  ),
   actions: [{ label: 'Acerca ×10', run: (p, set) => set({ h: Math.max(0.001, num(p, 'h') / 10) }) }],
   lectura: (p) => { const x = 50 + (p.lado === 'izq' ? -1 : 1) * num(p, 'h'); return `En x = ${fmt(x, 3)} el coste medio vale ${fmt(Cm(x), 4)}. Por la izquierda y por la derecha C(x) se acerca a 18, aunque en x = 50 no hay valor: lím C(x) = 18.`; },
 };
