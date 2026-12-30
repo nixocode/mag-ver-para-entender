@@ -179,7 +179,7 @@ export default function Plot({ cfg, initial: init, controlled, compact, onChange
     const xt = pn.ejes === 'no' ? [] : (pn.xTicks ?? niceTicks(x0, x1, 6)); const yt = pn.ejes ? [] : (pn.yTicks ?? niceTicks(y0, y1, 5));
     const axisY = y0 <= 0 && y1 >= 0 ? sy(0) : H - PAD.b; const axisX = x0 <= 0 && x1 >= 0 ? sx(0) : PAD.l;
     const on = (l: Layer) => !('when' in l) || !l.when || l.when(p);
-    const title = pn.title ? resolve(pn.title, p) : undefined;
+    const title = pn.title ? resolve(pn.title, p) : undefined, textos: ReactNode[] = [], puntos: ReactNode[] = [];
     return (
       <div key={pi} className="plot__panel">
         {title && <p className="plot__ptitle ui"><F s={title} /></p>}
@@ -199,15 +199,11 @@ export default function Plot({ cfg, initial: init, controlled, compact, onChange
           {yt.map((v) => <line key={`gy${v}`} x1={PAD.l} x2={W - PAD.r} y1={sy(v)} y2={sy(v)} className="viz-grid" />)}
           {pn.ejes !== 'no' && <line x1={PAD.l} x2={W - PAD.r} y1={axisY} y2={axisY} className="viz-axis" />}
           {!pn.ejes && <line x1={axisX} x2={axisX} y1={PAD.t} y2={H - PAD.b} className="viz-axis" />}
-          {xt.filter((v) => pn.ejes || Math.abs(v) > 1e-9 || !(x0 <= 0 && x1 >= 0 && y0 <= 0 && y1 >= 0)).map((v) => <text key={`lx${v}`} x={sx(v)} y={Math.min(H - 6, axisY + 15)} className="viz-label" textAnchor="middle">{tick(v)}</text>)}
-          {yt.filter((v) => Math.abs(v) > 1e-9).map((v) => <text key={`ly${v}`} x={Math.max(PAD.l, axisX) - 5} y={sy(v) + 4} className="viz-label" textAnchor="end">{tick(v)}</text>)}
-          {pn.xLabel && <text x={W - PAD.r} y={Math.min(H - 6, axisY - 6)} className="viz-label viz-label--axis" textAnchor="end">{pn.xLabel}</text>}
-          {pn.yLabel && <text x={axisX + 6} y={PAD.t + 10} className="viz-label viz-label--axis">{pn.yLabel}</text>}
           <g clipPath={`url(#${clipId})`}>
             {pn.layers.filter(on).map((l, li) => {
               const k = `${pi}-${li}`;
               switch (l.t) {
-                case 'curve': { const a = l.from ? l.from(p) : x0; const b = l.to ? l.to(p) : x1; const f = (x: number) => l.f(x, p), { d, saltos } = trazo(f, a, b, l.une); return <g key={k}><path d={d} className={`viz-curve viz-${l.cls ?? 'main'}${l.dash ? ' viz-dash' : ''}`} style={l.width ? { strokeWidth: l.width } : undefined} />{saltos.map((s) => extremos(f, s, l.cls ?? 'main'))}</g>; }
+                case 'curve': { const a = l.from ? l.from(p) : x0; const b = l.to ? l.to(p) : x1; const f = (x: number) => l.f(x, p), { d, saltos } = trazo(f, a, b, l.une); if (saltos.length) puntos.push(<g key={k} className="viz-salto">{saltos.map((s) => extremos(f, s, l.cls ?? 'main'))}</g>); return <path key={k} d={d} className={`viz-curve viz-${l.cls ?? 'main'}${l.dash ? ' viz-dash' : ''}`} style={l.width ? { strokeWidth: l.width } : undefined} />; }
                 case 'xcurve': { let d = ''; let pen = false; for (let i = 0; i <= 300; i++) { const y = y0 + ((y1 - y0) * i) / 300; const x = l.g(y, p); if (!Number.isFinite(x)) { pen = false; continue; } d += `${pen ? 'L' : 'M'}${sx(x).toFixed(1)},${sy(y).toFixed(1)}`; pen = true; } return <path key={k} d={d} className={`viz-curve viz-${l.cls ?? 'main'}${l.dash ? ' viz-dash' : ''}`} />; }
                 case 'area': {
                   const a = l.from(p), b = l.to(p); const n = 200; const top: string[] = []; const bot: string[] = [];
@@ -232,13 +228,23 @@ export default function Plot({ cfg, initial: init, controlled, compact, onChange
                 case 'poly': return <polygon key={k} points={l.pts(p).map(([x, y]) => `${sx(x)},${sy(y)}`).join(' ')} className={`viz-poly viz-${l.cls ?? 'tema'}${l.fill === false ? ' viz-poly--nofill' : ''}`} />;
                 case 'seg': { const [a, b, c, d] = l.seg(p); return <line key={k} x1={sx(a)} y1={sy(b)} x2={sx(c)} y2={sy(d)} className={`viz-seg viz-${l.cls ?? 'aux'}${l.dash ? ' viz-dash' : ''}`} markerEnd={l.arrow ? `url(#${uid}-arr)` : undefined} />; }
                 case 'line': { const m = l.m(p); const [ax, ay] = l.at(p); return <line key={k} x1={sx(x0)} y1={sy(ay + m * (x0 - ax))} x2={sx(x1)} y2={sy(ay + m * (x1 - ax))} className={`viz-seg viz-${l.cls ?? 'accent'}${l.dash ? ' viz-dash' : ''}`} />; }
-                case 'vline': { const x = l.x(p); return <g key={k}><line x1={sx(x)} x2={sx(x)} y1={PAD.t} y2={H - PAD.b} className={`viz-seg viz-${l.cls ?? 'muted'}${l.dash !== false ? ' viz-dash' : ''}`} />{l.label && <text x={sx(x) + 4} y={PAD.t + 12} className="viz-label">{l.label(p)}</text>}</g>; }
-                case 'hline': { const y = l.y(p); return <g key={k}><line x1={PAD.l} x2={W - PAD.r} y1={sy(y)} y2={sy(y)} className={`viz-seg viz-${l.cls ?? 'muted'}${l.dash !== false ? ' viz-dash' : ''}`} />{l.label && <text x={W - PAD.r - 4} y={sy(y) - 5} className="viz-label" textAnchor="end">{l.label(p)}</text>}</g>; }
-                case 'point': { const [x, y] = l.at(p); return <g key={k}><circle cx={sx(x)} cy={sy(y)} r={5} className={l.open ? 'viz-point viz-point--open' : `viz-point viz-point--${l.cls ?? 'main'}`} />{l.label && <text {...junto(sx(x), l.label(p))} y={sy(y) - 8} className="viz-label viz-label--strong">{l.label(p)}</text>}</g>; }
-                case 'text': { const [x, y] = l.at(p), m = l.anchor === 'middle' ? ancho(l.text(p)) / 2 : 0; return <text key={k} x={Math.min(W - PAD.r - m, Math.max(PAD.l + m, sx(x)))} y={sy(y)} className={`viz-label viz-label--strong viz-${l.cls ?? 'main'}-text`} textAnchor={l.anchor ?? 'start'}>{l.text(p)}</text>; }
+                case 'vline': { const x = l.x(p); if (l.label) textos.push(<text key={k} x={sx(x) + 4} y={PAD.t + 12} className="viz-label">{l.label(p)}</text>); return <line key={k} x1={sx(x)} x2={sx(x)} y1={PAD.t} y2={H - PAD.b} className={`viz-seg viz-${l.cls ?? 'muted'}${l.dash !== false ? ' viz-dash' : ''}`} />; }
+                case 'hline': { const y = l.y(p); if (l.label) textos.push(<text key={k} x={W - PAD.r - 4} y={sy(y) - 5} className="viz-label" textAnchor="end">{l.label(p)}</text>); return <line key={k} x1={PAD.l} x2={W - PAD.r} y1={sy(y)} y2={sy(y)} className={`viz-seg viz-${l.cls ?? 'muted'}${l.dash !== false ? ' viz-dash' : ''}`} />; }
+                case 'point': { const [x, y] = l.at(p); if (l.label) textos.push(<text key={k} {...junto(sx(x), l.label(p))} y={sy(y) - 8} className="viz-label viz-label--strong">{l.label(p)}</text>); puntos.push(<circle key={k} cx={sx(x)} cy={sy(y)} r={5} className={l.open ? 'viz-point viz-point--open' : `viz-point viz-point--${l.cls ?? 'main'}`} />); return null; }
+                case 'text': { const [x, y] = l.at(p), m = l.anchor === 'middle' ? ancho(l.text(p)) / 2 : 0; textos.push(<text key={k} x={Math.min(W - PAD.r - m, Math.max(PAD.l + m, sx(x)))} y={sy(y)} className={`viz-label viz-label--strong viz-${l.cls ?? 'main'}-text`} textAnchor={l.anchor ?? 'start'}>{l.text(p)}</text>); return null; }
                 case 'contour': return <g key={k}>{l.levels(p).map((lv, i) => <path key={i} className={`viz-contour viz-${l.cls ?? 'tema'}`} d={contourSegs((x, y) => l.f(x, y, p), [x0, x1], [y0, y1], lv).map(([a, b, c, d]) => `M${sx(a).toFixed(1)},${sy(b).toFixed(1)}L${sx(c).toFixed(1)},${sy(d).toFixed(1)}`).join('')} />)}</g>;
               }
             })}
+          </g>
+          {/* Lines, the paper outline of the letters, dots, letters: no line crosses a letter and no outline hides a dot */}
+          <use href={`#${uid}-t${pi}`} className="viz-halo" />
+          <g clipPath={`url(#${clipId})`}>{puntos}</g>
+          <g id={`${uid}-t${pi}`}>
+            <g clipPath={`url(#${clipId})`}>{textos}</g>
+            {xt.filter((v) => pn.ejes || Math.abs(v) > 1e-9 || !(x0 <= 0 && x1 >= 0 && y0 <= 0 && y1 >= 0)).map((v) => <text key={`lx${v}`} x={sx(v)} y={Math.min(H - 6, axisY + 15)} className="viz-label" textAnchor="middle">{tick(v)}</text>)}
+            {yt.filter((v) => Math.abs(v) > 1e-9).map((v) => <text key={`ly${v}`} x={Math.max(PAD.l, axisX) - 5} y={sy(v) + 4} className="viz-label" textAnchor="end">{tick(v)}</text>)}
+            {pn.xLabel && <text x={W - PAD.r} y={Math.min(H - 6, axisY - 6)} className="viz-label viz-label--axis" textAnchor="end">{pn.xLabel}</text>}
+            {pn.yLabel && <text x={axisX + 6} y={PAD.t + 10} className="viz-label viz-label--axis">{pn.yLabel}</text>}
           </g>
           {(cfg.handles ?? []).filter((h) => (h.panel ?? 0) === pi).map((h, hi) => {
             const q = paramOf(h.x); const hx = p[h.x] as number; const hy = h.y ? (p[h.y] as number) : h.yOf ? h.yOf(p) : 0;
