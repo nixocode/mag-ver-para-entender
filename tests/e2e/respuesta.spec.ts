@@ -74,6 +74,11 @@ test.describe('on a phone', () => {
     const ej = await abre(page, 'E5.6'), i = ej.getByLabel('x', { exact: true }); await expect(i).toHaveAttribute('inputmode', 'none'); await i.tap(); await teclas(page, '1', '5', '0', 'Casilla siguiente', '1', '0', '1', 'Borrar', '0', 'Comprobar');
     await expect(ej.locator('.parte__m--ok')).toHaveCount(1); await expect(ej.getByLabel('Área máxima')).toBeFocused(); await teclas(page, '1', '5', '0', '0', '0', 'Comprobar'); await ok(page); await expect(page.locator('.tec')).toHaveCount(0);
   });
+  test('a box tapped while the page is loading gets its keypad when it is ready', async ({ page, context }) => {
+    let sigue = () => {}; const espera = new Promise<void>((r) => { sigue = r; }); await context.route('**/assets/Quiz*.js', async (r) => { await espera; await r.continue(); });
+    await page.goto('/temas/4/'); const c = page.locator('.quiz__q .cas__i').first(); await c.scrollIntoViewIfNeeded(); await c.tap(); await expect(c).toBeFocused(); await expect(c).not.toBeEditable();
+    sigue(); await teclas(page, '7'); await expect(c).toHaveValue('7');
+  });
   test('the field stays above the keypad', async ({ page }) => {
     await page.goto('/temas/4/'); const c = page.locator('.quiz__q [data-pad]').nth(3); await c.scrollIntoViewIfNeeded(); await expect(page.locator('astro-island[ssr]', { has: page.locator('.quiz') })).toHaveCount(0); await c.tap();
     await expect.poll(async () => { const a = (await c.boundingBox())!, b = (await page.locator('.tec').boundingBox())!; return a.y + a.height <= b.y; }).toBe(true);

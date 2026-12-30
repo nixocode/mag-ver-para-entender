@@ -11,7 +11,7 @@ import { Cara, noFoco } from './Teclado';
 const plano = (s: string) => { let t = s.replace(/§(.+?);(.+?)§/g, 'suma desde $1 hasta $2 de').replace(/lím_/g, 'lím _'); while (/[\^_]\{[^{}]*\}/.test(t)) t = t.replace(/[\^_]\{([^{}]*)\}/g, '$1'); return t.replace(/\s*[:=≈]?\s*$/, ''); };
 /** A name for each box: what is printed before it, its place in a matrix, or its number when nothing else tells it apart. */
 export function nombres(antes: string, r: string): string[] {
-  const trozos = r.split(/⟦[^⟧]*⟧/).slice(0, -1), n = trozos.length, propios = trozos.map((t) => plano(/([^\s,;(]+) =\s*$/.exec(t)?.[1] ?? '')), ancho = r.startsWith('‖') ? trozos.slice(1).findIndex((t) => t.includes(';')) + 1 : 0;
+  const trozos = r.split(/⟦[^⟧]*⟧/).slice(0, -1), n = trozos.length, propios = trozos.map((t) => plano(/([^\s,;(]+(?:\([^()]*\))?) =\s*$/.exec(t)?.[1] ?? '')), ancho = r.startsWith('‖') ? trozos.slice(1).findIndex((t) => t.includes(';')) + 1 : 0;
   return propios.map((p, k) => [plano(antes), ancho ? `fila ${Math.floor(k / ancho) + 1}, columna ${(k % ancho) + 1}` : p, !ancho && n > 1 && (!p || propios.filter((q) => q === p).length > 1) ? `casilla ${k + 1} de ${n}` : ''].filter(Boolean).join(', ') || 'Resultado');
 }
 

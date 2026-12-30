@@ -89,7 +89,7 @@ export function mismoIntervalo(x: string, y: string): boolean {
   return !!a && !!b && a.length === b.length && a.every((t, i) => cerca(t.a, b[i].a) && cerca(t.b, b[i].b) && t.ai === b[i].ai && t.bi === b[i].bi);
 }
 
-type Diag = { valor: number | string; mensaje: string };
+export type Diag = { valor: number | string; mensaje: string };
 function diagnostico(raw: string, r: RespuestaT, diags: Diag[], primitiva = false): string | undefined {
   for (const d of diags) {
     if (typeof d.valor === 'number') {

@@ -694,27 +694,27 @@ check_true('EP.7.3', solve([y - 5*lam, x - 2*lam, 5*x + 2*y - 100], [x, y, lam])
 _A = Matrix([[1, 1, 1], [2, -1, 1], [1, 2, -1]]); _b = Matrix([6, 3, 2]); check_true('EP.8.1', _A.det() == 7 and [_col(_A, i, _b).det() for i in range(3)] == [7, 14, 21]); check_true('EP.8.2', Matrix([[3, 2], [4, 3]]).inv() == Matrix([[3, -2], [-4, 3]]))
 _A = Matrix([[3, 1], [2, -1]]); _b = Matrix([9, 1]); check_true('EP.8.ej', _A.det() == -5 and [_col(_A, i, _b).det() for i in range(2)] == [-10, -15])
 
-# ───────────────────────── ANSWER BOXES · src/data/partes.ts: every box, formula, interval and option of the 80 exercises ─────────────────────────
+# ───────────────────────── ANSWER BOXES · src/data/partes.ts: every box, formula, interval and option of the 80 exercises and the two mock exams ─────────────────────────
 import re
 from pathlib import Path
-from sympy import sympify
+from sympy import sign, sympify
 from sympy.calculus.util import continuous_domain
-_ts = dict(re.findall(r"^  '([EP][\d.]+)': \[(.*)\],$", (Path(__file__).resolve().parent.parent / 'src/data/partes.ts').read_text(encoding='utf8'), re.M))
+_ts = dict(re.findall(r"^  '((?:[EP]|SIM)[\d.]+)': \[(.*)\],$", (Path(__file__).resolve().parent.parent / 'src/data/partes.ts').read_text(encoding='utf8'), re.M))
 _dec = lambda s: re.sub(r'(\d),(\d)', r'\1.\2', s.replace('−', '-'))
 _LOC = {str(v): v for v in (x, y, q, h, t)} | {'x': _xp, 'e': E}   # x > 0 so that √x and ln x simplify
 def _num(s): return {'∞': oo, '-∞': -oo}.get(_dec(s)) or R(_dec(s))
 def _expr(s): return sympify(s.replace('^', '**'), locals=_LOC, rational=True)
 def _linea(s):
     """'⟦4⟧x ⟦±2⟧h ⟦±−3⟧' read as the whole expression 4x + 2h − 3."""
-    for u, v in ((r'⟦±−([^⟧]*)⟧', r' -(\1)'), (r'⟦±([^⟧]*)⟧', r' +(\1)'), (r'⟦([^⟧]*)⟧', r'(\1)'), (r' \+ C$| €$', ''), (r'\[\[(.+?)//(.+?)\]\]', r'((\1)/(\2))'), (r'√', 'S'), (r'\^\{([^}]*)\}', r'^(\1)'), (r'(?<=[a-z0-9)])\s*(?=[a-zS(])', '*')): s = re.sub(u, v, s)
-    return _expr(_dec(s).replace('S(', 'sqrt('))
+    for u, v in ((r'⟦±−([^⟧]*)⟧', r' -(\1)'), (r'⟦±([^⟧]*)⟧', r' +(\1)'), (r'⟦([^⟧]*)⟧', r'(\1)'), (r' \+ C$| €$', ''), (r'\[\[(.+?)//(.+?)\]\]', r'((\1)/(\2))'), (r'√', 'S'), (r'ln\|x\|', 'W'), (r'\^\{([^}]*)\}', r'^(\1)'), (r'(?<=[a-z0-9)])\s*(?=[a-zSW(])', '*')): s = re.sub(u, v, s)
+    return _expr(_dec(s).replace('S(', 'sqrt(').replace('W', 'log(x)'))
 def _itv(s):
     c = lambda v: {'inf': oo, '-inf': -oo}.get(v) or R(v)
     return Union(*[Interval(c(a), c(b), i == '(', d == ')') for i, a, b, d in re.findall(r'([\[(])([^,]+),([^\])]+)([\])])', s)])
 _OPS = {'si': ('0', 'Sí'), 'no': ('0', 'No'), 'sim': (None, 'Par', 'Impar', 'Ninguna'), 'cuantas': (None, 'Una', 'Infinitas', 'Ninguna')}
 _vistos = set()
 def PT(i, *esperado):
-    """One value for each line: an expression (the whole line is compared), a list (box by box), a set (interval) or the text of the right option."""
+    """One value for each line: an expression (the whole line is compared), a list (box by box), a set (interval), the text of the right option, or a function in a 1-tuple (the line is one of its antiderivatives)."""
     _vistos.add(i); ps = re.findall(r"\['([^']*)', (.*?)\](?=, \['|$)", _ts[i])
     check_true(f'PT.{i}', len(ps) == len(esperado), f'{len(ps)} lines, {len(esperado)} expected')
     for k, ((_, c), e) in enumerate(zip(ps, esperado)):
@@ -723,6 +723,7 @@ def PT(i, *esperado):
         elif isinstance(e, list):
             bs = re.findall(r'⟦±?(≈?)([^⟧]*)⟧', c); got = [v for _, v in bs]
             ok = len(bs) == len(e) and all((abs(N(_num(v)) - N(w)) <= 0.005 if r_ else _num(v) == nsimplify(w, rational=True) if not isinstance(w, type(oo)) else _num(v) == w) for (r_, v), w in zip(bs, e))
+        elif isinstance(e, tuple): got = _linea(c.strip("'")); ok = simplify(diff(got, _xp) - e[0].subs(x, _xp)) == 0
         elif c.startswith('itv'): got = _itv(re.search(r"'([^']*)'", c)[1]); ok = got == e
         else: got = _expr(re.search(r"'([^']*)'", c)[1]) if c.startswith('expr') else _linea(c.strip("'")); ok = simplify(got - S(e).subs(x, _xp)) == 0
         results.append((f'PT.{i}.{k + 1}', ok, got, e, ''))
@@ -780,7 +781,26 @@ _A, _b = Matrix([[2, 1, -1], [1, -1, 2], [3, 2, 1]]), Matrix([3, 5, 10]); PT('P8
 _A, _b = Matrix([[1, 2, -1], [2, 4, -2], [1, -1, 1]]), Matrix([4, 8, 1]); _n = lambda A_, b_: 'Ninguna' if A_.rank() < A_.row_join(b_).rank() else 'Una' if A_.rank() == A_.cols else 'Infinitas'
 _c = solve([x + 2*y - 3*t - 4, x - y + 3*t - 1], [x, y]); PT('P8.4', _n(_A, _b), [_c[x].subs(t, 0), _c[x].coeff(t), _c[y].subs(t, 0), _c[y].coeff(t)]); PT('P8.5', _n(Matrix([[1, 1], [2, 2]]), Matrix([3, 7])))
 _A = Matrix([[1, 2, 1], [2, 1, 0], [1, -1, 2]]); PT('P8.6', [_A.det()], 'Sí' if _A.det() != 0 else 'No'); PT('P8.7', list(Matrix([[4, 7], [2, 6]]).inv()))
-check_true('PT.todos', _vistos == set(_ts) and len(_ts) == 80, sorted(set(_ts) ^ _vistos))
+# Mock exam 1
+_f = 3*x**2 + 5*x - 2; PT('SIM1.1', sorted(solve(_f, x), reverse=True), [sum(3*j - 1 for j in range(1, 5))]); _f = x**4 - 4*x**2; PT('SIM1.2', _sim(_f), [_f.subs(x, 0)], sorted(solve(_f, x))); PT('SIM1.3', [limit((x**2 + 3*x + 2)/(x + 1), x, -1)], [limit((4*x**3 - x)/(2*x**3 + 7*x**2), x, oo)])
+_f = (x**2 - 1)/(x - 1); _i, _j = (limit(_f, x, 1, s_) for s_ in '+-'); PT('SIM1.4', [_i], 'Sí' if _f.subs(x, 1) == _i else 'No', 'evitable' if _i == _j and _i.is_finite else 'de salto' if _i.is_finite and _j.is_finite else 'infinita')
+PT('SIM1.5', diff(2*_xp**5 + 3/_xp - 4*sqrt(_xp), _xp), diff((3*x**2 - 1)*(x + 4), x), diff((3*x - 2)/(x + 2), x)); PT('SIM1.6', diff((3*x**2 + 1)**4, x))
+def _estudio(i, f_, orden):
+    """Growth, relative extremes, concavity and inflection of a cubic, in the order of its lines."""
+    c_, k_ = _crit(f_), solve(diff(f_, x, 2), x); d1 = [sign(diff(f_, x).subs(x, v)) for v in (c_[0] - 1, k_[0], c_[1] + 1)]; d2 = [sign(diff(f_, x, 2).subs(x, v)) for v in (k_[0] - 1, k_[0] + 1)]
+    check_true(f'PT.{i}.signos', [d1, d2] == orden and c_[0] < k_[0] < c_[1]); mx, mn = (c_[0], c_[1]) if d1[0] > 0 else (c_[1], c_[0]); PT(i, c_, c_, _F(f_, mx), _F(f_, mn), k_, k_, _F(f_, k_[0]))
+_estudio('SIM1.7', x**3 - 3*x**2 - 9*x + 5, [[1, -1, 1], [-1, 1]])   # grows outside (−1, 3); concave down, then up
+_f = (180 - 3*q)*q - (q**2 + 20*q + 800); _c = solve(diff(_f, q), q)[0]; PT('SIM1.8', expand(_f), [_c, 180 - 3*_c], [_f.subs(q, _c)], [diff(_f, q, 2)])
+_f = integrate(R(4, 10)*q + 10, q) + 300; PT('SIM1.9', (4*x**3 + 2*x - 5/x + exp(x),), (x**2*(x**3 + 2)**4,), _f, [_f.subs(q, 30)]); PT('SIM1.10', [integrate(3*x**2 + 1, (x, 0, 2))], [integrate(4*x - x**2, (x, *sorted(solve(4*x - x**2, x))))])
+# Mock exam 2
+_f = 2*x**2 + 3*x - 2; PT('SIM2.1', sorted(solve(_f, x), reverse=True), [sum(4*j - 3 for j in range(1, 7))]); _f = x**3 - 9*x; PT('SIM2.2', _sim(_f), [_f.subs(x, 0)], sorted(solve(_f, x))); PT('SIM2.3', [limit((x**2 - 3*x - 10)/(x - 5), x, 5)], [limit((2*x**2 + 5)/(6*x**2 - x + 3), x, oo)])
+PT('SIM2.4', diff(_xp**6 - 7/_xp + 8*sqrt(_xp), _xp), diff((2*x**2 - 3)*(x + 5), x), diff((x + 4)/(2*x - 1), x)); _estudio('SIM2.5', -x**3 + 3*x**2 + 9*x - 2, [[-1, 1, -1], [1, -1]])   # falls outside (−1, 3); concave up, then down
+_f = (300 - 4*q)*q - (2*q**2 + 60*q + 1500); _c = solve(diff(_f, q), q)[0]; PT('SIM2.6', expand(_f), [_c, 300 - 4*_c], [_f.subs(q, _c)], [diff(_f, q, 2)])
+_f = integrate(R(8, 10)*q + 6, q) + 400; PT('SIM2.7', (9*x**2 - 6*x + 2/x - exp(x),), (x*(x**2 - 4)**5,), _f, [_f.subs(q, 25)]); PT('SIM2.8', [integrate(4*x - 1, (x, 1, 4))], [Abs(integrate(x**2 - 3*x, (x, *sorted(solve(x**2 - 3*x, x)))))])
+_q0 = solve(50 - R(1, 2)*q - (10 + R(1, 2)*q), q)[0]; _p0 = 50 - _q0/2; PT('SIM2.9', [_q0, _p0], [integrate(50 - R(1, 2)*q - _p0, (q, 0, _q0))], [integrate(_p0 - (10 + R(1, 2)*q), (q, 0, _q0))])
+_g = x**2*y**3 + 5*x*y - 2*x; _f = x**2 + 2*y**2 - 2*x*y - 2*x + 4*y; _c = solve([diff(_f, x), diff(_f, y)], [x, y]); _l = _lagr(x*y, 3*x + 2*y - 120); PT('SIM2.10', [diff(_g, v).subs({x: 2, y: 1}) for v in (x, y)], [_c[x], _c[y]], {'mín': 'mínimo relativo', 'máx': 'máximo relativo', 'silla': 'punto de silla'}[_clase(_f, _c)], [_l[x], _l[y], _l[lam]])
+_A, _b = Matrix([[1, 1, 1], [1, -1, 2], [2, 1, -1]]), Matrix([9, 7, 3]); _d = [_col(_A, j, _b).det() for j in range(3)]; PT('SIM2.11', [_A.det()], _d, [v/_A.det() for v in _d]); PT('SIM2.12', list(Matrix([[2, 1], [5, 3]]).inv()))
+check_true('PT.todos', _vistos == set(_ts) and len(_ts) == 102, sorted(set(_ts) ^ _vistos))
 
 # ───────────────────────── report ─────────────────────────
 fails = [r for r in results if not r[1]]
