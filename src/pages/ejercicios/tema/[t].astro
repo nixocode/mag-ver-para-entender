@@ -11,14 +11,13 @@ export function getStaticPaths() { return temas.map((t) => ({ params: { t: Strin
 const { n } = Astro.props as { n: number };
 const tema = temas.find((t) => t.n === n)!;
 const ejs = ejerciciosDe(n, await ejercicios());
-const abiertas = ejs.filter((e) => e.respuesta.tipo === 'abierta').length;
 ---
 <Base title={`Ejercicios · Tema ${n}`} description={`${ejs.length} ejercicios de papel y lápiz del Tema ${n} (${tema.titulo}), con pistas y resolución paso a paso.`}>
   <div class="container ejt" style={`--c: var(--t${n}); --tx: var(--t${n}-text); --tint: var(--t${n}-tint)`}>
     <div class="ejt__cab">
       <div>
         <h1>Ejercicios en papel</h1>
-        <p>{ejs.length} ejercicios, cada uno con tres pistas y la resolución paso a paso.{abiertas > 0 && ` ${abiertas === 1 ? 'Uno es de dibujar o demostrar y lo corriges tú' : `${abiertas} son de dibujar o demostrar y los corriges tú`} con la resolución.`}</p>
+        <p>{ejs.length} ejercicios, cada uno con tres pistas y la resolución paso a paso.</p>
       </div>
       <a class="btn" href={`/imprimir/${n}/`}>Hoja para imprimir</a>
     </div>

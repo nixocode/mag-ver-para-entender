@@ -1,11 +1,13 @@
-// Search index for /buscar/: temas, sessions and each of their steps, graphs, exercises, Exam prep, glossary and reference pages.
+// Search index for /buscar/: temas, sessions and each of their steps, graphs, exercises, Exam prep and its games, glossary and reference pages.
 import { ejercicios } from '@/lib/site';
 import { lecciones, leccionHref } from '@/lessons';
 import { glosario } from '@/data/glosario';
 import { temas } from '@/config/course';
-import { temasEP } from '@/data/examprep';
+import { juegos } from '@/config/juegos';
 import { prompts, simulacros } from '@/data/repaso';
-import { deTema } from '@/games/examprep/gen';
+import { extras, metas } from '@/games/examprep/catalogo';
+import { juegosEP } from '@/games/examprep/gen';
+import { guiados } from '@/games/examprep/pasos';
 import { pasosDe, plano } from '@/lib/ruta';
 export async function GET() {
   const ejs = await ejercicios();
@@ -21,7 +23,11 @@ export async function GET() {
     }),
     ...ejs.map((e) => ({ k: 'Ejercicio', t: `${e.id} · Tema ${e.tema}`, d: plano(e.enunciado).slice(0, 160), h: `/ejercicios/${e.id}/`, x: plano(e.enunciado + ' ' + (e.contexto?.empresa ?? '')) })),
     ...glosario.map((g) => ({ k: 'Glosario', t: g.es, d: `${g.en}${g.nota ? ' · ' + g.nota : ''}`, h: `/glosario/?q=${encodeURIComponent(g.es.split(/[ /]/)[0])}` })),
-    ...temasEP.map((t) => ({ k: 'Exam prep', t: `Exam prep · T${t.n} · ${t.titulo}`, d: deTema(t.n).map((j) => j.titulo).join(' · '), h: `/exam-prep/${t.n}/`, x: deTema(t.n).map((j) => j.resumen).join(' ') + ' juegos examen repaso' })),
+    ...temas.map((t) => ({ k: 'Exam prep', t: `Exam prep · Tema ${t.n} · ${t.titulo}`, d: `Pasos, ${metas(t.n).length} juegos, ejercicios en papel y fórmulas de memoria.`, h: `/exam-prep/${t.n}/`, x: 'examen repaso' })),
+    ...juegosEP.map((j) => ({ k: 'Juego', t: plano(j.titulo), d: `Tema ${j.tema} · ${plano(j.resumen)}`, h: `/exam-prep/${j.tema}/#${j.id}` })),
+    ...guiados.map((g) => ({ k: 'Paso a paso', t: plano(g.titulo), d: `Tema ${g.tema} · Un ejercicio de examen entero, línea a línea.`, h: `/exam-prep/${g.tema}/#todo` })),
+    ...extras(0).map((f) => ({ k: 'Juego', t: f.titulo, d: `Mezcla de los 8 temas · ${f.resumen}`, h: '/exam-prep/#mezcla' })),
+    ...juegos.map((j) => ({ k: 'Juego', t: j.titulo, d: `${j.temas.map((n) => `Tema ${n}`).join(' y ')} · ${j.resumen}`, h: `/juegos/${j.id}/` })),
     { k: 'Página', t: 'Formulario', d: 'Tabla de derivadas, integrales inmediatas y métodos.', h: '/formulario/', x: 'derivadas integrales partes sustitución racionales' },
     { k: 'Página', t: 'Método', d: 'Guía de 5 pasos, extremos absolutos, límites, continuidad, áreas…', h: '/metodo/', x: 'guía 5 pasos optimización primera segunda derivada' },
     ...simulacros.map((s, i) => ({ k: 'Exam prep', t: s.titulo, d: `${s.alcance}, ${s.ejercicios.length} ejercicios en papel, 90 minutos.`, h: `/examen/${i + 1}/`, x: 'examen simulacro final' })),

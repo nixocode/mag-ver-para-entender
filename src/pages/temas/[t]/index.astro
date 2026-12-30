@@ -12,14 +12,14 @@ import { juegos } from '@/config/juegos';
 import { leccionesDe, leccionHref } from '@/lessons';
 import { mathHtml } from '@/lib/math';
 import { lineaDe, pasosDe } from '@/lib/ruta';
-import { aQuiz, ejercicios, gradable } from '@/lib/site';
+import { aQuiz, ejercicios } from '@/lib/site';
 export function getStaticPaths() { return temas.map((t) => ({ params: { t: String(t.n) }, props: { n: t.n } })); }
 const { n } = Astro.props as { n: number };
 const banco = await ejercicios();
 const { tema, paradas } = lineaDe(n, banco);
 const ls = leccionesDe(n);
 const formulas = ls.flatMap((l) => l.mapa.map((m) => ({ ...m, l })));
-const auto = banco.filter((e) => e.tema === n && gradable(e)).slice(0, 8).map(aQuiz);
+const auto = banco.filter((e) => e.tema === n).slice(0, 8).map(aQuiz);
 const prev = temas.find((t) => t.n === n - 1), next = temas.find((t) => t.n === n + 1);
 const visuales = juegos.filter((j) => j.temas.includes(n));
 const que = { visuales: 'Gráficos que se resuelven moviéndolos.', ejercicios: 'Para hacer a mano, con tres pistas y la resolución paso a paso.', examprep: 'Pasos, fórmulas de memoria y juegos de preguntas como las del examen.' };
@@ -52,7 +52,7 @@ const apoyaEn = temas.filter((t) => t.apoya.includes(n));
           {paradas.map((p) => {
             const l = ls.find((x) => x.sesion === p.sesion);
             return (
-              <li class="etapa parada" data-parada={p.clave} data-partes={p.partes.join(' ')} data-unidad={p.unidad} data-min={p.min} data-tipo={p.tipo} data-estado="nada">
+              <li class="etapa parada" data-parada={p.clave} data-partes={p.partes.join(' ')} data-unidad={p.unidad} data-tipo={p.tipo} data-estado="nada">
                 <div class="parada__a etapa__o">
                   <span class="parada__o" aria-hidden="true">{p.sesion > 0 ? <span class="parada__n">{p.sesion}</span> : <Icono tipo={p.tipo} class="parada__i" />}<svg class="parada__ok" viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2L18.5 8" /></svg></span>
                 </div>

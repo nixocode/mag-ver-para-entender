@@ -1,13 +1,14 @@
 ---
-// A long page read one part at a time: the list of parts on the left (a bar on a phone) and the open part beside it. The
-// lessons use it with `sesion`, which counts the finished steps; the review guide uses it without counting.
+// A long page read one part at a time: the list of parts on the left (a bar on a phone) and the open part beside it.
+// `clave` is the stop of the course it belongs to (`s:4/…` or `x:4`), and the browser remembers the part that was open. A
+// lesson counts the parts that have been read, Exam prep the games mastered in each one, and the review guide nothing.
 import type { Paso } from '@/lib/ruta';
 import Riel from './Riel.astro';
-interface Props { pasos: Paso[]; nombre: string; sub: string; ruta: string; sesion?: string; etiqueta: string; unidad?: string }
-const { pasos, nombre, sub, ruta, sesion, etiqueta, unidad = 'Paso' } = Astro.props;
+interface Props { pasos: Paso[]; nombre: string; sub: string; ruta: string; clave?: string; etiqueta: string; unidad?: string }
+const { pasos, nombre, sub, ruta, clave, etiqueta, unidad = 'Paso' } = Astro.props;
 ---
-<div class="container leccion" data-leccion data-sesion={sesion} data-ruta={ruta}>
-  <Riel pasos={pasos} nombre={nombre} sub={sub} etiqueta={etiqueta} unidad={unidad} cuenta={Boolean(sesion)} />
+<div class="container leccion" data-leccion data-clave={clave} data-ruta={ruta} data-unidad={unidad}>
+  <Riel pasos={pasos} nombre={nombre} sub={sub} etiqueta={etiqueta} unidad={unidad} cuenta={clave?.startsWith('s:') ?? false} />
   <script is:inline>
     // Before the first paint: close the list on phones, and wait to know which step a link asks for.
     (function (d) { d.dataset.pasos = ''; if (!matchMedia('(min-width: 1100px)').matches) document.querySelector('[data-riel] details').open = false; if (location.hash.length > 1) d.classList.add('espera'); })(document.documentElement);

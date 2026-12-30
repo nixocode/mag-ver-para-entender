@@ -7,7 +7,7 @@ import { nivel } from '@/lib/ruta';
 interface Props { e: EjercicioT }
 const { e } = Astro.props;
 ---
-<li class="fila" data-ej={e.id} data-tema={e.tema} data-leccion={e.leccion} data-nivel={e.nivel} data-tipo={e.respuesta.tipo} data-empresa={e.contexto?.empresa ?? ''}>
+<li class="fila" data-ej={e.id} data-tema={e.tema} data-leccion={e.leccion} data-nivel={e.nivel}>
   <a href={`/ejercicios/${e.id}/`}>
     <svg class="fila__o" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8" /></svg>
     <span class="fila__t" set:html={mathHtml(e.enunciado)} />

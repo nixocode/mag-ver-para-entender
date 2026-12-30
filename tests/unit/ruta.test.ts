@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import YAML from 'yaml';
 import { expand } from '../../scripts/import_seed.ts';
 import { Ejercicio } from '@/content/schemas';
+import { dominada, metas } from '@/games/examprep/catalogo';
+import { K_JUEGOS } from '@/games/examprep/progreso';
 import { temas } from '@/config/course';
 import { pestanaDe, seccionDe } from '@/config/nav';
 import { RETOS_KEY } from '@/config/retos';
@@ -12,7 +14,7 @@ import * as A from '@/lib/avance';
 import { borrar, exportar, importar, juntar } from '@/lib/copia';
 import { guardar } from '@/lib/progress';
 import { K_REPASO, cambiarRepaso, leerRepaso, notaDe, textoNota } from '@/lib/repaso';
-import { ejerciciosDe, final, lineaDe, lugar, pasosDe, plano, siguienteDe } from '@/lib/ruta';
+import { ejerciciosDe, final, juegosDe, lineaDe, lugar, pasosDe, plano, siguienteDe } from '@/lib/ruta';
 
 const banco = (YAML.parse(readFileSync('content-src/seed/ejercicios_seed.yaml', 'utf8')) as unknown[]).map((e) => Ejercicio.parse(expand(e as never)));
 const lineas = temas.map((t) => lineaDe(t.n, banco));
@@ -86,8 +88,26 @@ describe('progress', () => {
     localStorage.setItem(RETOS_KEY, JSON.stringify(['V4.1']));
     guardar('E4.1', { estado: 'comprobado', pistasUsadas: 1, intentos: 1, ts: 0 });
     guardar('E4.2', { estado: 'en-papel', pistasUsadas: 1, intentos: 0, ts: 0 });
-    const n = (clave: string) => { const p = paradas.find((x) => x.clave === clave)!; return A.avanceDe(A.foto(), clave, p.partes, p.min).n; };
+    const n = (clave: string) => { const p = paradas.find((x) => x.clave === clave)!; return A.avanceDe(A.foto(), clave, p.partes).n; };
     expect([n('v:4'), n('e:4'), n('v:5'), n('e:5')]).toEqual([1, 1, 0, 0]);
+  });
+  it('counts every exercise of the bank and every game, each one with its own pass mark', () => {
+    expect(paradas.filter((p) => p.clave[0] === 'e').flatMap((p) => p.partes).sort()).toEqual(banco.map((e) => e.id).sort());
+    for (const t of [0, ...temas.map((x) => x.n)]) {
+      const p = t ? paradas.find((x) => x.clave === `x:${t}`)! : final.at(-1)!, ms = metas(t), extra = t ? 0 : 1; // the mixed quiz is not in metas(0)
+      expect(p.partes, p.clave).toEqual(juegosDe(t));
+      expect(p.partes.length, p.clave).toBe(ms.length + extra);
+      expect(new Set(p.partes).size, p.clave).toBe(p.partes.length);
+      ms.forEach((m, i) => {
+        for (const modo of m.modos) for (const d of [-1, 0]) {
+          const j = { [modo.clave]: modo.dominio + d };
+          localStorage.setItem(K_JUEGOS, JSON.stringify(j));
+          expect(A.dominado(A.foto(), p.partes[i + extra]), `${modo.clave} ${modo.dominio + d}`).toBe(d === 0);
+          expect(dominada(m.modos, j), modo.clave).toBe(d === 0); // what the games themselves say
+          expect(A.avanceDe(A.foto(), p.clave, p.partes).n, modo.clave).toBe(d === 0 ? 1 : 0);
+        }
+      });
+    }
   });
   it('counts the scored exercises of a mock exam and gives its grade', () => {
     const s2 = final[1], n = () => A.avanceDe(A.foto(), s2.clave, s2.partes);

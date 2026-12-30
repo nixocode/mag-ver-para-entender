@@ -8,6 +8,8 @@ import { guiados } from '../../src/games/examprep/pasos';
 import { mazo } from '../../src/games/examprep/tarjetas';
 
 const K = 'mag:v1:examprep:juegos';
+// The whole page in one piece, so any game can be opened. One part at a time is tested in ruta.spec.ts.
+test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('mag:v1:vista', 'todo')));
 const azar = (page: Page, s: number) => page.evaluate((k) => { let x = k; Math.random = () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; }; }, s);
 const rng = (s: number) => { let x = s; return () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; }; };
 const juego = (page: Page, id: string) => page.locator(`[data-juego="${id}"]`);
@@ -52,7 +54,7 @@ test('choosing: a full game by keyboard, record saved, mistakes can be repeated'
   await expect(juego(page, 'ecuaciones').getByRole('button', { name: /^Elegir/ })).toContainText(`${bien}/8`);
 });
 
-test('writing: eight right answers score 8 and light up the square of the page', async ({ page }) => {
+test('writing: eight right answers score 8 and tick the block in the list', async ({ page }) => {
   await page.goto('/exam-prep/1/');
   const rs = partida('ecuaciones', rng(41), true), d = await abre(page, 'ecuaciones', /^Escribir/, 41);
   for (const [k, r] of rs.entries()) {
@@ -64,8 +66,8 @@ test('writing: eight right answers score 8 and light up the square of the page',
   await expect(d.locator('.ep-fin__n')).toHaveText('8/8');
   expect(await record(page, 'ecuaciones:e')).toBe(8);
   await d.getByRole('button', { name: 'Salir' }).click();
-  await expect(page.locator('.mapa a[href="#ecuaciones"] .cuad')).toHaveClass(/ok/);
-  await expect(page.locator('.mapa [data-cuenta]')).toContainText('1 de');
+  await expect(page.locator('[data-riel] [data-paso="ecuaciones"]')).toHaveAttribute('data-hecho', '');
+  await expect(page.locator('[data-riel]')).toContainText('1 de 18 juegos dominados');
 });
 
 test('writing: the first question of every game accepts its right answer and rejects a wrong one', async ({ page }) => {

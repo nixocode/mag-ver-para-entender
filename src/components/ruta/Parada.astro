@@ -8,7 +8,7 @@ const { p, actual = false, tramo } = Astro.props;
 // On a page inside the stop (one exercise of the list) the stop is current, but it is not the page itself.
 const current = actual ? (Astro.url.pathname.replace(/\/?$/, '/') === p.href ? 'page' : 'true') : undefined;
 ---
-<li class="parada" data-parada={p.clave} data-partes={p.partes.join(' ')} data-unidad={p.unidad} data-min={p.min} data-tipo={p.tipo} data-estado="nada" data-actual={actual ? '' : undefined} style={tramo ? `--tramo: ${tramo}` : undefined}>
+<li class="parada" data-parada={p.clave} data-partes={p.partes.join(' ')} data-unidad={p.unidad} data-tipo={p.tipo} data-estado="nada" data-actual={actual ? '' : undefined} style={tramo ? `--tramo: ${tramo}` : undefined}>
   <a class="parada__a" href={p.href} aria-current={current}>
     <span class="parada__o" aria-hidden="true">
       {p.sesion > 0 ? <span class="parada__n">{p.sesion}</span> : <Icono tipo={p.tipo} class="parada__i" />}

@@ -1,12 +1,12 @@
 ---
 import Base from '@/layouts/Base.astro';
 import { juegos } from '@/config/juegos';
-import { temasEP } from '@/data/examprep';
+import { temas } from '@/config/course';
 import { deTema } from '@/games/examprep/gen';
 import { extras, meta, modosQuiz } from '@/games/examprep/catalogo';
 import '@/games/juegos.css';
 import '@/games/examprep/examprep.css';
-const total = juegos.length + temasEP.reduce((n, t) => n + deTema(t.n).length + extras(t.n).length, 0);
+const total = juegos.length + temas.reduce((n, t) => n + deTema(t.n).length + extras(t.n).length, 0);
 ---
 <Base title="Juegos" description={`${total} juegos cortos para practicar los 8 temas de MAG.`}>
   <div class="container jg-idx">
@@ -14,7 +14,7 @@ const total = juegos.length + temasEP.reduce((n, t) => n + deTema(t.n).length + 
     <p class="jg-idx__intro">{total} juegos con números nuevos en cada partida.</p>
     <h2>Por tema</h2>
     <div class="jg-temas">
-      {temasEP.map((t) => (
+      {temas.map((t) => (
         <section aria-labelledby={`j-${t.n}`} style={`--tx: var(--t${t.n}-text)`} data-grupo>
           <h3 id={`j-${t.n}`}><a href={`/exam-prep/${t.n}/`}>Tema {t.n}. {t.titulo}</a></h3>
           <ul>

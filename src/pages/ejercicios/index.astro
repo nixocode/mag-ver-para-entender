@@ -7,8 +7,6 @@ import { lecciones } from '@/lessons';
 import { ejerciciosDe, nivel } from '@/lib/ruta';
 import { ejercicios } from '@/lib/site';
 const all = await ejercicios();
-const TIPO: Record<string, string> = { numero: 'Número', expresion: 'Expresión', intervalo: 'Intervalo', conjunto: 'Conjunto', matriz: 'Matriz', opcion: 'Opción', abierta: 'Abierta (autoevaluada)' };
-const empresas = [...new Set(all.map((e) => e.contexto?.empresa).filter(Boolean))].sort() as string[];
 ---
 <Base title="Ejercicios" description="Banco de ejercicios de papel y lápiz con pistas graduadas.">
   <div class="container bancos">
@@ -19,11 +17,7 @@ const empresas = [...new Set(all.map((e) => e.contexto?.empresa).filter(Boolean)
       <label>Sesión <select name="leccion"><option value="">Todas</option>{lecciones.map((l) => <option value={l.slug} data-tema={l.tema}>T{l.tema} · {l.corto}</option>)}</select></label>
       <label>Nivel <select name="nivel"><option value="">Todos</option>{Object.entries(nivel).map(([k, v]) => <option value={k}>{v}</option>)}</select></label>
       <label class="chk"><input type="checkbox" name="pendientes" /> Solo los que no he resuelto sin pistas</label>
-      <details class="filtros__mas"><summary>Más filtros</summary><div>
-        <label>Respuesta <select name="tipo"><option value="">Todas</option>{Object.entries(TIPO).map(([k, v]) => <option value={k}>{v}</option>)}</select></label>
-        {empresas.length > 0 && <label>Empresa <select name="empresa"><option value="">Todas</option>{empresas.map((e) => <option value={e}>{e}</option>)}</select></label>}
-        <button type="reset" class="btn btn--ghost">Quitar filtros</button>
-      </div></details>
+      <button type="reset" class="btn btn--ghost" hidden>Quitar filtros</button>
     </form>
     <p class="ui bancos__n" role="status" data-n></p>
     {temas.map((t) => (
@@ -46,17 +40,17 @@ const empresas = [...new Set(all.map((e) => e.contexto?.empresa).filter(Boolean)
     let n = 0;
     items.forEach((li) => {
       const d = li.dataset;
-      const ok = (!v.tema || d.tema === v.tema) && (!v.leccion || d.leccion === v.leccion) && (!v.nivel || d.nivel === v.nivel) && (!v.tipo || d.tipo === v.tipo) && (!v.empresa || d.empresa === v.empresa) && (!v.pendientes || prog[d.ej!]?.estado !== 'resuelto-sin-pistas');
+      const ok = (!v.tema || d.tema === v.tema) && (!v.leccion || d.leccion === v.leccion) && (!v.nivel || d.nivel === v.nivel) && (!v.pendientes || prog[d.ej!]?.estado !== 'resuelto-sin-pistas');
       li.hidden = !ok; if (ok) n++;
     });
     document.querySelectorAll<HTMLElement>('[data-tema-sec]').forEach((s) => { s.hidden = !s.querySelector('li:not([hidden])'); });
     document.querySelector('[data-n]')!.textContent = `${n} ejercicios`;
+    f.querySelector<HTMLButtonElement>('[type=reset]')!.hidden = !Object.values(v).some(Boolean);
     const qs = new URLSearchParams(Object.entries(v).filter(([, x]) => x)).toString();
     try { history.replaceState(null, '', qs ? `?${qs}` : location.pathname); } catch { /* sandboxed */ }
   };
   const q = new URLSearchParams(location.search);
   q.forEach((val, key) => { const el = f.elements.namedItem(key) as HTMLInputElement | HTMLSelectElement | null; if (!el) return; if (el instanceof HTMLInputElement && el.type === 'checkbox') el.checked = true; else el.value = val; });
-  if (q.get('tipo') || q.get('empresa')) f.querySelector('details')!.open = true;
   f.addEventListener('change', apply);
   f.addEventListener('reset', () => setTimeout(apply));
   apply();
@@ -73,7 +67,4 @@ const empresas = [...new Set(all.map((e) => e.contexto?.empresa).filter(Boolean)
   .filtros select { font: inherit; min-height: 44px; max-width: 240px; background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-radius: var(--radius-s); }
   .filtros .chk { display: flex; align-items: center; gap: var(--s2); min-height: 44px; }
   @media (max-width: 640px) { .filtros > label:not(.chk) { flex: 1 1 120px; } .filtros > label select { width: 100%; max-width: none; } .filtros { padding: var(--s3); } }
-  .filtros__mas { flex: 1 0 100%; }
-  .filtros__mas summary { cursor: pointer; width: fit-content; padding-block: 6px; font-size: 14px; color: var(--ink-2); }
-  .filtros__mas > div { display: flex; flex-wrap: wrap; gap: var(--s3) var(--s4); align-items: end; }
 </style>

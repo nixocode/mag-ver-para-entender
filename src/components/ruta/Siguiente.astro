@@ -6,7 +6,7 @@ interface Props { p: Parada }
 const { p } = Astro.props;
 ---
 <nav class="siguiente ui no-print" aria-label="Siguiente parada" style={colores(p.tema)}>
-  <div class="parada" data-parada={p.clave} data-partes={p.partes.join(' ')} data-unidad={p.unidad} data-min={p.min} data-estado="nada">
+  <div class="parada" data-parada={p.clave} data-partes={p.partes.join(' ')} data-unidad={p.unidad} data-estado="nada">
     <a class="parada__a" href={p.href}>
       <span class="parada__o" aria-hidden="true">{p.sesion > 0 ? <span class="parada__n">{p.sesion}</span> : <Icono tipo={p.tipo} class="parada__i" />}<svg class="parada__ok" viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2L18.5 8" /></svg></span>
       <span class="siguiente__t"><span class="siguiente__e">Siguiente parada</span><strong>{p.titulo}</strong><span class="siguiente__d">{p.tema ? `Tema ${p.tema}` : 'Examen final'}{p.sesion > 0 && ` · Sesión ${p.sesion}`}<span class="sr-only" data-dicho></span></span></span>

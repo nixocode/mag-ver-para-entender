@@ -7,8 +7,8 @@ import Icono from '@/components/ruta/Icono.astro';
 import { course } from '@/config/course';
 import { condiciones, simulacros } from '@/data/repaso';
 import { colores, final } from '@/lib/ruta';
-import { ejercicios, aQuiz, gradable } from '@/lib/site';
-const pool = (await ejercicios()).filter(gradable).map(aQuiz);
+import { aQuiz, ejercicios } from '@/lib/site';
+const pool = (await ejercicios()).map(aQuiz);
 ---
 <Base title="Simulacros" description="Los dos simulacros de la guía en papel, con 90 minutos y resultados, y un test en pantalla con 10 preguntas al azar.">
   <div class="container ex">

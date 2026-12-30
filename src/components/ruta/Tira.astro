@@ -17,9 +17,9 @@ const l = lineaDe(n, await ejercicios());
 <script>
   import { alCambiar, alVer, guardarUltimo, pintar } from '@/lib/avance';
   alCambiar(() => pintar());
-  // Remember this stop for "Sigue donde lo dejaste". A session saves its own step (src/lib/pasos.ts).
+  // Remember this stop for "Sigue donde lo dejaste". A page that goes step by step saves its own place (src/lib/pasos.ts).
   const t = document.querySelector<HTMLElement>('[data-tira]');
-  if (t?.dataset.ruta && !t.dataset.tira!.startsWith('s:')) alVer(() => guardarUltimo({ clave: t.dataset.tira!, href: t.dataset.ruta! }));
+  if (t?.dataset.tira && t.dataset.ruta && !document.querySelector('[data-leccion]')) alVer(() => guardarUltimo({ clave: t.dataset.tira!, href: t.dataset.ruta! }));
 </script>
 <style>
   .tira { background: var(--tint); border-bottom: 1px solid color-mix(in srgb, var(--c) 30%, var(--rule)); }

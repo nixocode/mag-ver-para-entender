@@ -112,6 +112,81 @@ test.describe('lesson in steps', () => {
   });
 });
 
+test.describe('Exam prep of a tema in parts', () => {
+  const lista = (page: Page) => page.getByRole('navigation', { name: 'Partes de Exam prep' });
+
+  test('one part at a time, remembered on the home page, and the last one leads to the next stop', async ({ page }) => {
+    await page.goto('/exam-prep/4/');
+    expect(await visibles(page)).toEqual(['tipos']);
+    await expect(page.locator('#tipos [data-juego]')).toHaveCount(4);
+    await page.locator('#tipos .paso__sig').click();
+    await expect(page).toHaveURL(/#todo$/);
+    expect(await visibles(page)).toEqual(['todo']);
+    expect(await guardado(page, 'mag:v1:ultimo')).toMatchObject({ clave: 'x:4', href: '/exam-prep/4/#todo', paso: 'Parte 2 de 4' });
+    await lista(page).getByRole('link', { name: /Fórmulas de memoria/ }).click();
+    await expect(page.locator('#h-form .paso__sig')).toHaveAttribute('href', '/temas/5/extremos-concavidad/');
+    await page.goBack();
+    expect(await visibles(page)).toEqual(['todo']);
+    await page.goto('/');
+    await expect(page.locator('[data-sigue]')).toContainText('Tema 4 · Parte 2 de 4');
+    await page.locator('[data-sigue]').click();
+    await expect(page).toHaveURL(/\/exam-prep\/4\/#todo$/);
+    await page.goto('/exam-prep/8/#h-form');
+    await expect(page.locator('#h-form .paso__sig')).toHaveAttribute('href', '/examen/1/');
+  });
+
+  test('a link to a game opens its part, and the diagnostic leads to the block that was missed', async ({ page }) => {
+    for (const [url, parte, id] of [['/exam-prep/4/#tangente', 'tipos', 'tangente'], ['/exam-prep/1/#factorizar', 'factorizar', 'factorizar']]) {
+      await page.goto('about:blank');
+      await page.goto(url);
+      expect(await visibles(page), url).toEqual([parte]);
+      await expect(page.locator(`#${id}`), url).toBeInViewport();
+    }
+    await page.goto('about:blank');
+    await page.goto('/exam-prep/6/#jugar-parejas');
+    expect(await visibles(page)).toEqual(['todo']);
+    await page.getByRole('dialog').getByRole('button', { name: 'Salir' }).click();
+    await expect(page).toHaveURL(/\/exam-prep\/6\/$/);
+    expect(await visibles(page)).toEqual(['todo']);
+
+    await page.goto('/exam-prep/1/');
+    expect(await visibles(page)).toEqual(['signos']);
+    await page.locator('[data-juego="diagnostico"]').getByRole('button', { name: /^Elegir/ }).click();
+    const d = page.getByRole('dialog');
+    for (let k = 0; k < 8; k++) { await d.locator('.ep-op').nth(k % 3).click(); await d.getByRole('button', { name: /Siguiente|Ver resultado/ }).click(); }
+    const a = d.locator('.ep-fin__l a').last(), id = (await a.getAttribute('href'))!.slice(1);
+    await a.click();
+    await expect(d).toBeHidden();
+    await expect(page.locator(`#${id}`)).toBeVisible();
+    expect(await visibles(page)).toEqual([id]);
+  });
+
+  test('the list, the line of the tema, the map and the progress page count the same games', async ({ page }) => {
+    await guardar(page, { 'mag:v1:examprep:juegos': { 'signos:e': 8, fracciones: 6, 'paso:cuadratica': 80, 'paso:sumatoria': 60, 'orden:1': 3, 'mezcla:e': 7 } });
+    await page.goto('/exam-prep/1/');
+    await expect(lista(page)).toContainText('3 de 18 juegos dominados');
+    await expect(lista(page).locator('[data-paso][data-hecho]')).toHaveCount(1);
+    await expect(lista(page).locator('[data-paso="signos"]')).toHaveAttribute('data-hecho', '');
+    await expect(lista(page).locator('[data-paso="todo"] [data-ok]')).toHaveCount(2);
+    await expect(page.locator('.tira [data-parada="x:1"]')).toContainText('3 de 18 juegos');
+    await page.goto('/');
+    await expect(page.locator('[data-mapa] [data-parada="x:1"]')).toContainText('3/18');
+    await expect(page.locator('[data-mapa] [data-parada="x:mezcla"]')).toContainText('1/6');
+    await page.goto('/progreso/');
+    await expect(page.locator('[data-total="examprep"]')).toHaveText('3');
+    await page.goto('/exam-prep/');
+    await expect(page.locator('.temas > li').first()).toContainText('3 de 18 dominados');
+  });
+
+  test('every tema has one name in the whole site', async ({ page }) => {
+    const nombres = ['Números reales', 'Funciones y gráficas', 'Límites y continuidad', 'Diferenciación', 'Aplicaciones de la derivada', 'Cálculo integral', 'Funciones de varias variables', 'Sistemas matriciales'];
+    await page.goto('/exam-prep/');
+    await expect(page.locator('.temas > li a')).toHaveText(nombres.map((n) => new RegExp(`${n}$`)));
+    await page.goto('/juegos/');
+    await expect(page.locator('.jg-temas h3')).toHaveText(nombres.map((n) => new RegExp(`${n}$`)));
+  });
+});
+
 test.describe('course map', () => {
   test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(new Date('2026-12-30T17:00:00Z')); });
 

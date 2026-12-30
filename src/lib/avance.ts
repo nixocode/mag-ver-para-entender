@@ -1,7 +1,7 @@
 // What the student has done, read from this browser's storage. The course map, the tema line, the lessons and /progreso/
 // all count with `avanceDe`, so their numbers agree. The key of a stop says what is counted:
 //   s:4/derivada-y-reglas → steps of that session    v:4 → visual challenges
-//   e:4 → exercises solved                           x:4 → Exam prep games with a best score of at least `min`
+//   e:4 → exercises solved                           x:4 → Exam prep games mastered, each with its own pass mark
 //   f:s1 → exercises of a mock exam already scored
 import { mejores } from '@/games/examprep/progreso';
 import { leerTodo } from './progress';
@@ -30,17 +30,20 @@ export function foto(): Foto {
   };
 }
 
-export function hechosDe(f: Foto, clave: string, partes: string[], min = 0): string[] {
+/** Whether any of the scores in "reglas=7,reglas:e=7" has been reached. */
+export const dominado = (f: Foto, juego: string): boolean => juego.split(',').some((m) => { const [k, v] = m.split('='); return (f.juegos[k] ?? -1) >= Number(v); });
+
+export function hechosDe(f: Foto, clave: string, partes: string[]): string[] {
   const id = clave.slice(2);
   if (clave[0] === 's') { const h = f.pasos[id]?.h ?? []; return partes.filter((p) => h.includes(p)); }
   if (clave[0] === 'v') return partes.filter((p) => f.retos.includes(p));
   if (clave[0] === 'e') return partes.filter((p) => f.ejercicios.includes(p));
   if (clave[0] === 'f') return partes.filter((p) => (f.simulacros[id]?.[p] ?? '') !== '');
-  return partes.filter((p) => (f.juegos[p] ?? -1) >= min);
+  return partes.filter((p) => dominado(f, p));
 }
 
-export function avanceDe(f: Foto, clave: string, partes: string[], min = 0): Avance {
-  const n = hechosDe(f, clave, partes, min).length, total = partes.length;
+export function avanceDe(f: Foto, clave: string, partes: string[]): Avance {
+  const n = hechosDe(f, clave, partes).length, total = partes.length;
   return { n, total, estado: n === 0 ? 'nada' : n < total ? 'media' : 'hecha' };
 }
 
@@ -72,7 +75,7 @@ export function alCambiar(fn: () => void): void {
 }
 
 const lista = (s?: string) => (s ?? '').split(' ').filter(Boolean);
-export const avanceEl = (f: Foto, el: HTMLElement): Avance => avanceDe(f, el.dataset.parada!, lista(el.dataset.partes), Number(el.dataset.min ?? 0));
+export const avanceEl = (f: Foto, el: HTMLElement): Avance => avanceDe(f, el.dataset.parada!, lista(el.dataset.partes));
 
 /** Paints every stop inside `raiz`: ring (`--p`, 0 to 1), state, visible count and the words for screen readers. */
 export function pintar(raiz: ParentNode = document): void {

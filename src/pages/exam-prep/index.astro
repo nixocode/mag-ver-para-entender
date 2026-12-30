@@ -1,14 +1,14 @@
 ---
 // /exam-prep/ — the Christmas study guide as a section: day plan (ticks), daily routine, one page per tema, and games.
 import Base from '@/layouts/Base.astro';
-import { course } from '@/config/course';
-import { dias, rutina, temasEP } from '@/data/examprep';
+import { course, temas } from '@/config/course';
+import { dias, rutina } from '@/data/examprep';
 import { juegosEP } from '@/games/examprep/gen';
-const total = juegosEP.length + [1, 2, 3, 4, 5, 6, 7, 8].reduce((n, t) => n + extras(t).length, 0);
 import Juego from '@/games/examprep/Juego';
 import Extras from '@/games/examprep/Extras';
 import { extras, meta, metas } from '@/games/examprep/catalogo';
 import '@/games/examprep/examprep.css';
+const total = juegosEP.length + temas.reduce((n, t) => n + extras(t.n).length, 0);
 ---
 <Base title="Exam prep" description={`Plan día a día hasta el examen final de MAG, con ${total} juegos para practicar los 8 temas.`}>
   <div class="container ep">
@@ -22,7 +22,7 @@ import '@/games/examprep/examprep.css';
     <section id="temas" class="ancla" aria-labelledby="h-temas">
       <h2 id="h-temas">Practica por tema</h2>
       <ol class="temas">
-        {temasEP.map((t) => (
+        {temas.map((t) => (
           <li style={`--c: var(--t${t.n}); --tx: var(--t${t.n}-text)`} data-grupo data-t={t.n}>
             <span class="temas__n" aria-hidden="true">{t.n}</span>
             <div><a href={`/exam-prep/${t.n}/`}><span class="sr-only">Tema {t.n}: </span>{t.titulo}</a>

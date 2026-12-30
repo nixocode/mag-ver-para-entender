@@ -58,7 +58,7 @@ let nEj = 0;
         <TemaGlyph n={l.tema} vivo class="cab__glyph" />
       </div>
     </header>
-    <PasoAPaso pasos={pasos} nombre={l.corto} sub={`Tema ${l.tema} · Sesión ${l.sesion}`} ruta={leccionHref(l)} sesion={`${l.tema}/${l.slug}`} etiqueta="Pasos de la sesión">
+    <PasoAPaso pasos={pasos} nombre={l.corto} sub={`Tema ${l.tema} · Sesión ${l.sesion}`} ruta={leccionHref(l)} clave={claveSesion(l)} etiqueta="Pasos de la sesión">
       {l.bloques.map((b, bi) => (
         <Paso {...props(`bloque-${bi + 1}`)}>
           {bi === 0 && <PreguntaDeHoy><span set:html={mathHtml(l.pregunta)} /></PreguntaDeHoy>}

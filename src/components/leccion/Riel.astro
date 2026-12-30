@@ -6,6 +6,7 @@ import { mathHtml } from '@/lib/math';
 import type { Paso } from '@/lib/ruta';
 interface Props { pasos: Paso[]; nombre: string; sub: string; etiqueta: string; unidad: string; cuenta: boolean }
 const { pasos, nombre, sub, etiqueta, unidad, cuenta } = Astro.props;
+const juegos = pasos.reduce((n, p) => n + (p.juegos?.length ?? 0), 0);
 ---
 <nav class="riel ui no-print" aria-label={etiqueta} data-riel>
   <details class="riel__caja" open>
@@ -15,14 +16,15 @@ const { pasos, nombre, sub, etiqueta, unidad, cuenta } = Astro.props;
       <span class="riel__flecha" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" /></svg></span>
     </summary>
     <div class="riel__panel">
-      <p class="riel__h"><span class="riel__sub">{sub}</span> <strong>{nombre}</strong> {cuenta && <span class="riel__sub"><span data-hechos>0</span> de {pasos.length} pasos hechos</span>}</p>
+      <p class="riel__h"><span class="riel__sub">{sub}</span> <strong>{nombre}</strong> {cuenta && <span class="riel__sub"><span data-hechos>0</span> de {pasos.length} pasos hechos</span>}{juegos > 0 && <span class="riel__sub"><span data-dominados>0</span> de {juegos} juegos dominados</span>}</p>
       <ol class="riel__pasos">
         {pasos.map((p, i) => (
-          <li class="riel__paso" data-paso={p.id}>
+          <li class="riel__paso" data-paso={p.id} data-juegos={p.juegos?.join(' ')}>
             <a class="riel__a" href={`#${p.id}`}>
               <span class="riel__o" aria-hidden="true"><span class="riel__i">{i + 1}</span><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2L18.5 8" /></svg></span>
               <span class="riel__t" set:html={mathHtml(p.titulo)} />
               <span class="sr-only" data-dicho></span>
+              {p.juegos && p.juegos.length > 1 && <span class="riel__cuads" aria-hidden="true">{p.juegos.map(() => <span></span>)}</span>}
             </a>
             {p.partes.length > 1 && (
               <ul class="riel__partes">
@@ -55,6 +57,10 @@ const { pasos, nombre, sub, etiqueta, unidad, cuenta } = Astro.props;
   .riel__o > * { grid-area: 1 / 1; }
   .riel__o svg { display: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
   .riel__t { padding-top: 3px; font-size: 15px; }
+  /* One square for each game of the step, filled when it is mastered. */
+  .riel__cuads { grid-column: 2; display: flex; flex-wrap: wrap; gap: 3px; margin: -4px 0 3px; }
+  .riel__cuads span { width: 12px; height: 12px; border: 1.5px solid var(--tx); border-radius: 2px; }
+  .riel__cuads span[data-ok] { background: var(--tx); }
   .riel__paso[data-hecho] .riel__o { background: var(--tx); border-color: var(--tx); color: var(--paper); }
   .riel__paso[data-hecho] .riel__i { visibility: hidden; }
   .riel__paso[data-hecho] .riel__o svg { display: block; }

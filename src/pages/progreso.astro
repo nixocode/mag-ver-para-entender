@@ -4,13 +4,13 @@ import { simulacros } from '@/data/repaso';
 import { final, ruta, type Tipo } from '@/lib/ruta';
 const lineas = await ruta();
 const cols: { tipo: Tipo; t: string; corto: string }[] = [{ tipo: 'sesion', t: 'Pasos de las sesiones', corto: 'Pasos' }, { tipo: 'visuales', t: 'Retos visuales', corto: 'Visuales' }, { tipo: 'ejercicios', t: 'Ejercicios', corto: 'Ejercicios' }, { tipo: 'examprep', t: 'Juegos de Exam prep', corto: 'Exam prep' }];
-const datos = (l: (typeof lineas)[number], tipo: Tipo) => JSON.stringify(l.paradas.filter((p) => p.tipo === tipo).map((p) => [p.clave, p.partes, p.min ?? 0]));
+const datos = (l: (typeof lineas)[number], tipo: Tipo) => JSON.stringify(l.paradas.filter((p) => p.tipo === tipo).map((p) => [p.clave, p.partes]));
 const total = (l: (typeof lineas)[number], tipo: Tipo) => l.paradas.filter((p) => p.tipo === tipo).reduce((s, p) => s + p.partes.length, 0);
 ---
 <Base title="Tu progreso" description="Resumen de tu progreso y copia de seguridad (exportar e importar).">
   <div class="container prog">
     <h1>Tu progreso</h1>
-    <p>Se guarda en este navegador, sin cuentas ni servidores. Un juego cuenta cuando lo dominas (7 de 8 o más).</p>
+    <p>Se guarda en este navegador, sin cuentas ni servidores. Un juego cuenta cuando su marca lleva un ✓.</p>
     <table class="prog__t ui" role="table" aria-label="Progreso por tema">
       <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Tema</th>{cols.map((c) => <th scope="col" role="columnheader">{c.t}</th>)}</tr></thead>
       <tbody role="rowgroup">
@@ -50,8 +50,8 @@ const total = (l: (typeof lineas)[number], tipo: Tipo) => l.paradas.filter((p) =
   const pintar = () => {
     const f = foto(), totales: Record<string, number> = {};
     root.querySelectorAll<HTMLElement>('[data-suma]').forEach((td) => {
-      const ps = JSON.parse(td.dataset.suma!) as [string, string[], number][];
-      const n = ps.reduce((s, [clave, partes, min]) => s + hechosDe(f, clave, partes, min).length, 0), de = ps.reduce((s, [, partes]) => s + partes.length, 0);
+      const ps = JSON.parse(td.dataset.suma!) as [string, string[]][];
+      const n = ps.reduce((s, [clave, partes]) => s + hechosDe(f, clave, partes).length, 0), de = ps.reduce((s, [, partes]) => s + partes.length, 0);
       td.querySelector('[data-n]')!.textContent = String(n);
       td.style.setProperty('--n', String(de ? n / de : 0));
       totales[td.dataset.col!] = (totales[td.dataset.col!] ?? 0) + n;

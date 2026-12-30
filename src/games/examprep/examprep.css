@@ -100,7 +100,7 @@ html:has(.ep-d[open]) { overflow: hidden; }
 
 /* Pages */
 .ep { padding-block: var(--s6); }
-.ep section { margin-top: var(--s7); }
+.ep > section { margin-top: var(--s7); }
 .ep h2 { scroll-margin-top: calc(var(--pegado, 64px) + 16px); }
 .ep-juegos { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); }
 .ep-juegos--todo > astro-island { display: contents; }
