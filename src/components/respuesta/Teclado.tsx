@@ -43,10 +43,11 @@ export function Teclado({ raiz, enviar, fijo = false, inf = false }: { raiz: Ref
   const [c, setC] = useState<Campo | null>(fijo ? null : { tipo: inf ? 'inf' : 'num', vars: '', prim: false });
   useEffect(() => {
     const r = raiz.current; if (!r) return;
-    const entra = (e: FocusEvent) => { const el = (e.target as HTMLElement).closest?.<HTMLElement>(CAMPO); if (!el) return; ultimo.current = el; const d = el.dataset; setC((x) => (x && x.tipo === (d.pad || 'num') && x.vars === (d.vars ?? '') && x.prim === ('prim' in d) ? x : { tipo: d.pad || 'num', vars: d.vars ?? '', prim: 'prim' in d })); };
+    const mira = (x: EventTarget | null) => { const el = (x as HTMLElement | null)?.closest?.<HTMLElement>(CAMPO); if (!el || !r.contains(el)) return; ultimo.current = el; const d = el.dataset; setC((x) => (x && x.tipo === (d.pad || 'num') && x.vars === (d.vars ?? '') && x.prim === ('prim' in d) ? x : { tipo: d.pad || 'num', vars: d.vars ?? '', prim: 'prim' in d })); };
+    const entra = (e: FocusEvent) => mira(e.target), ya = setTimeout(() => mira(document.activeElement)); // a field tapped while the page was loading
     const sale = () => setTimeout(() => { if (fijo && !r.contains(document.activeElement)) setC(null); }, 200);
     r.addEventListener('focusin', entra); r.addEventListener('focusout', sale);
-    return () => { r.removeEventListener('focusin', entra); r.removeEventListener('focusout', sale); };
+    return () => { clearTimeout(ya); r.removeEventListener('focusin', entra); r.removeEventListener('focusout', sale); };
   }, [raiz, fijo]);
   const asoma = () => { // a field that is, or grows, under the fixed pad scrolls above it
     if (!fijo || !yo.current || !ultimo.current) return;
