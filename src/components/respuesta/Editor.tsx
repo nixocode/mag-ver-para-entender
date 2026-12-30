@@ -1,6 +1,8 @@
 import { useEffect, useImperativeHandle, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from 'react';
 import { completa, lista, primerHueco, pulsa, texto, VACIO, type Estado, type Nodo, type Ruta } from './formula';
 import { Cara, noFoco } from './Teclado';
+import { SignoRaiz } from '@/lib/SignoRaiz';
+import '@/lib/formulas.css';
 
 export type EditorRef = { foco: () => void };
 type Props = { set: (raw: string, completa: boolean) => void; vars: string[]; primitiva?: boolean; label: string; descrito?: string; fijo?: boolean; bien?: boolean | null; ref?: Ref<EditorRef> };
@@ -17,7 +19,7 @@ function Lista({ ns, ruta, e, ln }: { ns: Nodo[]; ruta: Ruta; e: Estado | null; 
         const nodo = n.t === 'c' ? <span key={j} data-i="" className={binario ? 'ed__op' : /[a-zA-Z]/.test(n.c) ? 'ed__v' : undefined}>{n.c}</span>
           : n.t === 'fr' ? <span key={j} data-i="" className="ed__fr"><span>{hijo(j, 'a', n.a)}</span><span>{hijo(j, 'b', n.b)}</span></span>
           : n.t === 'ex' ? <sup key={j} data-i="" className="ed__ex">{hijo(j, 'a', n.a)}</sup>
-          : n.t === 'ra' ? <span key={j} data-i="" className="ed__ra">√<span>{hijo(j, 'a', n.a)}</span></span>
+          : n.t === 'ra' ? <span key={j} data-i="" className="ed__ra mt-raiz"><SignoRaiz /><span>{hijo(j, 'a', n.a)}</span></span>
           : <span key={j} data-i="">{ln[0]}{hijo(j, 'a', n.a)}{ln[1]}</span>;
         return aqui && e.i === j ? [cur, nodo] : [nodo];
       })}

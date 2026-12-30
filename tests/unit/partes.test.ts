@@ -117,6 +117,7 @@ describe('formulas in plain text', () => {
   it('exponents, subscripts, limits, sums and matrices', () => {
     expect(t('x^{0.3}')).toBe('x<sup class="mt-p">0.3</sup>'); expect(t('f_x')).toBe('f<sub class="mt-p">x</sub>'); expect(t('lím_{x→3} f(x)')).toBe('lím<sub class="mt-p">x→3</sub> f(x)');
     expect(t('Σ_{k=1}^{5} k')).toContain('mt-suma'); expect((t('[[1, −2], [3, 0]]').match(/<span>/g) ?? []).length).toBe(4); expect(t('√(x + 1)')).toContain('mt-raiz');
+    expect((t('√50 − 2√8 + 6√x − √(4 − x²)').match(/mt-raiz/g) ?? []).length).toBe(4); // the brackets are only needed around more than one thing
   });
   it('the rest is only escaped', () => expect(t('a < b & "c"')).toBe('a &lt; b &amp; &quot;c&quot;'));
   it('no code is left in the exercises', () => {

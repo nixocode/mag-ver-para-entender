@@ -114,11 +114,11 @@ const potencias = (r: Rng): Pregunta => {
   }
   if (t === 'raiz') {
     const e = int(r, 1, 4);
-    return mk(r, { enunciado: `${pot('x', e)} · √(x)`, pregunta: 'Escríbelo como una sola potencia', regla: '**√x = x^{1/2}** y al multiplicar se suman los exponentes.',
+    return mk(r, { enunciado: `${pot('x', e)} · √(x)`, pregunta: 'Escríbelo como una sola potencia', regla: '**√(x) = x^{1/2}** y al multiplicar se suman los exponentes.',
       correcta: `x^{${2 * e + 1}/2}`, malas: [`x^{${e}/2}`, `x^{${e + 2}}`, `x^{${2 * e - 1}/2}`], relleno: () => `x^{${2 * int(r, 0, 6) + 1}/2}`, pasos: [`√x es x^{1/2}.`, `Suma: ${e} + 1/2 = ${2 * e + 1}/2.`] });
   }
   const k = int(r, 2, 9);
-  return mk(r, { enunciado: `${k}√(x)`, pregunta: 'Escríbelo como potencia de x', regla: '**√x = x^{1/2}.** Este paso va siempre antes de derivar o integrar.',
+  return mk(r, { enunciado: `${k}√(x)`, pregunta: 'Escríbelo como potencia de x', regla: '**√(x) = x^{1/2}.** Este paso va siempre antes de derivar o integrar.',
     correcta: `${k}x^{1/2}`, malas: [`${k}x^{−1/2}`, `${k}x^{2}`, `[[${k}//x^{2}]]`], pasos: ['La raíz cuadrada es el exponente 1/2.', `El ${k} multiplica y no cambia.`] });
 };
 
