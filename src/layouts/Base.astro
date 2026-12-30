@@ -34,6 +34,8 @@ const tira = aqui && aqui.clave ? aqui : null;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} · Ver para entender</title>
+    {/* Pages cross-fade instead of flashing white (Chrome, Edge, Safari 18+). Here and not in base.css: the browser may decide before the style sheets arrive. */}
+    <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

@@ -323,3 +323,17 @@ test('full index: every step of the course is one click away', async ({ page }) 
   await page.goto('/buscar/?q=minimizar%20costes');
   await expect(page.locator('.bus__r li').first()).toContainText('Minimizar costes');
 });
+
+test('addresses of the first version: what is not in the course any more leads to the page that has that part now', async ({ page }) => {
+  for (const [vieja, nueva] of [['/temas/8/sistemas-gauss/', '/temas/8/resolucion-sistemas/'], ['/temas/5/asintotas/', '/temas/5/'], ['/ejercicios/E4.12/', '/ejercicios/tema/4/'], ['/ejercicios/P8.10/', '/ejercicios/tema/8/']]) {
+    await page.goto(vieja); await expect(page).toHaveURL(nueva); await expect(page.locator('main h1')).toBeVisible();
+  }
+});
+
+test('the search works with the list of today for someone who has an old copy of the site', async ({ page }) => {
+  await page.goto('/progreso/');
+  await page.evaluate(async () => { // what the worker of the first version kept
+    const c = await caches.open('mag-v2'); await c.put('/api/buscar.json', new Response('[{"k":"Lección","t":"Página que ya no existe","d":"","h":"/vieja/"}]', { headers: { 'content-type': 'application/json' } }));
+  });
+  await page.goto('/buscar/?q=lagrange'); await expect(page.locator('.bus__r a').first()).toHaveAttribute('href', /\/(temas|glosario|juegos|exam-prep)\//);
+});
