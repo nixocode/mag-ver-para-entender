@@ -1,6 +1,8 @@
 // Answer checking (§9.3). Pure functions; unit-tested in tests/unit/check.test.ts.
 import { create, all, type MathJsInstance } from 'mathjs';
 import type { RespuestaT } from '@/content/schemas';
+import type { Parte } from '@/data/partes';
+import { conValores, corrige, leeNumero, resuelta, valoresDe } from '@/games/examprep/huecos';
 
 const math: MathJsInstance = create(all, {});
 
@@ -71,18 +73,35 @@ export function normInterval(s: string): string {
   return s.toLowerCase().replace(/\s+/g, '').replace(/∞|infinito/g, 'inf').replace(/\+inf/g, 'inf').replace(/∪|u/g, 'U').replace(/[−–]/g, '-').replace(/,/g, ',');
 }
 
-function diagnostico(raw: string, r: RespuestaT, diags: { valor: number | string; mensaje: string }[]): string | undefined {
+/** "(-inf,3] U (5,inf)" as pieces with numbers, or null if it is not written like an interval. */
+function tramos(s: string): { a: number; b: number; ai: boolean; bi: boolean }[] | null {
+  const num = (t: string) => (/^-?inf$/.test(t) ? (t[0] === '-' ? -Infinity : Infinity) : parseNumero(t));
+  const out = normInterval(s.replace(/,\s+/g, ';')).split('U').map((t) => {
+    const m = /^([[(])([^[\]()]+)([\])])$/.exec(t); if (!m) return null;
+    const p = m[2].includes(';') ? m[2].split(';') : m[2].split(','), a = p.length === 2 ? num(p[0]) : null, b = p.length === 2 ? num(p[1]) : null;
+    return a === null || b === null ? null : { a, b, ai: m[1] === '[' && Number.isFinite(a), bi: m[3] === ']' && Number.isFinite(b) };
+  });
+  return out.every((t) => t !== null) ? out.sort((x, y) => x.a - y.a) : null;
+}
+export function mismoIntervalo(x: string, y: string): boolean {
+  if (normInterval(x) === normInterval(y)) return true;
+  const a = tramos(x), b = tramos(y), cerca = (u: number, v: number) => u === v || Math.abs(u - v) < 1e-6;
+  return !!a && !!b && a.length === b.length && a.every((t, i) => cerca(t.a, b[i].a) && cerca(t.b, b[i].b) && t.ai === b[i].ai && t.bi === b[i].bi);
+}
+
+type Diag = { valor: number | string; mensaje: string };
+function diagnostico(raw: string, r: RespuestaT, diags: Diag[], primitiva = false): string | undefined {
   for (const d of diags) {
     if (typeof d.valor === 'number') {
       const v = parseNumero(raw, 'unidades' in r ? r.unidades : undefined);
       if (v !== null && Math.abs(v - d.valor) <= 1e-6 * Math.max(1, Math.abs(d.valor))) return d.mensaje;
-    } else if (normInterval(raw) === normInterval(d.valor) || raw.trim() === d.valor.trim()) return d.mensaje;
+    } else if (raw.trim() === d.valor.trim() || mismoIntervalo(raw, d.valor) || (r.tipo === 'expresion' && raw.trim() !== '' && equivalentes(raw, d.valor, r.variables, primitiva))) return d.mensaje;
   }
   return undefined;
 }
 
-export function comprobar(raw: string, r: RespuestaT, diags: { valor: number | string; mensaje: string }[] = [], opts: { primitiva?: boolean } = {}): Veredicto {
-  const fallo = (generico: string): Veredicto => ({ ok: false, mensaje: diagnostico(raw, r, diags) ?? generico });
+export function comprobar(raw: string, r: RespuestaT, diags: Diag[] = [], opts: { primitiva?: boolean } = {}): Veredicto {
+  const fallo = (generico: string): Veredicto => ({ ok: false, mensaje: diagnostico(raw, r, diags, opts.primitiva) ?? generico });
   switch (r.tipo) {
     case 'numero': {
       const v = parseNumero(raw, r.unidades);
@@ -98,7 +117,7 @@ export function comprobar(raw: string, r: RespuestaT, diags: { valor: number | s
       return { ok: true, aviso };
     }
     case 'intervalo':
-      return normInterval(raw) === normInterval(r.valor) ? { ok: true } : fallo('Ese intervalo no coincide. Revisa los extremos y si van abiertos o cerrados.');
+      return mismoIntervalo(raw, r.valor) ? { ok: true } : fallo('Ese intervalo no coincide. Revisa los extremos y si van abiertos o cerrados.');
     case 'conjunto': {
       const got = raw.split(/[;{}]|,(?=\s*[-−\d])/).map((t) => t.trim()).filter(Boolean).map((t) => parseNumero(t)).filter((v): v is number => v !== null).sort((a, b) => a - b);
       const want = r.valor.map((t) => parseNumero(t)!).sort((a, b) => a - b);
@@ -115,4 +134,34 @@ export function comprobar(raw: string, r: RespuestaT, diags: { valor: number | s
     case 'abierta':
       return { ok: true, mensaje: 'Autoevaluación: compara tu resolución con la del profesor.' };
   }
+}
+
+/** `bien`: marks of each line, box by box (null: not finished). `falta`: lines not finished. */
+export type Juicio = { ok: boolean; falta: number; bien: (boolean[] | null)[]; mensaje?: string; aviso?: string };
+/** A line of boxes with the student's numbers, as text for mathjs. */
+const aTexto = (linea: string) => resuelta(linea).replace(/\[\[(.+?)\/\/(.+?)\]\]/g, '(($1)/($2))').replace(/\^\{([^}]*)\}/g, '^($1)').replace(/(\d),(\d)/g, '$1.$2');
+/** The known mistake behind a wrong line. A number is looked for in the box of the main result (`principal`) only: in another box it means something else. */
+function conocido(linea: string, vals: string[], casillas: boolean[], diags: Diag[], principal?: number): string | undefined {
+  const v = valoresDe(linea), k = principal === undefined ? -1 : v.findIndex((x, i) => !casillas[i] && Math.abs(x - principal) <= 1e-3 * Math.max(1, Math.abs(x)));
+  return diags.find((d) => (typeof d.valor === 'number' ? k >= 0 && leeNumero(vals[k]) === d.valor : equivalentes(aTexto(conValores(linea, vals)), d.valor, ['x'])))?.mensaje;
+}
+/** Marks everything an exercise asks for. A line of boxes comes as its values joined by "|"; a line that is not finished is left without marks. */
+export function juzga(partes: readonly Parte[], raws: string[], hechas: boolean[], diags: Diag[] = [], opts: { primitiva?: boolean; principal?: number } = {}): Juicio {
+  let sabido: string | undefined, suelto = '', aviso: string | undefined;
+  const bien = partes.map(([, r], i) => {
+    if (!hechas[i]) return null;
+    if (typeof r === 'string') {
+      const vals = raws[i].split('|'), c = corrige(r, vals);
+      if (!c.ok) { sabido ??= conocido(r, vals, c.casillas, diags, opts.principal); suelto = c.casillas.length > 1 ? 'Revisa las casillas en rojo.' : 'No es correcto.'; }
+      return c.casillas;
+    }
+    const v = comprobar(raws[i], r, [], opts);
+    if (!v.ok) { sabido ??= r.tipo === 'opcion' ? undefined : diagnostico(raws[i], r, diags, opts.primitiva); suelto = v.mensaje!; }
+    aviso ??= v.aviso;
+    return [v.ok];
+  });
+  const falta = bien.filter((b) => b === null).length, vistas = partes.length - falta, buenas = bien.filter((b) => b?.every(Boolean)).length, ok = buenas === partes.length;
+  if (ok) return { ok, falta, bien, aviso };
+  const mensaje = sabido ?? (!vistas ? 'Falta algo por rellenar.' : buenas === vistas ? `Lo que has rellenado está bien. Te falta${falta > 1 ? 'n' : ''} ${falta} línea${falta > 1 ? 's' : ''}.` : partes.length === 1 ? suelto : `${buenas && !falta ? `Tienes bien ${buenas} de ${partes.length}. ` : ''}Revisa lo que tiene ✗.`);
+  return { ok, falta, bien, mensaje };
 }

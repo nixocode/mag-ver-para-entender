@@ -50,7 +50,8 @@
 .jg-mat__ok { background: var(--good-tint); }
 .jg-gauss { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: end; }
 .jg-gauss label { display: grid; gap: 2px; font-size: 13px; color: var(--ink-2); }
-.jg-gauss select, .jg-gauss input { min-height: 44px; font: 16px var(--font-mono); padding: 0 8px; border: 1.5px solid var(--ink-2); border-radius: 10px; background: var(--paper); color: var(--ink); }
+.jg-gauss > span { display: inline-flex; align-items: center; gap: 4px; }
+.jg-gauss select { min-height: 44px; font: 16px var(--font-mono); padding: 0 8px; border: 1.5px solid var(--ink-2); border-radius: 10px; background: var(--paper); color: var(--ink); }
 .jg-error { margin: 0; color: var(--bad, var(--accent-text)); font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .jg-op, .jg-barra span { transition: none; } .jg-op:hover:not(:disabled) { transform: none; } }
 

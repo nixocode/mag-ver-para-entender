@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { Casilla } from '@/components/respuesta/Casilla';
+import { Teclado } from '@/components/respuesta/Teclado';
 import { Partida } from './ui';
 import { rondaGauss, intercambia, escala, suma, esIdentidad, Q, type GaussRound, type Mat } from './gen';
 
@@ -11,6 +13,7 @@ function Ronda({ r, fin, hecho }: { r: GaussRound; fin: (p: number) => void; hec
   const [i, setI] = useState(1);
   const [j, setJ] = useState(0);
   const [k, setK] = useState('');
+  const caja = useRef<HTMLFormElement>(null);
   const [error, setError] = useState('');
   const [log, setLog] = useState<string[]>([]);
   const M = hist[hist.length - 1];
@@ -41,17 +44,18 @@ function Ronda({ r, fin, hecho }: { r: GaussRound; fin: (p: number) => void; hec
         ))}</tbody>
       </table>
       {!hecho && (
-        <div className="jg-gauss ui">
+        <form className="jg-gauss ui" ref={caja} onSubmit={(e) => { e.preventDefault(); aplicar(); }}>
           <label>Operación <select value={op} onChange={(e) => setOp(e.target.value as Op)}>
             <option value="suma">Fi ← Fi + k·Fj</option><option value="escala">Fi ← k·Fi</option><option value="cambio">Fi ↔ Fj</option>
           </select></label>
           <label>i <select value={i} onChange={(e) => setI(+e.target.value)}>{rows.map((x) => <option key={x} value={x}>{F(x)}</option>)}</select></label>
           {op !== 'escala' && <label>j <select value={j} onChange={(e) => setJ(+e.target.value)}>{rows.map((x) => <option key={x} value={x}>{F(x)}</option>)}</select></label>}
-          {op !== 'cambio' && <label>k <input inputMode="text" value={k} onChange={(e) => setK(e.target.value)} placeholder="−2, 1/3…" size={6} /></label>}
-          <button type="button" className="btn btn--primary" onClick={aplicar}>Aplicar</button>
+          {op !== 'cambio' && <span>k <Casilla v={k} set={setK} label="k" /></span>}
+          <button type="submit" className="btn btn--primary">Aplicar</button>
           <button type="button" className="btn btn--ghost" onClick={deshacer} disabled={jugadas === 0}>Deshacer</button>
           <button type="button" className="btn btn--ghost" onClick={() => fin(0)}>Me rindo</button>
-        </div>
+          <Teclado raiz={caja} fijo enviar="Aplicar" />
+        </form>
       )}
       {error && <p className="jg-error" role="alert">{error}</p>}
       <p className="jg-lectura ui">Jugadas: <strong>{jugadas}</strong>{log.length > 0 && <> · {log.join(' · ')}</>}</p>

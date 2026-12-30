@@ -230,7 +230,7 @@
     - "v(x − 10) = 1.21(x − 10) = 1.21x − 12.1;  d(v(x)) = 1.21x − 10."
     - "Evalúa las dos en x = 100."
   pasos: ["(v∘d)(100) = 1.21·90 = 108.90 €", "(d∘v)(100) = 121 − 10 = 111 €", "Sí importa: 108.90 ≠ 111"]
-  resultado: "108.90 € frente a 111 €: la composición no es conmutativa"
+  resultado: "(v∘d)(x) = 1.21x − 12.1, en 100 €: 108.90 €;  (d∘v)(x) = 1.21x − 10, en 100 €: 111 €. El orden importa"
   interpretacion: "Si el descuento es fijo, al cliente le conviene que se descuente antes de aplicar el IVA."
   respuesta: {tipo: numero, valor: 108.9}
   verify: [E2.4a, E2.4b]
@@ -551,7 +551,7 @@
     - "c′(q) = 0.03q² − 1.2q + 25."
     - "c′(30) = 27 − 36 + 25."
   pasos: ["c′(q) = 0.03q² − 1.2q + 25", "c′(30) = 16"]
-  resultado: "c′(30) = 16 €/unidad"
+  resultado: "c′(q) = 0.03q² − 1.2q + 25;  c′(30) = 16 €/unidad"
   interpretacion: "Fabricar la unidad número 31 cuesta aproximadamente 16 €."
   respuesta: {tipo: numero, valor: 16}
   verify: [E4.7]
@@ -567,7 +567,7 @@
     - "r = 400q/(q + 4); usa la regla del cociente."
     - "r′ = [400(q + 4) − 400q]/(q + 4)² = 1600/(q + 4)²."
   pasos: ["r(q) = 400q/(q + 4)", "r′(q) = 1600/(q + 4)²", "r′(16) = 1600/400 = 4"]
-  resultado: "r′(16) = 4 €/unidad"
+  resultado: "r′(q) = 1600/(q + 4)²;  r′(16) = 4 €/unidad"
   respuesta: {tipo: numero, valor: 4}
   verify: [E4.8a, E4.8b]
   referencias: {clase: "T4·S2 · Ejemplo resuelto 11"}
@@ -576,7 +576,7 @@
   tema: 4
   leccion: razon-de-cambio-producto-cociente
   nivel: intermedio
-  enunciado: "Con c(q) del ejercicio E4.7, estima con Δc ≈ c′(q)·Δq cuánto aumenta el coste al pasar de 30 a 31 unidades y compáralo con el aumento exacto."
+  enunciado: "Con c(q) = 0.01q³ − 0.6q² + 25q + 800 (€), estima con Δc ≈ c′(q)·Δq cuánto aumenta el coste al pasar de 30 a 31 unidades y compáralo con el aumento exacto."
   pistas:
     - "Δq = 1 y c′(30) = 16."
     - "Estimación: Δc ≈ 16·1."
@@ -597,7 +597,7 @@
     - "f′(x) = 4x + 3 → f′(3) = 15; f(3) = 27."
     - "15/27 = 5/9."
   pasos: ["f′(3) = 15, f(3) = 27", "Relativa = 15/27 ≈ 0.556", "Porcentual ≈ 55.6 %"]
-  resultado: "0.556 → 55.6 %"
+  resultado: "Relativa 5/9 ≈ 0.556; porcentual 55.56 %"
   respuesta: {tipo: numero, valor: 0.5556, tolerancia: 0.001}
   verify: [E4.10]
   referencias: {clase: "T4·S2 · Ejemplo resuelto 5"}
@@ -613,7 +613,7 @@
     - "f′(x) = 3x² − 12x + 9 = 3(x − 1)(x − 3)."
     - "Prueba x = 0, 2 y 4: los signos son + | − | +."
   pasos: ["f′ = 3(x − 1)(x − 3) → x = 1, x = 3", "Crece en (−∞, 1) y (3, ∞); decrece en (1, 3)", "f(1) = 5 (máximo relativo); f(3) = 1 (mínimo relativo)"]
-  resultado: "Máximo relativo 5 en x = 1; mínimo relativo 1 en x = 3"
+  resultado: "Crece en (−∞, 1) y (3, +∞); decrece en (1, 3); máximo relativo 5 en x = 1; mínimo relativo 1 en x = 3"
   respuesta: {tipo: abierta}
   verify: [E5.1a, E5.1b, E5.1c]
   referencias: {clase: "T5·S1 · Práctica Bloque 1 (variante)"}
@@ -678,7 +678,7 @@
     - "y″ = 6x − 18."
     - "Cambia de signo en x = 3; calcula y(3)."
   pasos: ["y″ < 0 en (−∞, 3): cóncava hacia abajo", "y″ > 0 en (3, ∞): cóncava hacia arriba", "y(3) = 27 − 81 + 72 = 18 → inflexión (3, 18)"]
-  resultado: "Inflexión en (3, 18)"
+  resultado: "Cóncava hacia abajo en (−∞, 3) y hacia arriba en (3, +∞); inflexión en (3, 18)"
   respuesta: {tipo: abierta}
   verify: [E5.5a, E5.5b]
   referencias: {clase: "T5 · Hoja de ejercicios, ej. 5 (variante)"}
@@ -1035,7 +1035,7 @@
     - "f_x = 6xy − 2y³;  f_y = 3x² − 6xy²."
     - "Sustituye x = 1, y = −1 con paréntesis: (−1)³ = −1."
   pasos: ["f_x(1, −1) = −6 + 2 = −4", "f_y(1, −1) = 3 − 6 = −3"]
-  resultado: "f_x(1, −1) = −4;  f_y(1, −1) = −3"
+  resultado: "f_x = 6xy − 2y³;  f_y = 3x² − 6xy²;  f_x(1, −1) = −4;  f_y(1, −1) = −3"
   respuesta: {tipo: numero, valor: -4}
   verify: [P7.1a, P7.1b]
   referencias: {haeussler: "17.2 (p. 750)"}
@@ -1067,7 +1067,7 @@
     - "P_L = 7.5L^{−0.25}K^{0.25};  P_K = 2.5L^{0.75}K^{−0.75}."
     - "16^{0.75} = 8;  81^{0.75} = 27."
   pasos: ["P = 10·8·3 = 240", "P_L = 7.5·(1/2)·3 = 11.25", "P_K = 2.5·8/27 = 20/27 ≈ 0.741"]
-  resultado: "P = 240; P_L = 11.25; P_K ≈ 0.741"
+  resultado: "P = 240; P_L = 11.25; P_K = 20/27 ≈ 0.741"
   respuesta: {tipo: numero, valor: 11.25}
   verify: [P7.3a, P7.3b, P7.3c]
 
@@ -1195,13 +1195,13 @@
   tema: 8
   leccion: matrices-operaciones
   nivel: basico
-  enunciado: "Con A y B de P8.1, comprueba que (AB)ᵀ = BᵀAᵀ y que, en general, (AB)ᵀ ≠ AᵀBᵀ."
+  enunciado: "Con A = [[1, −2], [3, 0]] y B = [[4, 1], [−1, 2]], comprueba que (AB)ᵀ = BᵀAᵀ y que, en general, (AB)ᵀ ≠ AᵀBᵀ."
   pistas:
     - "La traspuesta cambia filas por columnas."
     - "(AB)ᵀ = [[6, 12], [−3, 3]]."
     - "Calcula BᵀAᵀ y AᵀBᵀ y compara."
   pasos: ["BᵀAᵀ = [[6, 12], [−3, 3]] = (AB)ᵀ ✓", "AᵀBᵀ es distinta (el orden importa)"]
-  resultado: "(AB)ᵀ = BᵀAᵀ"
+  resultado: "(AB)ᵀ = BᵀAᵀ = [[6, 12], [−3, 3]];  AᵀBᵀ = [[7, 5], [−8, 2]]"
   respuesta: {tipo: abierta}
   verify: [P8.2]
 
@@ -1279,12 +1279,12 @@
   tema: 8
   leccion: resolucion-sistemas
   nivel: intermedio
-  enunciado: "Resuelve el sistema de P8.3 por la regla de Cramer (calcula al menos x)."
+  enunciado: "Resuelve por la regla de Cramer (calcula al menos x): 2x + y − z = 3;  x − y + 2z = 5;  3x + 2y + z = 10."
   pistas:
     - "x = Δx/Δ, donde Δx sustituye la columna de x por los términos independientes."
     - "Δ = det [[2, 1, −1], [1, −1, 2], [3, 2, 1]] = −10."
     - "Δx = det [[3, 1, −1], [5, −1, 2], [10, 2, 1]] = −20."
   pasos: ["x = −20/−10 = 2 (y del mismo modo y = 1, z = 2)"]
-  resultado: "x = 2"
+  resultado: "Δ = −10, Δ_x = −20, x = 2"
   respuesta: {tipo: numero, valor: 2}
   verify: [P8.8, P8.3a]

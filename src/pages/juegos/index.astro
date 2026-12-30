@@ -1,13 +1,32 @@
 ---
 import Base from '@/layouts/Base.astro';
 import { juegos } from '@/config/juegos';
+import { temasEP } from '@/data/examprep';
+import { deTema } from '@/games/examprep/gen';
+import { extras, meta, modosQuiz } from '@/games/examprep/catalogo';
 import '@/games/juegos.css';
+import '@/games/examprep/examprep.css';
+const total = juegos.length + temasEP.reduce((n, t) => n + deTema(t.n).length + extras(t.n).length, 0);
 ---
-<Base title="Juegos visuales" description={`${juegos.length} juegos cortos para practicar derivadas, límites, extremos, áreas, equilibrio de mercado y Gauss.`}>
+<Base title="Juegos" description={`${total} juegos cortos para practicar los 8 temas de MAG.`}>
   <div class="container jg-idx">
-    <p class="eyebrow">Juegos visuales</p>
-    <h1>Practica a golpe de vista</h1>
-    <p class="jg-idx__intro">Partidas cortas con rondas al azar. Cada juego entrena un paso que sale en el examen: leer una gráfica, clasificar un punto o reducir una matriz.</p>
+    <h1>Juegos</h1>
+    <p class="jg-idx__intro">{total} juegos con números nuevos en cada partida.</p>
+    <h2>Por tema</h2>
+    <div class="jg-temas">
+      {temasEP.map((t) => (
+        <section aria-labelledby={`j-${t.n}`} style={`--tx: var(--t${t.n}-text)`} data-grupo>
+          <h3 id={`j-${t.n}`}><a href={`/exam-prep/${t.n}/`}>Tema {t.n}. {t.titulo}</a></h3>
+          <ul>
+            {deTema(t.n).map((j) => <li><a href={`/exam-prep/${t.n}/#${j.id}`}><span class="cuad" data-meta={meta(modosQuiz(j.id))}></span>{j.titulo}</a></li>)}
+          </ul>
+          <ul class="jg-temas__x" aria-label={`Todo el tema ${t.n}`}>
+            {extras(t.n).map((f) => <li><a href={`/exam-prep/${t.n}/#todo`}><span class="cuad" data-meta={meta(f.modos.filter((m) => m.clave))}></span>{f.titulo}</a></li>)}
+          </ul>
+        </section>
+      ))}
+    </div>
+    <h2>Con gráficas</h2>
     <ul class="jg-idx__lista">
       {juegos.map((j) => (
         <li class="jg-card">
@@ -23,6 +42,18 @@ import '@/games/juegos.css';
   </div>
 </Base>
 <script>
+  import '@/games/examprep/pinta';
   import { mejor } from '@/games/ui';
   document.querySelectorAll<HTMLElement>('[data-mejor]').forEach((el) => { const m = mejor(el.dataset.mejor!); if (m > 0) el.textContent = ` · Récord ${m}`; });
 </script>
+<style>
+  .jg-temas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--s4) var(--s5); margin-bottom: var(--s6); }
+  .jg-temas h3 { font-size: 20px; margin: 0; padding-bottom: var(--s2); border-bottom: 2px solid var(--tx); }
+  .jg-temas h3 a { color: var(--tx); text-decoration: none; }
+  .jg-temas ul { list-style: none; margin: 0; padding: 0; font: 16px var(--font-sans); }
+  .jg-temas li a { display: flex; align-items: center; gap: var(--s2); min-height: 40px; color: var(--ink); text-decoration-color: transparent; }
+  .jg-temas .jg-temas__x { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0 var(--s2); margin-top: var(--s1); border-top: 1px solid var(--rule); font-size: 15px; }
+  .jg-temas .jg-temas__x a { color: var(--ink-2); }
+  .jg-temas li a:hover { text-decoration-color: currentColor; }
+  .jg-temas .cuad.ok { background: var(--tx); border-color: var(--tx); }
+</style>

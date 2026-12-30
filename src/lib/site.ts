@@ -1,6 +1,7 @@
 // Build-time helpers shared by pages (never imported by islands).
 import { getCollection } from 'astro:content';
 import type { EjercicioT } from '@/content/schemas';
+import { partes } from '@/data/partes';
 import { lecciones, leccionHref } from '@/lessons/index';
 import type { QuizQ } from '@/components/quiz/Quiz';
 
@@ -18,4 +19,4 @@ export function aQuiz(e: EjercicioT): QuizQ {
     primitiva: e.tema === 6 && /∫/.test(e.enunciado), examen: e.examen,
   };
 }
-export const gradable = (e: EjercicioT) => e.respuesta.tipo !== 'abierta';
+export const gradable = (e: EjercicioT) => e.id in partes;
