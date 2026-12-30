@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { unido } from '@/lib/formulas';
+import { lados, unido } from '@/lib/formulas';
 import '@/lib/formulas.css';
 import { SignoRaiz } from '@/lib/SignoRaiz';
 import { resuelta } from './huecos';
@@ -20,7 +20,7 @@ function cierre(s: string, i: number, abre: string, cierra: string): number { //
 
 function nodos(s: string, c: Ctx): ReactNode[] {
   const out: ReactNode[] = []; let t = '', i = 0, k = 0;
-  const push = (nodo: ReactNode) => { if (t) { out.push(unido(t)); t = ''; } out.push(nodo); };
+  const push = (nodo: ReactNode) => { if (t) { out.push(lados(unido(t))); t = ''; } out.push(nodo); };
   while (i < s.length) {
     if (s.startsWith('[[', i)) {
       const j = cierre(s, i + 2, '[[', ']]'), [a, b] = s.slice(i + 2, j).split('//');
@@ -42,6 +42,6 @@ function nodos(s: string, c: Ctx): ReactNode[] {
       const j = s.indexOf('⟧', i); push(<span key={k++} className="mt-hueco">{c.hueco!(c.n++, s[i + 1] === '±')}</span>); i = j + 1;
     } else t += s[i++];
   }
-  if (t) out.push(unido(t));
+  if (t) out.push(lados(unido(t)));
   return out;
 }

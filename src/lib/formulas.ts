@@ -52,7 +52,7 @@ const une = (it: Item[]) => {
   cierra(); return out.join('');
 };
 /** "18q − 7200" is not cut in two either, if it is short: the line ends before the =. */
-const lados = (s: string) => s.replace(/[^\s]+(?: [+−·]\u00a0[^\s]+)+/g, (p) => (p.length <= 18 ? p.replace(/ /g, '\u00a0') : p));
+export const lados = (s: string) => s.replace(/[^\s]+(?: [+−·]\u00a0[^\s]+)+/g, (p) => (p.length <= 18 ? p.replace(/ /g, '\u00a0') : p));
 export const formula = (s: string): string => une(dibuja(lados(unido(s))));
 function dibuja(s: string): Item[] {
   const it = items(s.replace(/([)\]]) \/ (?=[([])/g, '$1/'));

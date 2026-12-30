@@ -11,7 +11,7 @@ interface Props { lineas: Linea[] }
 const { lineas } = Astro.props;
 const X = 72, y = (n: number) => (n - 1) * 100;
 const curva = (a: number, b: number) => { const k = b - a === 1 ? 0 : 20 + 9 * (b - a); return `M${X},${y(a)} C${X - k},${y(a)} ${X - k},${y(b)} ${X},${y(b)}`; };
-const uniones = lineas.flatMap((l) => l.tema.apoya.map((a) => ({ a, b: l.tema.n, d: curva(a, l.tema.n) })));
+const uniones = lineas.flatMap((l) => l.tema.apoya.map((a) => ({ b: l.tema.n, d: curva(a, l.tema.n) })));
 const dia = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', timeZone: 'Europe/Madrid' }).format(new Date(course.examenFinal.fecha));
 const ultimaSesion = (l: Linea) => l.paradas.filter((p) => p.tipo === 'sesion').length;
 ---
@@ -22,7 +22,7 @@ const ultimaSesion = (l: Linea) => l.paradas.filter((p) => p.tipo === 'sesion').
   </div>
   <div class="mapa__cuerpo">
     <svg class="mapa__uniones" viewBox={`0 0 ${X} ${(lineas.length + 1) * 100}`} preserveAspectRatio="none" aria-hidden="true">
-      {uniones.map((u) => <path d={u.d} style={`stroke: var(--t${u.b})`} data-de={u.a} data-a={u.b} />)}
+      {uniones.map((u) => <path d={u.d} style={`stroke: var(--t${u.b})`} />)}
     </svg>
     <ol class="mapa__lineas">
       {lineas.map((l) => (
