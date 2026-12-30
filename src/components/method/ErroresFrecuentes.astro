@@ -1,11 +1,11 @@
 ---
 import { mathHtml } from '@/lib/math';
-interface Props { items: { error: string; porque: string; evitar: string }[] }
-const { items } = Astro.props;
+/** `titulo={false}`: the step of the lesson already carries the heading. */
+interface Props { items: { error: string; porque: string; evitar: string }[]; titulo?: boolean }
+const { items, titulo = true } = Astro.props;
 ---
 <section class="errores">
-  <p class="eyebrow">Antes de seguir</p>
-  <h2>Errores frecuentes</h2>
+  {titulo && <><p class="eyebrow">Antes de seguir</p><h2>Errores frecuentes</h2></>}
   <ol class="errores__grid">
     {items.map((e) => (
       <li class="errores__card">

@@ -4,7 +4,7 @@ const HAE = 'Haeussler, E. F., Paul, R. S. y Wood, R. J. (2008). Matemáticas pa
 
 export const t5: Leccion[] = [
   {
-    tema: 5, slug: 'extremos-concavidad', sesion: 1, minutos: 90, fuente: 'slides', haeussler: '13.1–13.3',
+    tema: 5, slug: 'extremos-concavidad', corto: 'Extremos y concavidad', sesion: 1, minutos: 90, fuente: 'slides', haeussler: '13.1–13.3',
     titulo: 'Extremos relativos, extremos absolutos y concavidad',
     subtitulo: 'Crecimiento, valores críticos, prueba de la primera derivada, extremos absolutos en [a, b], concavidad e inflexión.',
     libroBase: `${HAE} Capítulo 13, secciones 13.1 a 13.3, «Extremos relativos», «Extremos absolutos en un intervalo cerrado» y «Concavidad», pp. 566–586.`,
@@ -93,7 +93,7 @@ export const t5: Leccion[] = [
     verify: ['L5.1.p1', 'L5.1.p2', 'L5.1.p3', 'L5.1.caso', 'L5.1.err'],
   },
   {
-    tema: 5, slug: 'segunda-derivada-optimizacion', sesion: 2, minutos: 90, fuente: 'slides', haeussler: '13.4, 13.6',
+    tema: 5, slug: 'segunda-derivada-optimizacion', corto: 'Optimización', sesion: 2, minutos: 90, fuente: 'slides', haeussler: '13.4, 13.6',
     titulo: 'Prueba de la segunda derivada y aplicación de máximos y mínimos',
     subtitulo: 'Prueba de la segunda derivada, guía de 5 pasos y problemas de coste mínimo, ingreso y beneficio máximo.',
     libroBase: `${HAE} Capítulo 13, secciones 13.4 «Prueba de la segunda derivada» y 13.6 «Aplicación de máximos y mínimos», pp. 587–589 y 599–610.`,

@@ -4,7 +4,7 @@ const HAE = 'Haeussler, E. F., Paul, R. S. y Wood, R. J. (2008). Matemáticas pa
 
 export const t6: Leccion[] = [
   {
-    tema: 6, slug: 'diferenciales-integral-indefinida', sesion: 1, minutos: 90, fuente: 'slides', haeussler: '14.1–14.3',
+    tema: 6, slug: 'diferenciales-integral-indefinida', corto: 'Integral indefinida', sesion: 1, minutos: 90, fuente: 'slides', haeussler: '14.1–14.3',
     titulo: 'Diferenciales e integración inmediata',
     subtitulo: 'Diferenciales, integral indefinida, reglas básicas de integración y condición inicial.',
     libroBase: `${HAE} Capítulo 14, secciones 14.1 «Diferenciales», 14.2 «La integral indefinida» y 14.3 «Integración con condiciones iniciales», pp. 612–633.`,
@@ -59,7 +59,7 @@ export const t6: Leccion[] = [
     verify: ['L6.1.p1', 'L6.1.p2', 'L6.1.p3', 'L6.1.caso'],
   },
   {
-    tema: 6, slug: 'teorema-fundamental', sesion: 2, minutos: 90, fuente: 'slides', haeussler: '14.4–14.7',
+    tema: 6, slug: 'teorema-fundamental', corto: 'Teorema fundamental', sesion: 2, minutos: 90, fuente: 'slides', haeussler: '14.4–14.7',
     titulo: 'Más integración inmediata y el teorema fundamental',
     subtitulo: 'Integración por sustitución, manipulación previa, integral definida y teorema fundamental.',
     libroBase: `${HAE} Capítulo 14, secciones 14.4 a 14.7, pp. 634–664.`,
@@ -112,7 +112,7 @@ export const t6: Leccion[] = [
     verify: ['L6.2.p1', 'L6.2.p2', 'L6.2.p3', 'L6.2.caso'],
   },
   {
-    tema: 6, slug: 'aplicaciones-integral', sesion: 3, minutos: 90, fuente: 'slides', haeussler: '14.8–14.11',
+    tema: 6, slug: 'aplicaciones-integral', corto: 'Áreas y excedentes', sesion: 3, minutos: 90, fuente: 'slides', haeussler: '14.8–14.11',
     titulo: 'Aplicaciones de la integral definida',
     subtitulo: 'Área bajo una curva y entre curvas, excedentes del consumidor y del productor, y la regla del trapecio.',
     libroBase: `${HAE} Capítulo 14, secciones 14.8 a 14.11, pp. 665–690.`,

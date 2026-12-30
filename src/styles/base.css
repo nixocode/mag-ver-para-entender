@@ -1,7 +1,14 @@
 /* Base typography and layout — §6.3, §6.4, §6.7 */
 *, *::before, *::after { box-sizing: border-box; }
-[hidden] { display: none !important; } /* a component's own display rule must never un-hide it */
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 80px; }
+/* A component's own display rule must never un-hide a hidden element. "until-found" keeps it hidden but lets the browser's
+   own search (Ctrl+F) find it; the steps of a lesson use it. */
+[hidden]:not([hidden="until-found"]) { display: none !important; }
+/* --pegado: height of whatever stays stuck to the top: the header; on a phone, its row of tabs; in a lesson on a narrow
+   screen, the bar with its steps. */
+:root { --pegado: 64px; }
+@media (max-width: 819px) { :root { --pegado: 46px; } }
+@media (max-width: 1099px) { :root[data-lectura] { --pegado: 56px; } }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--pegado) + 16px); }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
   /* Page changes cross-fade instead of flashing white (Chrome, Edge, Safari 18+). */

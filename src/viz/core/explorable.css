@@ -44,7 +44,7 @@
 .scrolly__steps { display: grid; gap: 40vh; padding-block: 10vh 30vh; }
 .scrolly__step { max-width: var(--narrative); padding: var(--s4); border-left: 3px solid var(--rule); transition: border-color 300ms, color 300ms; color: var(--ink-2); }
 .scrolly__step.is-active { border-left-color: var(--accent); color: var(--ink); }
-.scrolly__canvas { position: sticky; top: 64px; z-index: 5; background: var(--paper); }
+.scrolly__canvas { position: sticky; top: var(--pegado); z-index: 5; background: var(--paper); }
 @media (max-width: 819px) { .scrolly__canvas { max-height: 70vh; overflow: auto; } .scrolly__steps { gap: 24vh; } }
 @media (min-width: 1100px) {
   .scrolly { grid-template-columns: minmax(0, 38rem) minmax(520px, 1fr); align-items: start; }

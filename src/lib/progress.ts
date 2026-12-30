@@ -10,5 +10,5 @@ export function leer(id: string): Registro {
   return leerTodo()[id] ?? { estado: 'sin-empezar', pistasUsadas: 0, intentos: 0, ts: 0 };
 }
 export function guardar(id: string, r: Registro): void {
-  try { const all = leerTodo(); all[id] = { ...r, ts: Date.now() }; localStorage.setItem(KEY, JSON.stringify(all)); } catch { /* storage blocked */ }
+  try { const all = leerTodo(); all[id] = { ...r, ts: Date.now() }; localStorage.setItem(KEY, JSON.stringify(all)); window.dispatchEvent(new Event('avance')); } catch { /* storage blocked */ }
 }

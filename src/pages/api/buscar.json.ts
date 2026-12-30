@@ -1,22 +1,31 @@
-// Search index for /buscar/: lessons, exercises, glossary and temas.
+// Search index for /buscar/: temas, sessions and each of their steps, graphs, exercises, Exam prep, glossary and reference pages.
 import { ejercicios } from '@/lib/site';
 import { lecciones, leccionHref } from '@/lessons';
 import { glosario } from '@/data/glosario';
 import { temas } from '@/config/course';
 import { temasEP } from '@/data/examprep';
 import { deTema } from '@/games/examprep/gen';
-const plain = (s: string) => s.replace(/\$[^$]*\$/g, (m) => m.slice(1, -1).replace(/\\[a-z]+/g, ' ').replace(/[{}^_\\]/g, ' ')).replace(/\*\*?/g, '').replace(/\s+/g, ' ').trim();
+import { pasosDe, plano } from '@/lib/ruta';
 export async function GET() {
   const ejs = await ejercicios();
   const items = [
     ...temas.map((t) => ({ k: 'Tema', t: `Tema ${t.n} · ${t.titulo}`, d: t.promesa, h: `/temas/${t.n}/` })),
-    ...lecciones.map((l) => ({ k: 'Lección', t: `T${l.tema} · ${l.titulo}`, d: plain(l.subtitulo), h: leccionHref(l), x: plain([l.introduccion, ...l.objetivos, ...l.mapa.map((m) => m.concepto), ...l.bloques.map((b) => b.titulo)].join(' ')) })),
-    ...ejs.map((e) => ({ k: 'Ejercicio', t: `${e.id} · Tema ${e.tema}`, d: plain(e.enunciado).slice(0, 160), h: `/ejercicios/${e.id}/`, x: plain(e.enunciado + ' ' + (e.contexto?.empresa ?? '')) })),
+    ...lecciones.flatMap((l) => {
+      const pasos = pasosDe(l, ejs), donde = `Tema ${l.tema} · Sesión ${l.sesion}`;
+      return [
+        { k: 'Sesión', t: `T${l.tema} · ${plano(l.titulo)}`, d: plano(l.subtitulo), h: leccionHref(l), x: plano([l.corto, l.introduccion, ...l.objetivos, ...l.mapa.map((m) => m.concepto)].join(' ')) },
+        ...l.bloques.map((b, i) => ({ k: 'Paso', t: plano(b.titulo), d: `${donde} · Paso ${i + 1}`, h: `${leccionHref(l)}#${pasos[i].id}`, x: plano(b.promesa ?? '') })),
+        ...pasos.flatMap((p) => p.partes.filter((x) => x.tipo === 'grafico').map((x) => ({ k: 'Gráfico', t: plano(x.titulo), d: `${donde} · ${plano(p.titulo)}`, h: `${leccionHref(l)}#${x.id}` }))),
+      ];
+    }),
+    ...ejs.map((e) => ({ k: 'Ejercicio', t: `${e.id} · Tema ${e.tema}`, d: plano(e.enunciado).slice(0, 160), h: `/ejercicios/${e.id}/`, x: plano(e.enunciado + ' ' + (e.contexto?.empresa ?? '')) })),
     ...glosario.map((g) => ({ k: 'Glosario', t: g.es, d: `${g.en}${g.nota ? ' · ' + g.nota : ''}`, h: `/glosario/?q=${encodeURIComponent(g.es.split(/[ /]/)[0])}` })),
     ...temasEP.map((t) => ({ k: 'Exam prep', t: `Exam prep · T${t.n} · ${t.titulo}`, d: deTema(t.n).map((j) => j.titulo).join(' · '), h: `/exam-prep/${t.n}/`, x: deTema(t.n).map((j) => j.resumen).join(' ') + ' juegos examen repaso' })),
     { k: 'Página', t: 'Formulario', d: 'Tabla de derivadas, integrales inmediatas y métodos (notación del examen).', h: '/formulario/', x: 'derivadas integrales partes sustitución racionales' },
     { k: 'Página', t: 'Método', d: 'Guía de 5 pasos, extremos absolutos, límites, continuidad, áreas…', h: '/metodo/', x: 'guía 5 pasos optimización primera segunda derivada' },
     { k: 'Página', t: 'Simulacro de examen', d: '10 preguntas, 60 minutos, corrección al final.', h: '/examen/', x: 'examen simulacro' },
+    { k: 'Página', t: 'Índice completo', d: 'Todos los temas, sesiones y pasos en una lista.', h: '/temas/', x: 'indice temario' },
+    { k: 'Página', t: 'Tu progreso', d: 'Lo que llevas hecho en cada tema y copia de seguridad.', h: '/progreso/', x: 'exportar importar borrar' },
   ];
   return new Response(JSON.stringify(items), { headers: { 'Content-Type': 'application/json; charset=utf-8' } });
 }

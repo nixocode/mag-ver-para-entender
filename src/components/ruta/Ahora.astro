@@ -1,0 +1,48 @@
+---
+// "Where do I go now?": today's line of the study plan, the place where you stopped and the days left. The plan is the
+// one of Exam prep (src/data/examprep.ts); all its days are in the page and the browser shows today's.
+import { course } from '@/config/course';
+import { dias } from '@/data/examprep';
+import type { Linea } from '@/lib/ruta';
+interface Props { lineas: Linea[] }
+const primera = Astro.props.lineas[0].paradas[0];
+const nombres = Object.fromEntries(Astro.props.lineas.map((l) => [`T${l.tema.n}`, l.tema.n]));
+const temasDe = (s: string) => (/ a /.test(s) ? [] : [...s.matchAll(/T([1-8])/g)].map((m) => nombres[`T${m[1]}`]));
+const fechas = [course.examenFinal, course.revaluacion].map((f) => ({ dia: f.fecha.slice(0, 10), hora: f.fecha.slice(11, 16) }));
+const largo = (d: string) => new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`));
+---
+<div class="ahora ui" data-ahora>
+  <a class="ahora__c ahora__c--sigue" href={primera.href} data-sigue style="--c: var(--t1); --tx: var(--t1-text); --tint: var(--t1-tint)">
+    <span class="ahora__e" data-sigue-e>Empieza por aquí</span>
+    <strong data-sigue-t>{primera.titulo}</strong>
+    <span class="ahora__d" data-sigue-d>Tema 1 · Sesión 1</span>
+    <span class="ahora__ir" aria-hidden="true">→</span>
+  </a>
+  {dias.map((d) => {
+    const contenido = <><span class="ahora__e">Hoy en tu plan · {d.dia}</span><strong>{d.que === 'Nada' ? 'Descanso' : d.que}</strong><span class="ahora__d">{d.que === 'Nada' ? 'Hoy no toca nada' : d.temas.replace(/T(\d)/g, 'Tema $1')}</span></>;
+    const datos = { 'data-dia': d.fecha, 'data-hasta': d.hasta ?? d.fecha, 'data-temas': temasDe(d.temas).join(' '), hidden: true };
+    const href = d.href?.startsWith('#') ? `/exam-prep/${d.href}` : d.href;
+    return href ? <a class="ahora__c" href={href} {...datos}>{contenido}<span class="ahora__ir" aria-hidden="true">→</span></a> : <a class="ahora__c" href="/exam-prep/#h-plan" {...datos}>{contenido}<span class="ahora__ir" aria-hidden="true">→</span></a>;
+  })}
+  {fechas.map((f, i) => (
+    <p class="ahora__c ahora__c--dias" data-examen={f.dia} hidden><span class="ahora__n" data-quedan>0</span> <span class="ahora__d"><strong data-quedan-t>días para {i ? 'la revaluación' : 'el examen'}</strong> <span class="ahora__f">{largo(f.dia)}, {f.hora}</span></span></p>
+  ))}
+</div>
+<style>
+  .ahora { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+  .ahora__c { position: relative; display: grid; align-content: center; gap: 2px; margin: 0; padding: var(--s3) var(--s4); border: 1px solid var(--rule); border-radius: var(--radius-m); background: var(--paper); color: var(--ink); text-decoration: none; min-height: 88px; box-shadow: var(--shadow-1); transition: box-shadow 150ms var(--ease), border-color 150ms; }
+  a.ahora__c { padding-right: 56px; }
+  a.ahora__c:hover { box-shadow: var(--shadow-2); border-color: color-mix(in srgb, var(--ink) 25%, var(--rule)); }
+  .ahora__c strong { font: 600 19px/1.25 var(--font-serif); }
+  .ahora__e { font-size: 13px; font-weight: 600; color: var(--accent-text); }
+  .ahora__d { font-size: 14px; line-height: 1.35; color: var(--ink-2); }
+  .ahora__ir { position: absolute; right: var(--s4); top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--paper-2); font-weight: 600; }
+  .ahora__c--sigue { background: var(--tint); border-color: color-mix(in srgb, var(--c) 45%, var(--rule)); }
+  .ahora__c--sigue .ahora__e { color: var(--tx); }
+  .ahora__c--sigue .ahora__ir { background: var(--tx); color: var(--paper); }
+  .ahora__c--dias { display: flex; align-items: center; gap: var(--s3); box-shadow: none; background: none; }
+  .ahora__c--dias strong { display: block; font: 600 16px/1.35 var(--font-sans); color: var(--ink); }
+  .ahora__f { display: block; }
+  .ahora__n { font: 600 46px/1 var(--font-serif); color: var(--accent-text); }
+  @media (max-width: 640px) { .ahora { gap: var(--s2); } .ahora__c { min-height: 0; } .ahora__c--dias { padding: 0 0 var(--s1); border: 0; order: -1; } .ahora__n { font-size: 38px; } }
+</style>

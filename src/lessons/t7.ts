@@ -4,7 +4,7 @@ const HAE = 'Haeussler, E. F., Paul, R. S. y Wood, R. J. (2008). Matemáticas pa
 
 export const t7: Leccion[] = [
   {
-    tema: 7, slug: 'varias-variables-parciales', sesion: 1, minutos: 90, fuente: 'slides', haeussler: '17.1–17.3',
+    tema: 7, slug: 'varias-variables-parciales', corto: 'Derivadas parciales', sesion: 1, minutos: 90, fuente: 'slides', haeussler: '17.1–17.3',
     titulo: 'Funciones de varias variables y derivadas parciales',
     subtitulo: 'Funciones de dos o más variables, su dominio, derivadas parciales y sus aplicaciones a costes, producción y demanda.',
     libroBase: `${HAE} Capítulo 17, secciones 17.1 «Funciones de varias variables», 17.2 «Derivadas parciales» y 17.3 «Aplicaciones de las derivadas parciales», pp. 745–761.`,
@@ -70,7 +70,7 @@ export const t7: Leccion[] = [
     verify: ['L7.1.p1', 'L7.1.p2', 'L7.1.p3', 'L7.1.p4', 'L7.1.p5', 'L7.1.caso'],
   },
   {
-    tema: 7, slug: 'extremos-dos-variables', sesion: 2, minutos: 90, fuente: 'slides', haeussler: '17.5, 17.7',
+    tema: 7, slug: 'extremos-dos-variables', corto: 'Extremos y hessiana', sesion: 2, minutos: 90, fuente: 'slides', haeussler: '17.5, 17.7',
     titulo: 'Máximos y mínimos de funciones de dos variables',
     subtitulo: 'Puntos críticos, matriz hessiana, prueba D y problemas de producción, beneficio y coste.',
     libroBase: `${HAE} Capítulo 17, secciones 17.5 «Derivadas parciales de orden superior» y 17.7 «Máximos y mínimos para funciones de dos variables», pp. 763–777.`,
@@ -136,7 +136,7 @@ export const t7: Leccion[] = [
     verify: ['L7.2.p1', 'L7.2.p2', 'L7.2.p3', 'L7.2.p4', 'L7.2.caso'],
   },
   {
-    tema: 7, slug: 'lagrange', sesion: 3, minutos: 90, fuente: 'propuesto', haeussler: '17.6, 17.8 (+17.9, 17.10)',
+    tema: 7, slug: 'lagrange', corto: 'Lagrange', sesion: 3, minutos: 90, fuente: 'propuesto', haeussler: '17.6, 17.8 (+17.9, 17.10)',
     titulo: 'Regla de la cadena y optimización con restricciones',
     subtitulo: 'Regla de la cadena con varias variables, multiplicadores de Lagrange y el significado de λ.',
     libroBase: `${HAE} Capítulo 17, secciones 17.6 «Regla de la cadena» (pp. 765–768), 17.8 «Multiplicadores de Lagrange» (pp. 778–784), 17.9 «Rectas de regresión» (pp. 785–789) y 17.10 «Integrales múltiples» (pp. 790–793).`,

@@ -4,30 +4,22 @@ import Ejercicio from '@/components/exercise/Ejercicio.tsx';
 import PropuestoBadge from '@/components/method/PropuestoBadge.astro';
 import '@/components/method/step-reveal.css';
 import '@/components/exercise/ejercicio.css';
-import { getCollection } from 'astro:content';
-import TemaGlyph from '@/components/ui/TemaGlyph.astro';
-import { temas } from '@/config/course';
-import { leccionDe } from '@/lib/site';
+import { ejerciciosDe } from '@/lib/ruta';
+import { ejercicios, leccionDe } from '@/lib/site';
 import { leccionHref } from '@/lessons';
 import { retosDeEjercicio, anclaReto } from '@/config/retos';
 export async function getStaticPaths() {
-  return (await getCollection('ejercicios')).map((e) => ({ params: { id: e.data.id }, props: { e: e.data } }));
+  const all = await ejercicios();
+  return all.map((e) => { const del = ejerciciosDe(e.tema, all), i = del.indexOf(e); return { params: { id: e.id }, props: { e, i: i + 1, de: del.length, ant: del[i - 1]?.id, sig: del[i + 1]?.id } }; });
 }
-const { e } = Astro.props;
+const { e, i, de, ant, sig } = Astro.props;
 const l = leccionDe(e);
-const tema = temas.find((t) => t.n === e.tema)!;
 const visuales = retosDeEjercicio(e.id);
 ---
 <Base title={`Ejercicio ${e.id}`} description={e.enunciado.slice(0, 150)}>
   <div class="container narrative-wide" style={`--tema: var(--t${e.tema}); --tema-tint: var(--t${e.tema}-tint)`}>
-    <p class="ui"><a href="/ejercicios/">← Todos los ejercicios</a></p>
-    <div class="ej-head glyph-host">
-      <div>
-        <h1>Ejercicio {e.id}</h1>
-        <p class="ui ej-head__meta"><a href={`/temas/${e.tema}/`}>Tema {e.tema} · {tema.titulo}</a>{l && <> · <a href={leccionHref(l)}>{l.titulo}</a></>}</p>
-      </div>
-      <TemaGlyph n={e.tema} vivo class="ej-head__glyph" />
-    </div>
+    <h1>Ejercicio {e.id}</h1>
+    <p class="ui ej-meta">{i} de {de} del <a href={`/ejercicios/tema/${e.tema}/`}>Tema {e.tema}</a>{l && <> · Se explica en <a href={leccionHref(l)}>{l.corto}</a></>}</p>
     {e.propuesto && <PropuestoBadge />}
     {visuales.length > 0 && (
       <aside class="ej-visual ui" aria-label="Míralo antes en un gráfico">
@@ -36,15 +28,18 @@ const visuales = retosDeEjercicio(e.id);
       </aside>
     )}
     <Ejercicio client:load e={e} />
+    <nav class="ej-pn ui no-print" aria-label="Otros ejercicios del tema">
+      {ant ? <a class="btn" href={`/ejercicios/${ant}/`}><span aria-hidden="true">←</span> <span class="sr-only">Anterior: </span>{ant}</a> : <span />}
+      <a href={`/ejercicios/tema/${e.tema}/`}>Todos los del Tema {e.tema}</a>
+      {sig ? <a class="btn" href={`/ejercicios/${sig}/`}><span class="sr-only">Siguiente: </span>{sig} <span aria-hidden="true">→</span></a> : <span />}
+    </nav>
   </div>
 </Base>
 <style>
-  .narrative-wide { max-width: 860px; padding-block: var(--s6); }
-  .ej-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); }
-  .ej-head h1 { margin-bottom: var(--s2); }
-  .ej-head__meta { color: var(--ink-2); }
-  .ej-head :global(.ej-head__glyph) { width: 140px; height: 70px; flex: none; }
+  .narrative-wide { max-width: 860px; padding-block: var(--s5) var(--s6); }
+  .narrative-wide h1 { margin-bottom: var(--s1); }
+  .ej-meta { color: var(--ink-2); }
+  .ej-pn { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-top: var(--s6); }
   .ej-visual { display: flex; gap: var(--s3); align-items: flex-start; margin: var(--s4) 0; padding: var(--s3) var(--s4); border-radius: var(--radius-m); background: var(--tema-tint); border: 1px solid color-mix(in srgb, var(--tema) 30%, var(--rule)); font-size: 15px; }
   .ej-visual__icon { flex: none; font-size: 20px; line-height: 1.2; color: var(--ink-2); }
-  @media (max-width: 560px) { .ej-head :global(.ej-head__glyph) { display: none; } }
 </style>

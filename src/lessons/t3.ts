@@ -4,7 +4,7 @@ const HAE = 'Haeussler, E. F., Paul, R. S. y Wood, R. J. (2008). Matemáticas pa
 
 export const t3: Leccion[] = [
   {
-    tema: 3, slug: 'limites', sesion: 1, minutos: 90, fuente: 'slides', haeussler: '10.1–10.2',
+    tema: 3, slug: 'limites', corto: 'Límites', sesion: 1, minutos: 90, fuente: 'slides', haeussler: '10.1–10.2',
     titulo: 'Límites',
     subtitulo: 'Límites por sustitución, la forma 0/0, límites laterales, límites infinitos y al infinito.',
     libroBase: `${HAE} Capítulo 10, secciones 10.1 «Límites» y 10.2 «Límites (continuación)», pp. 451–468.`,
@@ -88,7 +88,7 @@ export const t3: Leccion[] = [
     verify: ['L3.1.p1', 'L3.1.p2', 'L3.1.caso', 'L3.1.err'],
   },
   {
-    tema: 3, slug: 'continuidad', sesion: 2, minutos: 90, fuente: 'slides', haeussler: '10.3–10.4',
+    tema: 3, slug: 'continuidad', corto: 'Continuidad', sesion: 2, minutos: 90, fuente: 'slides', haeussler: '10.3–10.4',
     titulo: 'Continuidad (y desigualdades no lineales)',
     subtitulo: 'Las tres condiciones de continuidad, tipos de discontinuidad y desigualdades no lineales.',
     libroBase: `${HAE} Capítulo 10, secciones 10.3 «Continuidad» y 10.4 «Continuidad aplicada a desigualdades», pp. 469–479.`,

@@ -4,19 +4,17 @@ import TemaGlyph from '@/components/ui/TemaGlyph.astro';
 import { temas } from '@/config/course';
 import { retos, retosDe } from '@/config/retos';
 ---
-<Base title="Ejercicios visuales" description={`${retos.length} retos que se resuelven moviendo un gráfico, ordenados por tema y enlazados con los ejercicios de papel.`}>
+<Base title="Retos visuales" description={`${retos.length} retos que se resuelven moviendo un gráfico, ordenados por tema y enlazados con los ejercicios de papel.`}>
   <div class="container visuales">
-    <p class="eyebrow">Ejercicios visuales</p>
-    <h1>Resuélvelo moviendo el gráfico</h1>
-    <p class="visuales__intro">Cada reto te pide llevar un gráfico a un punto concreto. Cuando lo consigues se marca en verde, y después te lleva a los ejercicios de papel con la misma idea. Elige un tema.</p>
+    <h1>Retos visuales</h1>
+    <p class="visuales__intro">Cada reto te pide llevar un gráfico a un punto concreto y después te lleva a los ejercicios de papel con la misma idea. Elige un tema.</p>
     <p class="visuales__total ui" data-progreso><span class="vbar" aria-hidden="true"><span data-barra></span></span><span><span data-texto>0 de {retos.length}</span> conseguidos</span></p>
     <ul class="visuales__temas">
       {temas.map((t) => { const rs = retosDe(t.n); return (
         <li class="glyph-host" style={`--c: var(--t${t.n}); --tx: var(--t${t.n}-text)`}>
           <a href={`/visuales/${t.n}/`}>
+            <span class="visuales__t"><span class="num" aria-hidden="true">{t.n}</span><span><span class="sr-only">Tema {t.n}: </span>{t.titulo}</span></span>
             <TemaGlyph n={t.n} class="visuales__glyph" />
-            <span class="visuales__n ui">Tema {t.n}</span>
-            <span class="visuales__t">{t.titulo}</span>
             <span class="visuales__p ui" data-progreso={rs.map((r) => r.id).join(',')}><span class="vbar" aria-hidden="true"><span data-barra></span></span><span data-texto>0 de {rs.length}</span></span>
           </a>
         </li>
@@ -29,18 +27,19 @@ import { retos, retosDe } from '@/config/retos';
   progresoRetos();
 </script>
 <style>
-  .visuales { max-width: 960px; padding-block: var(--s6); }
+  .visuales { max-width: 960px; padding-block: var(--s5) var(--s6); }
+  .visuales h1 { margin-bottom: var(--s2); }
   .visuales__intro { max-width: 60ch; color: var(--ink-2); }
-  .visuales__total { display: flex; align-items: center; gap: var(--s3); font-weight: 600; margin: var(--s4) 0 var(--s5); }
+  .visuales__total { white-space: nowrap; display: flex; align-items: center; gap: var(--s3); font-weight: 600; margin: var(--s4) 0 var(--s5); }
   .vbar { flex: 0 1 220px; height: 8px; border-radius: 8px; background: var(--rule); overflow: hidden; display: block; }
   .vbar span { display: block; height: 100%; background: var(--good); transform: scaleX(0); transform-origin: left; transition: transform 400ms var(--ease); }
-  .visuales__temas { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
+  .visuales__temas { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 216px), 1fr)); }
   .visuales__temas a { position: relative; display: grid; gap: var(--s1); height: 100%; padding: var(--s4); border: 1px solid var(--rule); border-radius: var(--radius-l); background: var(--paper); box-shadow: var(--shadow-1); color: var(--ink); text-decoration: none; overflow: hidden; transition: transform 200ms var(--ease), box-shadow 200ms var(--ease); }
   .visuales__temas a::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--c); }
   .visuales__temas a:hover { transform: translateY(-3px); box-shadow: var(--shadow-2); }
-  .visuales__temas :global(.visuales__glyph) { width: 96px; height: 48px; }
-  .visuales__n { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tx); }
-  .visuales__t { font-family: var(--font-serif); font-weight: 600; font-size: 1.15em; line-height: 1.25; }
+  .visuales__temas :global(.visuales__glyph) { width: 112px; height: 56px; justify-self: center; }
+  @media (max-width: 520px) { .visuales__temas a { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s3); padding: var(--s3) var(--s4); } .visuales__temas :global(.visuales__glyph) { width: 64px; height: 32px; align-self: center; } .visuales__p { grid-column: 1 / -1; } }
+  .visuales__t { display: flex; align-items: center; gap: var(--s3); min-height: 60px; font-family: var(--font-serif); font-weight: 600; font-size: 1.1em; line-height: 1.25; }
   .visuales__p { display: flex; align-items: center; gap: var(--s2); font-size: 13px; color: var(--ink-2); margin-top: var(--s2); }
   .visuales__p .vbar { flex: 1; height: 6px; }
   @media (prefers-reduced-motion: reduce) { .visuales__temas a { transition: none; } .visuales__temas a:hover { transform: none; } }

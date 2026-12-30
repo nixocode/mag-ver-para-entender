@@ -4,7 +4,7 @@ const HAE = 'Haeussler, E. F., Paul, R. S. y Wood, R. J. (2008). Matemáticas pa
 
 export const t2: Leccion[] = [
   {
-    tema: 2, slug: 'funciones', sesion: 1, minutos: 90, fuente: 'slides', haeussler: '2.1–2.4',
+    tema: 2, slug: 'funciones', corto: 'Funciones e inversa', sesion: 1, minutos: 90, fuente: 'slides', haeussler: '2.1–2.4',
     titulo: 'Funciones y gráficas: del concepto a la composición y las inversas',
     subtitulo: 'Dominio, evaluación, cociente de diferencias, funciones a trozos, composición e inversa.',
     libroBase: `${HAE} Capítulo 2, «Funciones y gráficas», pp. 74–93.`,
@@ -59,7 +59,7 @@ export const t2: Leccion[] = [
     verify: ['L2.1.p2', 'L2.1.p3', 'L2.1.caso'],
   },
   {
-    tema: 2, slug: 'graficas-simetria', sesion: 2, minutos: 90, fuente: 'slides', haeussler: '2.5–2.6',
+    tema: 2, slug: 'graficas-simetria', corto: 'Cortes y simetría', sesion: 2, minutos: 90, fuente: 'slides', haeussler: '2.5–2.6',
     titulo: 'Gráficas y simetría de funciones',
     subtitulo: 'Cortes con los ejes, simetría respecto al eje y, al eje x y al origen, y gráficas básicas.',
     libroBase: `${HAE} Capítulo 2, secciones 2.5 «Gráficas en coordenadas rectangulares» y 2.6 «Simetría», pp. 94–109.`,

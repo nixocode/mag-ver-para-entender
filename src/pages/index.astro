@@ -1,131 +1,70 @@
 ---
+// Home = the course map: what to do now, the whole course with your progress, and the deck of cards to play with.
 import Base from '@/layouts/Base.astro';
 import HeroStories from '@/components/home/HeroStories.astro';
+import Ahora from '@/components/ruta/Ahora.astro';
+import Mapa from '@/components/ruta/Mapa.astro';
 import '@/viz/core/explorable.css';
-import { course, temas } from '@/config/course';
-import { leccionesDe, leccionHref } from '@/lessons';
-import { ejercicios, gradable } from '@/lib/site';
-import TemaGlyph from '@/components/ui/TemaGlyph.astro';
-const ejs = await ejercicios();
-const idsDe = (n: number) => ejs.filter((e) => e.tema === n && gradable(e)).map((e) => e.id).join(' ');
+import { course } from '@/config/course';
+import { ruta } from '@/lib/ruta';
+const lineas = await ruta();
 ---
-<Base title="Inicio">
-  <section class="hero">
-    <div class="container hero__grid">
-      <div class="hero__copy">
-        <p class="eyebrow">Ver para entender</p>
-        <h1>{course.nombre}</h1>
-        <p class="hero__lead">Cada tema con gráficos que se pueden mover, ejemplos resueltos paso a paso y ejercicios en papel con pistas.</p>
-        <div class="hero__cta"><a class="btn btn--primary btn--lg" href="/temas/1/">Empezar por el Tema 1 <span aria-hidden="true">→</span></a><a class="btn btn--lg" href="/temas/">Ir a mi tema</a></div>
-      </div>
-      <div class="hero__viz"><HeroStories /></div>
+<Base title="Mapa del curso" description="Los 8 temas de Matemáticas Aplicadas a la Gestión en un mapa: sesiones, retos visuales, ejercicios y Exam prep, con tu progreso.">
+  <section class="inicio">
+    <div class="container">
+      <h1>{course.nombre}</h1>
+      <Ahora lineas={lineas} />
     </div>
   </section>
 
-  <section class="container" aria-labelledby="h-temas">
-    <h2 id="h-temas">Los 8 temas</h2>
-    <ol class="tiles">
-      {temas.map((t) => (
-        <li class="tile glyph-host" style={`--c: var(--t${t.n}); --tx: var(--t${t.n}-text); --glyph-bg: var(--paper)`} data-ids={idsDe(t.n)}>
-          <div class="tile__top">
-            <span class="tile__n">{t.n}</span>
-            <TemaGlyph n={t.n} class="tile__mv" />
-            <svg class="ring" viewBox="0 0 36 36" role="img" aria-label="Progreso del tema"><circle cx="18" cy="18" r="15" class="ring__bg" /><circle cx="18" cy="18" r="15" class="ring__fg" pathLength="100" stroke-dasharray="0 100" /><text x="18" y="22" text-anchor="middle" class="ring__t">0%</text></svg>
-          </div>
-          <a class="tile__t" href={`/temas/${t.n}/`}>{t.titulo}</a>
-          <span class="tile__p">{t.promesa}</span>
-          {t.propuesto && <span class="chip">Propuesto</span>}
-          <ul class="tile__links ui">{leccionesDe(t.n).slice(0, 3).map((l) => <li><a href={leccionHref(l)}>{l.titulo}</a></li>)}</ul>
-        </li>
-      ))}
-    </ol>
-    <p class="ui note">El anillo cuenta los ejercicios resueltos con una pista como mucho. Se guarda solo en este navegador.</p>
+  <section class="container seccion" id="mapa" aria-labelledby="h-mapa">
+    <div class="mapa-cab">
+      <h2 id="h-mapa">Mapa del curso</h2>
+      <p class="ui mapa-cab__p">Cada línea es un tema: primero sus sesiones y después la práctica. Los círculos se llenan según avanzas.</p>
+      <div class="mapa-cab__b ui">
+        <button type="button" class="btn btn--ghost" data-editar aria-pressed="false" hidden><span class="off">Marcar lo que ya sé</span><span class="on">Listo</span></button>
+        <a class="btn btn--ghost" href="/temas/">Índice completo</a>
+      </div>
+    </div>
+    <p class="ui aviso" data-editar-ayuda role="status" hidden>Toca las sesiones que ya dominas para marcarlas como hechas. Tócalas otra vez para quitar la marca.</p>
+    <Mapa lineas={lineas} />
+    <p class="ui nota">Tu progreso se guarda solo en este navegador. <a href="/progreso/">Ver, exportar o borrar</a>.</p>
   </section>
 
-  <section class="container cuenta" aria-labelledby="h-cuenta" data-fecha={course.examenFinal.fecha}>
-    <div class="cuenta__grid">
-      <div>
-        <h2 id="h-cuenta">Cuenta atrás</h2>
-        <p class="cuenta__big"><span data-dias>—</span> <span class="cuenta__u">días</span></p>
-        <p class="ui">{course.examenFinal.etiqueta}</p>
-      </div>
-      <a class="repaso-card" href="/exam-prep/">
-        <span class="eyebrow">Exam prep</span>
-        <strong>Practica jugando hasta el examen</strong>
-        <span>Plan día a día, lo esencial de cada tema y juegos de preguntas con los pasos cuando fallas.</span>
-        <span class="repaso-card__go ui">Empezar <span aria-hidden="true">→</span></span>
-      </a>
-      <a class="repaso-card" href="/repaso/">
-        <span class="eyebrow">Repaso con IA</span>
-        <strong>Tres semanas de repaso con NotebookLM</strong>
-        <span>El plan diario de la guía del profesor, los prompts listos para copiar, tu bitácora de errores y los dos simulacros con soluciones.</span>
-        <span class="repaso-card__go ui">Abrir el plan <span aria-hidden="true">→</span></span>
-      </a>
+  <section class="tarjetas" aria-labelledby="h-tarjetas">
+    <div class="container tarjetas__in">
+      <h2 id="h-tarjetas">Mueve un gráfico</h2>
+      <p class="ui tarjetas__p">Un reto en cada tarjeta. Pasa a la siguiente con los botones o deslizando.</p>
+      <HeroStories />
     </div>
   </section>
-
 </Base>
 <script>
-  import { leerTodo } from '@/lib/progress';
-  const prog = leerTodo();
-  document.querySelectorAll<HTMLElement>('.tile').forEach((t) => {
-    const ids = (t.dataset.ids || '').split(' ').filter(Boolean);
-    const ok = ids.filter((id) => { const r = prog[id]; return r && (r.estado === 'comprobado' || r.estado === 'resuelto-sin-pistas') && r.pistasUsadas <= 1; }).length;
-    const pct = ids.length ? Math.round((100 * ok) / ids.length) : 0;
-    t.querySelector('.ring__fg')?.setAttribute('stroke-dasharray', `${pct} 100`);
-    const tx = t.querySelector('.ring__t'); if (tx) tx.textContent = `${pct}%`;
-    t.querySelector('.ring')?.setAttribute('aria-label', `Progreso: ${ok} de ${ids.length} ejercicios`);
-  });
-  const c = document.querySelector<HTMLElement>('.cuenta');
-  if (c) {
-    const dias = Math.max(0, Math.ceil((new Date(c.dataset.fecha!).getTime() - Date.now()) / 86400000));
-    c.querySelector('[data-dias]')!.textContent = String(dias);
-  }
+  import { iniciarMapa } from '@/lib/mapa';
+  iniciarMapa(document.querySelector<HTMLElement>('[data-mapa]')!, document.querySelector<HTMLElement>('[data-ahora]'), document.querySelector<HTMLButtonElement>('[data-editar]'));
 </script>
 <style>
-  .hero { position: relative; padding-block: var(--s7) var(--s6); overflow: hidden; }
-  .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(var(--grid-paper) 1px, transparent 1px), linear-gradient(90deg, var(--grid-paper) 1px, transparent 1px); background-size: 28px 28px; mask-image: radial-gradient(ellipse 80% 70% at 70% 40%, #000 30%, transparent 75%); -webkit-mask-image: radial-gradient(ellipse 80% 70% at 70% 40%, #000 30%, transparent 75%); }
-  .hero__grid { display: grid; gap: var(--s6); align-items: center; }
-  @media (min-width: 1000px) { .hero__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s7); align-items: start; } .hero__copy { position: sticky; top: 120px; padding-top: var(--s7); } }
-  .hero h1 { max-width: 16ch; font-size: clamp(40px, 5.4vw, 68px); letter-spacing: -0.015em; line-height: 1.04; }
-  .hero__end { display: block; color: var(--accent-text); font-size: 0.62em; letter-spacing: 0; margin-top: var(--s3); line-height: 1.15; }
-  .hero__lead { font-size: 1.1em; color: var(--ink-2); max-width: 40ch; }
-  .hero__cta { display: flex; flex-wrap: wrap; gap: var(--s3); margin-bottom: var(--s5); }
-  :global(.btn--lg) { min-height: 50px; padding: 0 var(--s5); font-size: 16px; }
-  @media (prefers-reduced-motion: no-preference) {
-    .hero__copy > * { animation: rise 600ms var(--ease) both; }
-    .hero__copy > :nth-child(2) { animation-delay: 60ms; } .hero__copy > :nth-child(3) { animation-delay: 120ms; } .hero__copy > :nth-child(4) { animation-delay: 180ms; } .hero__copy > :nth-child(5) { animation-delay: 240ms; }
-    .hero__viz { animation: rise 700ms 120ms var(--ease) both; }
+  .inicio { position: relative; padding-block: var(--s6) var(--s5); }
+  .inicio::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(var(--grid-paper) 1px, transparent 1px), linear-gradient(90deg, var(--grid-paper) 1px, transparent 1px); background-size: 28px 28px; mask-image: linear-gradient(#000, transparent); -webkit-mask-image: linear-gradient(#000, transparent); }
+  .inicio h1 { font-size: clamp(27px, 3.4vw, 44px); letter-spacing: -0.01em; }
+  .seccion { padding-block: var(--s4) var(--s6); }
+  .mapa-cab { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--s5); align-items: end; margin-bottom: var(--s5); }
+  .mapa-cab h2 { margin: 0 0 var(--s1); }
+  .mapa-cab__p { grid-column: 1; margin: 0; max-width: none; color: var(--ink-2); }
+  .mapa-cab__b { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: var(--s2); }
+  .mapa-cab .on, [aria-pressed="true"] .off { display: none; }
+  [aria-pressed="true"] .on { display: inline; }
+  .aviso { padding: var(--s3) var(--s4); border-radius: var(--radius-m); background: var(--good-tint); max-width: none; }
+  .nota { margin-top: var(--s4); color: var(--ink-2); font-size: 14px; max-width: none; }
+  .tarjetas { background: var(--paper-2); padding-block: var(--s6); }
+  .tarjetas__in { max-width: 760px; }
+  .tarjetas h2 { margin-bottom: var(--s1); }
+  .tarjetas__p { color: var(--ink-2); }
+  @media (max-width: 760px) {
+    .inicio { padding-block: var(--s4) var(--s3); }
+    .mapa-cab { grid-template-columns: minmax(0, 1fr); }
+    .mapa-cab__b { grid-column: 1; grid-row: auto; margin-top: var(--s3); }
+    .mapa-cab__b > * { flex: 1; }
   }
-  @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
-  .tiles { list-style: none; padding: 0; display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
-  .tile { position: relative; border: 1px solid var(--rule); border-top: 4px solid var(--c); border-radius: var(--radius-m); padding: var(--s4); background: var(--paper); box-shadow: var(--shadow-1); display: grid; gap: var(--s1); align-content: start; transition: transform 200ms var(--ease), box-shadow 200ms var(--ease); }
-  .tile:hover, .tile:focus-within { transform: translateY(-3px); box-shadow: var(--shadow-2); }
-  .tile__top { display: flex; align-items: center; gap: var(--s3); }
-  .tile__n { font-family: var(--font-serif); font-size: 40px; font-weight: 600; color: var(--tx); line-height: 1; }
-  .tile :global(.tile__mv) { width: 84px; height: 42px; flex: 1; }
-  .ring { width: 40px; height: 40px; transform: rotate(-90deg); flex: none; }
-  .ring__bg { fill: none; stroke: var(--rule); stroke-width: 4; }
-  .ring__fg { fill: none; stroke: var(--c); stroke-width: 4; stroke-linecap: round; transition: stroke-dasharray 600ms var(--ease); }
-  .ring__t { transform: rotate(90deg); transform-origin: 18px 18px; font: 600 9px var(--font-sans); fill: var(--ink-2); }
-  .tile__t { font-weight: 600; font-size: 1.1em; color: var(--ink); text-decoration: none; }
-  .tile__t::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
-  .tile__t:hover { text-decoration: underline; }
-  .tile__p { color: var(--ink-2); font-size: 0.9em; }
-  .tile .chip { justify-self: start; }
-  .tile__links { position: relative; z-index: 1; list-style: none; padding: 0; margin: var(--s2) 0 0; font-size: 14px; border-top: 1px solid var(--rule); }
-  .tile__links li { padding-top: var(--s1); }
-  .tile__links a { color: var(--ink-2); text-decoration: none; }
-  .tile__links a:hover { color: var(--tx); text-decoration: underline; }
-  .note { color: var(--ink-2); font-size: 13px; }
-  .cuenta__big { font-family: var(--font-serif); font-size: 64px; font-weight: 600; line-height: 1; margin: 0; color: var(--accent-text); }
-  .cuenta__u { font-size: 24px; color: var(--ink-2); }
-  .cuenta { padding-block: var(--s5); }
-  .cuenta__grid { display: grid; gap: var(--s5); align-items: center; }
-  @media (min-width: 820px) { .cuenta__grid { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr) minmax(0, 1fr); } }
-  .repaso-card { display: grid; gap: var(--s2); padding: var(--s5); border: 1px solid var(--rule); border-left: 6px solid var(--accent); border-radius: var(--radius-m); background: var(--paper-2); color: var(--ink); text-decoration: none; box-shadow: var(--shadow-1); transition: transform 200ms var(--ease), box-shadow 200ms var(--ease); }
-  .repaso-card:hover, .repaso-card:focus-visible { transform: translateY(-3px); box-shadow: var(--shadow-2); }
-  .repaso-card strong { font-family: var(--font-serif); font-size: 1.5em; line-height: 1.15; }
-  .repaso-card > span:not(.eyebrow) { color: var(--ink-2); }
-  .repaso-card .repaso-card__go { color: var(--accent-text); font-weight: 600; }
+  :global(main:has(.tarjetas) + .site-footer) { margin-top: 0; }
 </style>

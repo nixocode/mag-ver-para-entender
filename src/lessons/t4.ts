@@ -4,7 +4,7 @@ const HAE = 'Haeussler, E. F., Paul, R. S. y Wood, R. J. (2008). Matemáticas pa
 
 export const t4: Leccion[] = [
   {
-    tema: 4, slug: 'derivada-y-reglas', sesion: 1, minutos: 90, fuente: 'slides', haeussler: '11.1–11.2',
+    tema: 4, slug: 'derivada-y-reglas', corto: 'Derivada y reglas', sesion: 1, minutos: 90, fuente: 'slides', haeussler: '11.1–11.2',
     titulo: 'La derivada y las reglas de diferenciación',
     subtitulo: 'Definición de derivada como límite y reglas básicas: constante, potencia, factor constante y suma.',
     libroBase: `${HAE} Capítulo 11, secciones 11.1 «La derivada» y 11.2 «Reglas para la diferenciación», pp. 480–496.`,
@@ -70,7 +70,7 @@ export const t4: Leccion[] = [
     verify: ['VIZ.tangente', 'L4.1.p1', 'L4.1.p2', 'L4.1.p3', 'L4.1.caso', 'L4.1.err'],
   },
   {
-    tema: 4, slug: 'razon-de-cambio-producto-cociente', sesion: 2, minutos: 90, fuente: 'slides', haeussler: '11.3–11.4',
+    tema: 4, slug: 'razon-de-cambio-producto-cociente', corto: 'Producto y cociente', sesion: 2, minutos: 90, fuente: 'slides', haeussler: '11.3–11.4',
     titulo: 'La derivada como razón de cambio; producto y cociente',
     subtitulo: 'Razón de cambio, coste e ingreso marginal, y las reglas del producto y del cociente.',
     libroBase: `${HAE} Capítulo 11, secciones 11.3 «La derivada como una razón de cambio» y 11.4 «La regla del producto y la regla del cociente», pp. 497–514.`,
@@ -142,7 +142,7 @@ export const t4: Leccion[] = [
     verify: ['L4.2.p1', 'L4.2.p2', 'L4.2.p3', 'L4.2.caso'],
   },
   {
-    tema: 4, slug: 'regla-de-la-cadena', sesion: 3, minutos: 90, fuente: 'slides', haeussler: '11.5',
+    tema: 4, slug: 'regla-de-la-cadena', corto: 'Regla de la cadena', sesion: 3, minutos: 90, fuente: 'slides', haeussler: '11.5',
     titulo: 'La regla de la cadena y la regla de la potencia',
     subtitulo: 'La regla de la cadena y la regla de la potencia para funciones compuestas.',
     libroBase: `${HAE} Capítulo 11, sección 11.5 «La regla de la cadena y la regla de la potencia», pp. 515–522.`,

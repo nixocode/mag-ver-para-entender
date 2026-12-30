@@ -1,10 +1,11 @@
 ---
 import { course } from '@/config/course';
+import { secciones } from '@/config/nav';
 import Logo from '../ui/Logo.astro';
+// The same sections as the header, plus the pages about the site itself.
 const cols = [
-  { h: 'Estudiar', ls: [['/temas/', 'Temas'], ['/exam-prep/', 'Exam prep'], ['/repaso/', 'Repaso con IA'], ['/ejercicios/', 'Banco de ejercicios'], ['/visuales/', 'Ejercicios visuales'], ['/juegos/', 'Juegos visuales'], ['/metodo/', 'Método'], ['/examen/', 'Simulacro de examen']] },
-  { h: 'Consultar', ls: [['/formulario/', 'Formulario (notación del examen)'], ['/glosario/', 'Glosario'], ['/buscar/', 'Buscar'], ['/progreso/', 'Tu progreso']] },
-  { h: 'El proyecto', ls: [['/acerca/', 'Acerca de'], ['/acerca/#preguntas', 'Preguntas abiertas'], ['/acerca/#errata', '¿Has visto un error?']] },
+  ...secciones.map((s) => ({ h: s.t, ls: s.tabs.length ? s.tabs : [{ href: '/', t: 'Mapa del curso' }, { href: '/temas/', t: 'Índice completo' }] })),
+  { h: 'Esta web', ls: [{ href: '/progreso/', t: 'Tu progreso' }, { href: '/buscar/', t: 'Buscar' }, { href: '/acerca/', t: 'Acerca de' }, { href: '/acerca/#preguntas', t: 'Preguntas abiertas' }, { href: '/acerca/#errata', t: '¿Has visto un error?' }] },
 ];
 ---
 <footer class="site-footer">
@@ -14,18 +15,19 @@ const cols = [
       <p><strong>Recurso de estudio creado por estudiantes. No es material oficial de EAE Business School.</strong></p>
       <p>Basado en las sesiones del {course.profesor}. Libro base: Haeussler, Paul y Wood, <em>Matemáticas para administración y economía</em>, 12.ª ed. Las cifras de los casos de empresa son ilustrativas.</p>
     </div>
-    {cols.map((c) => (
-      <nav aria-label={c.h}>
+    <div class="site-footer__cols">{cols.map((c) => (
+      <nav aria-label={`${c.h}, pie de página`}>
         <p class="site-footer__h">{c.h}</p>
-        <ul>{c.ls.map(([h, t]) => <li><a href={h}>{t}</a></li>)}</ul>
+        <ul>{c.ls.map((l) => <li><a href={l.href}>{l.t}</a></li>)}</ul>
       </nav>
-    ))}
+    ))}</div>
   </div>
 </footer>
 <style>
   .site-footer { border-top: 1px solid var(--rule); margin-top: var(--s9); padding-block: var(--s7) var(--s6); color: var(--ink-2); background: var(--paper-2); }
   .site-footer__grid { display: grid; gap: var(--s6); grid-template-columns: minmax(0, 1fr); }
-  @media (min-width: 820px) { .site-footer__grid { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); } }
+  .site-footer__cols { display: grid; gap: var(--s5) var(--s4); grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  @media (min-width: 1000px) { .site-footer__grid { grid-template-columns: minmax(0, 2fr) minmax(0, 5fr); } .site-footer__cols { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
   .site-footer p { font-size: 14px; max-width: 60ch; }
   .site-footer__brand { display: inline-flex; align-items: center; gap: 10px; font: 600 18px var(--font-serif); color: var(--ink); text-decoration: none; margin-bottom: var(--s3); }
   .site-footer__h { font-weight: 600; color: var(--ink); text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px !important; margin-bottom: var(--s2); }

@@ -11,5 +11,5 @@ const { items, sticky = false } = Astro.props;
   .session-index a { display: flex; gap: var(--s3); align-items: baseline; min-height: 44px; padding: var(--s2) 0; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule); font-family: var(--font-sans); font-size: 15px; }
   .session-index a:hover { color: var(--accent-text); }
   .session-index__n { font-family: var(--font-mono); color: var(--accent-text); font-weight: 600; min-width: 2ch; }
-  .session-index--sticky { position: sticky; top: 76px; }
+  .session-index--sticky { position: sticky; top: calc(var(--pegado) + 12px); }
 </style>

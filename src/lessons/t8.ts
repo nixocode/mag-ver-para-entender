@@ -6,7 +6,7 @@ const ARYA = 'Arya, J. C., Lardner, R. W. e Ibarra, V. H. (2009). Matemáticas a
 
 export const t8: Leccion[] = [
   {
-    tema: 8, slug: 'matrices-operaciones', sesion: 1, minutos: 90, fuente: 'propuesto', haeussler: '6.1–6.3',
+    tema: 8, slug: 'matrices-operaciones', corto: 'Matrices', sesion: 1, minutos: 90, fuente: 'propuesto', haeussler: '6.1–6.3',
     titulo: 'Matrices y operaciones',
     subtitulo: 'Tipos de matrices, suma, producto por escalar, producto de matrices y traspuesta.',
     libroBase: `${HAE} Capítulo 6, secciones 6.1–6.3, pp. 227–248. ${ARYA} Secciones 8-1 y 8-2, pp. 317–333.`,
@@ -54,7 +54,7 @@ export const t8: Leccion[] = [
     verify: ['L8.1.p1'],
   },
   {
-    tema: 8, slug: 'representacion-determinantes', sesion: 2, minutos: 90, fuente: 'propuesto', haeussler: '6.4, 6.6',
+    tema: 8, slug: 'representacion-determinantes', corto: 'Determinantes', sesion: 2, minutos: 90, fuente: 'propuesto', haeussler: '6.4, 6.6',
     titulo: 'Representación matricial y determinantes',
     subtitulo: 'Escribir un sistema como Ax = b, calcular determinantes 2×2 y 3×3 y saber si la solución es única.',
     libroBase: `${GROSS} Capítulo 3, secciones 3.1–3.3 (determinantes). ${ARYA} Secciones 9-1 y 9-2, pp. 355–368. ${HAE} Sección 6.4 (forma matricial de un sistema).`,
@@ -101,7 +101,7 @@ export const t8: Leccion[] = [
     verify: ['L8.3.p1', 'L8.3.p2'],
   },
   {
-    tema: 8, slug: 'resolucion-sistemas', sesion: 3, minutos: 90, fuente: 'slides', haeussler: '6.4–6.6',
+    tema: 8, slug: 'resolucion-sistemas', corto: 'Resolver sistemas', sesion: 3, minutos: 90, fuente: 'slides', haeussler: '6.4–6.6',
     titulo: 'Resolución de sistemas: Gauss-Jordan, inversa y Cramer',
     subtitulo: 'Tres caminos para resolver Ax = b, cómo reconocer un sistema sin solución o con infinitas, y cuándo conviene cada método.',
     libroBase: `${GROSS} Capítulo 1, sección 1.2 (Gauss-Jordan, p. 8); capítulo 2, sección 2.4 (inversa, p. 102); capítulo 3, sección 3.4 (regla de Cramer, p. 219). ${HAE} Secciones 6.4–6.6.`,

@@ -1,0 +1,38 @@
+---
+// One paper exercise in a list: done mark, statement (two lines at most), number and level.
+import type { EjercicioT } from '@/content/schemas';
+import { retosDeEjercicio } from '@/config/retos';
+import { mathHtml } from '@/lib/math';
+import { nivel } from '@/lib/ruta';
+interface Props { e: EjercicioT }
+const { e } = Astro.props;
+---
+<li class="fila" data-ej={e.id} data-tema={e.tema} data-leccion={e.leccion} data-nivel={e.nivel} data-tipo={e.respuesta.tipo} data-empresa={e.contexto?.empresa ?? ''}>
+  <a href={`/ejercicios/${e.id}/`}>
+    <svg class="fila__o" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8" /></svg>
+    <span class="fila__t" set:html={mathHtml(e.enunciado)} />
+    <span class="fila__m ui">{e.id} · {nivel[e.nivel]}{e.propuesto && ' · Propuesto'}{retosDeEjercicio(e.id).length > 0 && ' · ◎ con reto visual'}<span data-dicho></span></span>
+  </a>
+</li>
+<script>
+  import { alCambiar } from '@/lib/avance';
+  import { leerTodo } from '@/lib/progress';
+  alCambiar(() => {
+    const p = leerTodo();
+    for (const li of document.querySelectorAll<HTMLElement>('[data-ej]')) {
+      const s = p[li.dataset.ej!]?.estado, hecho = s === 'comprobado' || s === 'resuelto-sin-pistas';
+      li.toggleAttribute('data-hecho', hecho);
+      li.querySelector('[data-dicho]')!.textContent = s === 'resuelto-sin-pistas' ? ' · hecho sin pistas' : hecho ? ' · hecho con pistas' : s === 'en-papel' ? ' · empezado' : '';
+    }
+  });
+</script>
+<style is:global>
+  .filas { list-style: none; margin: 0; padding: 0; }
+  .fila { border-bottom: 1px solid var(--rule); }
+  .fila a { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 2px var(--s3); padding: var(--s3) 0; color: var(--ink); text-decoration: none; }
+  .fila a:hover .fila__t { text-decoration: underline; }
+  .fila__o { grid-row: span 2; width: 26px; height: 26px; padding: 3px; margin-top: 2px; border-radius: 50%; border: 3px solid color-mix(in srgb, var(--c) 32%, var(--paper)); fill: none; stroke: transparent; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+  .fila[data-hecho] .fila__o { background: var(--tx); border-color: var(--tx); stroke: var(--paper); }
+  .fila__t { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; line-height: 1.5; }
+  .fila__m { font-size: 14px; color: var(--ink-2); }
+</style>

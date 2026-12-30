@@ -1,0 +1,47 @@
+---
+// The paper exercises of a tema, in the order of its sessions.
+import Base from '@/layouts/Base.astro';
+import FilaEjercicio from '@/components/ruta/FilaEjercicio.astro';
+import Siguiente from '@/components/ruta/Siguiente.astro';
+import { temas } from '@/config/course';
+import { leccionesDe, leccionHref } from '@/lessons';
+import { ejerciciosDe, ruta, siguienteDe } from '@/lib/ruta';
+import { ejercicios } from '@/lib/site';
+export function getStaticPaths() { return temas.map((t) => ({ params: { t: String(t.n) }, props: { n: t.n } })); }
+const { n } = Astro.props as { n: number };
+const tema = temas.find((t) => t.n === n)!;
+const ejs = ejerciciosDe(n, await ejercicios());
+const abiertas = ejs.filter((e) => e.respuesta.tipo === 'abierta').length;
+---
+<Base title={`Ejercicios · Tema ${n}`} description={`${ejs.length} ejercicios de papel y lápiz del Tema ${n} (${tema.titulo}), con pistas y resolución paso a paso.`}>
+  <div class="container ejt" style={`--c: var(--t${n}); --tx: var(--t${n}-text); --tint: var(--t${n}-tint)`}>
+    <div class="ejt__cab">
+      <div>
+        <h1>Ejercicios en papel</h1>
+        <p>{ejs.length} ejercicios, cada uno con tres pistas y la resolución paso a paso.{abiertas > 0 && ` ${abiertas === 1 ? 'Uno es de dibujar o demostrar y lo corriges tú' : `${abiertas} son de dibujar o demostrar y los corriges tú`} con la resolución.`}</p>
+      </div>
+      <a class="btn" href={`/imprimir/${n}/`}>Hoja para imprimir</a>
+    </div>
+    {leccionesDe(n).map((l) => {
+      const es = ejs.filter((e) => e.leccion === l.slug);
+      return es.length > 0 && (
+        <section aria-labelledby={`s-${l.slug}`}>
+          <h2 id={`s-${l.slug}`}><a href={leccionHref(l)}>Sesión {l.sesion} · {l.corto}</a></h2>
+          <ul class="filas">{es.map((e) => <FilaEjercicio e={e} />)}</ul>
+        </section>
+      );
+    })}
+    <Siguiente p={siguienteDe(await ruta(), `e:${n}`)!} />
+  </div>
+</Base>
+<style>
+  .ejt { max-width: 860px; padding-block: var(--s5) var(--s6); }
+  .ejt__cab { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s4) var(--s5); flex-wrap: wrap; }
+  .ejt__cab > div { flex: 1 1 320px; }
+  .ejt__cab h1 { margin-bottom: var(--s2); }
+  .ejt__cab p { margin: 0; color: var(--ink-2); }
+  .ejt__cab .btn { margin-top: var(--s2); }
+  .ejt h2 { margin: var(--s6) 0 var(--s1); font-size: 1.25em; }
+  .ejt h2 a { color: var(--tx); text-decoration: none; }
+  .ejt h2 a:hover { text-decoration: underline; }
+</style>

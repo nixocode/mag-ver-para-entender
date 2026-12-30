@@ -1,9 +1,8 @@
 ---
+// A session, one step at a time: its blocks, a short practice, the usual mistakes, the paper exercises and the summary.
 import Base from '@/layouts/Base.astro';
-import LessonHero from '@/components/method/LessonHero.astro';
 import Objectives from '@/components/method/Objectives.astro';
 import PreguntaDeHoy from '@/components/method/PreguntaDeHoy.astro';
-import Bloque from '@/components/method/Bloque.astro';
 import Definicion from '@/components/method/Definicion.astro';
 import EnLaPractica from '@/components/method/EnLaPractica.astro';
 import Advertencia from '@/components/method/Advertencia.astro';
@@ -17,110 +16,153 @@ import EncuentraElError from '@/components/method/EncuentraElError.tsx';
 import MapaSesion from '@/components/method/MapaSesion.astro';
 import Resumen from '@/components/method/Resumen.astro';
 import Bibliografia from '@/components/method/Bibliografia.astro';
-import ProximaParada from '@/components/method/ProximaParada.astro';
 import PropuestoBadge from '@/components/method/PropuestoBadge.astro';
 import CasioTip from '@/components/method/CasioTip.astro';
 import Viz from '@/components/viz/Viz.astro';
 import Ejercicio from '@/components/exercise/Ejercicio.tsx';
+import Paso from '@/components/leccion/Paso.astro';
+import Riel from '@/components/leccion/Riel.astro';
+import TemaGlyph from '@/components/ui/TemaGlyph.astro';
 import '@/components/method/step-reveal.css';
 import '@/components/exercise/ejercicio.css';
-import { getCollection } from 'astro:content';
 import { mathHtml } from '@/lib/math';
-import { lecciones, ejemplosDe } from '@/lessons';
+import { ejercicios } from '@/lib/site';
+import { claveSesion, enPapelDe, pasosDe, ruta, siguienteDe } from '@/lib/ruta';
+import { lecciones, leccionesDe, leccionHref } from '@/lessons';
 import type { Leccion } from '@/lessons/types';
-import { temas } from '@/config/course';
 
 export async function getStaticPaths() {
   return lecciones.map((l) => ({ params: { t: String(l.tema), leccion: l.slug }, props: { l } }));
 }
 const { l } = Astro.props as { l: Leccion };
-const todos = (await getCollection('ejercicios')).map((e) => e.data);
-const byId = new Map(todos.map((e) => [e.id, e]));
-const usados = new Set(ejemplosDe(l));
-const ejercicios = todos.filter((e) => e.leccion === l.slug && !usados.has(e.id));
-const basicos = ejercicios.filter((e) => e.nivel === 'basico' || e.nivel === 'intermedio');
-const avanzados = ejercicios.filter((e) => e.nivel === 'avanzado' || e.nivel === 'examen');
-const tema = temas.find((t) => t.n === l.tema)!;
+const banco = await ejercicios();
+const byId = new Map(banco.map((e) => [e.id, e]));
+const papel = enPapelDe(l, banco);
+const basicos = papel.filter((e) => e.nivel === 'basico' || e.nivel === 'intermedio');
+const avanzados = papel.filter((e) => e.nivel === 'avanzado' || e.nivel === 'examen');
+const pasos = pasosDe(l, banco);
+const fin = siguienteDe(await ruta(), claveSesion(l));
+const props = (id: string) => { const i = pasos.findIndex((p) => p.id === id); return { paso: pasos[i], i, total: pasos.length, ant: pasos[i - 1], sig: pasos[i + 1], fin }; };
 let nEj = 0;
 ---
-<Base title={`${l.titulo} · Tema ${l.tema}`} description={l.subtitulo}>
-  <div style={`--tema: var(--t${l.tema}); --tema-tint: var(--t${l.tema}-tint)`}>
-    <LessonHero titulo={l.titulo} subtitulo={l.subtitulo} tema={l.tema} sesion={l.sesion} propuesto={l.propuesto} />
-    <div class="container leccion">
-      <nav class="ui migas" aria-label="Ruta"><a href="/temas/">Temas</a> › <a href={`/temas/${l.tema}/`}>Tema {l.tema} · {tema.titulo}</a> › <span aria-current="page">Sesión {l.sesion}</span></nav>
-      {l.propuesto && <PropuestoBadge />}
-      <PreguntaDeHoy><span set:html={mathHtml(l.pregunta)} /></PreguntaDeHoy>
-      {l.bloques.map((b, bi) => (
-        <Bloque n={bi + 1} titulo={b.titulo} promesa={b.promesa}>
-          {b.items.map((it) => {
-            if (it.k === 'p') return <p class="narr" set:html={mathHtml(it.t)} />;
-            if (it.k === 'caja') return <Definicion etiqueta={it.etiqueta} titulo={it.titulo}>{(Array.isArray(it.t) ? it.t : [it.t]).map((t) => <p set:html={mathHtml(t)} />)}</Definicion>;
-            if (it.k === 'practica') return <EnLaPractica items={it.items} />;
-            if (it.k === 'adv') return <Advertencia><p set:html={mathHtml(it.t)} /></Advertencia>;
-            if (it.k === 'lista') return <ul class="narr">{it.items.map((t) => <li set:html={mathHtml(t)} />)}</ul>;
-            if (it.k === 'casio') return <CasioTip ruta={it.ruta} />;
-            if (it.k === 'viz') return <Viz id={it.id} tema={l.tema} />;
-            if (it.k === 'ejemplo') {
-              const e = byId.get(it.desde); nEj++;
-              if (!e) throw new Error(`Ejemplo ${it.desde} no existe en el banco`);
-              return <EjemploResuelto n={nEj} id={`ejemplo-${nEj}`} titulo={it.titulo} enunciado={e.enunciado} planteamiento={e.planteamiento} pasos={e.pasos} resultado={e.resultado} interpretacion={it.interpretacion ?? e.interpretacion} economica={it.economica ?? true} otrasVias={it.otrasVias ?? e.otrasVias} />;
-            }
-            if (it.k === 'ejemplo2') { nEj++; return <EjemploResuelto n={nEj} id={`ejemplo-${nEj}`} titulo={it.titulo} enunciado={it.enunciado} planteamiento={it.planteamiento} pasos={it.pasos} resultado={it.resultado} interpretacion={it.interpretacion} economica={it.economica ?? true} otrasVias={it.otrasVias ?? []} />; }
-            return null;
-          })}
-        </Bloque>
-      ))}
-      <section id="practica" class="seccion">
-        <PracticaAula ejercicios={l.practica} minutos={Math.max(4, l.practica.length * 3)} />
-      </section>
-      <section id="errores" class="seccion">
-        <ErroresFrecuentes items={l.errores} />
-        {l.encuentra && <EncuentraElError client:visible {...l.encuentra} />}
-      </section>
-      <section id="sintesis" class="seccion">
-        <MapaSesion items={l.mapa} />
-        <Resumen items={l.resumen} />
-      </section>
-      <section id="ejercicios" class="seccion" aria-labelledby="ej-h">
-        <h2 id="ej-h">Ejercicios en papel</h2>
-        <p class="narr">Usa las pistas de una en una. El objetivo es resolverlo con una pista como mucho.</p>
-        {ejercicios.length === 0 && <p class="ui">Los ejercicios de esta sesión están en los ejemplos resueltos. Hay más en el <a href={`/ejercicios/?tema=${l.tema}`}>banco del tema {l.tema}</a>.</p>}
-        {basicos.length > 0 && <h3>Básico–intermedio</h3>}
-        {basicos.map((e) => <div class="ej-wrap" id={`ej-${e.id}`}><Ejercicio client:visible e={e} /></div>)}
-        {avanzados.length > 0 && <h3>Intermedio–avanzado (tipo examen)</h3>}
-        {avanzados.map((e) => <div class="ej-wrap" id={`ej-${e.id}`}><Ejercicio client:visible e={e} /></div>)}
-      </section>
-      <details class="seccion mas" id="mas">
-        <summary><span class="mas__t">Más sobre esta sesión</span> <span class="mas__d ui">objetivos, caso de empresa, aplicaciones, curiosidad, debate y bibliografía</span></summary>
-        <div class="mas__body">
-          <Objectives items={l.objetivos} />
-          <p class="eyebrow">Para empezar</p>
-          <p class="narr"><strong>{l.paraEmpezar}</strong> <span set:html={mathHtml(l.introduccion)} /></p>
-          <CasoPractico {...l.caso} />
-          <AplicacionPractica items={l.aplicacion} />
-          <Curiosidad titulo={l.curiosidad.titulo}><p set:html={mathHtml(l.curiosidad.t)} /></Curiosidad>
-          {l.consolidacion && l.consolidacion.debate.length > 0 && (
-            <div>
-              <h3>Preguntas para el debate</h3>
-              <ul class="narr">{l.consolidacion.debate.map((t) => <li set:html={mathHtml(t)} />)}</ul>
-            </div>
-          )}
-          <Bibliografia libroBase={l.libroBase} />
+<Base title={`${l.titulo} · Tema ${l.tema}`} description={l.subtitulo} lectura>
+  <div style={`--tema: var(--t${l.tema}); --tema-tint: var(--t${l.tema}-tint); --c: var(--t${l.tema}); --tx: var(--t${l.tema}-text); --tint: var(--t${l.tema}-tint)`}>
+    <header class="cab">
+      <div class="container cab__fila">
+        <div>
+          <p class="cab__n ui">Tema {l.tema} · Sesión {l.sesion} de {leccionesDe(l.tema).length}</p>
+          <h1>{l.titulo}</h1>
+          <p class="cab__sub">{l.subtitulo}</p>
+          {l.propuesto && <PropuestoBadge />}
         </div>
-      </details>
-      <ProximaParada titulo={l.proxima.titulo} href={l.proxima.href} descripcion={l.proxima.descripcion} />
+        <TemaGlyph n={l.tema} vivo class="cab__glyph" />
+      </div>
+    </header>
+    <div class="container leccion" data-leccion data-sesion={`${l.tema}/${l.slug}`} data-ruta={leccionHref(l)}>
+      <Riel pasos={pasos} tema={l.tema} sesion={l.sesion} nombre={l.corto} />
+      <script is:inline>
+        // Before the first paint: close the list on phones, and wait to know which step a link asks for.
+        (function (d) { d.dataset.pasos = ''; if (!matchMedia('(min-width: 1100px)').matches) document.querySelector('[data-riel] details').open = false; if (location.hash.length > 1) d.classList.add('espera'); })(document.documentElement);
+      </script>
+      <div class="pasos">
+        {l.bloques.map((b, bi) => (
+          <Paso {...props(`bloque-${bi + 1}`)}>
+            {bi === 0 && <PreguntaDeHoy><span set:html={mathHtml(l.pregunta)} /></PreguntaDeHoy>}
+            {b.items.map((it) => {
+              if (it.k === 'p') return <p class="narr" set:html={mathHtml(it.t)} />;
+              if (it.k === 'caja') return <Definicion etiqueta={it.etiqueta} titulo={it.titulo}>{(Array.isArray(it.t) ? it.t : [it.t]).map((t) => <p set:html={mathHtml(t)} />)}</Definicion>;
+              if (it.k === 'practica') return <EnLaPractica items={it.items} />;
+              if (it.k === 'adv') return <Advertencia><p set:html={mathHtml(it.t)} /></Advertencia>;
+              if (it.k === 'lista') return <ul class="narr">{it.items.map((t) => <li set:html={mathHtml(t)} />)}</ul>;
+              if (it.k === 'casio') return <CasioTip ruta={it.ruta} />;
+              if (it.k === 'viz') return <Viz id={it.id} tema={l.tema} />;
+              if (it.k === 'ejemplo') {
+                const e = byId.get(it.desde); nEj++;
+                if (!e) throw new Error(`Ejemplo ${it.desde} no existe en el banco`);
+                return <EjemploResuelto n={nEj} id={`ejemplo-${nEj}`} titulo={it.titulo} enunciado={e.enunciado} planteamiento={e.planteamiento} pasos={e.pasos} resultado={e.resultado} interpretacion={it.interpretacion ?? e.interpretacion} economica={it.economica ?? true} otrasVias={it.otrasVias ?? e.otrasVias} />;
+              }
+              if (it.k === 'ejemplo2') { nEj++; return <EjemploResuelto n={nEj} id={`ejemplo-${nEj}`} titulo={it.titulo} enunciado={it.enunciado} planteamiento={it.planteamiento} pasos={it.pasos} resultado={it.resultado} interpretacion={it.interpretacion} economica={it.economica ?? true} otrasVias={it.otrasVias ?? []} />; }
+              return null;
+            })}
+          </Paso>
+        ))}
+        <Paso {...props('practica')}>
+          <PracticaAula ejercicios={l.practica} minutos={Math.max(4, l.practica.length * 3)} />
+        </Paso>
+        <Paso {...props('errores')}>
+          <ErroresFrecuentes items={l.errores} titulo={false} />
+          {l.encuentra && <EncuentraElError client:visible {...l.encuentra} />}
+        </Paso>
+        {papel.length > 0 && (
+          <Paso {...props('ejercicios')}>
+            <p class="narr">Usa las pistas de una en una. El objetivo es resolverlo con una pista como mucho.</p>
+            {basicos.length > 0 && avanzados.length > 0 && <h3>Básico–intermedio</h3>}
+            {basicos.map((e) => <div class="ej-wrap" id={`ej-${e.id}`}><Ejercicio client:visible e={e} /></div>)}
+            {avanzados.length > 0 && <h3>Tipo examen</h3>}
+            {avanzados.map((e) => <div class="ej-wrap" id={`ej-${e.id}`}><Ejercicio client:visible e={e} /></div>)}
+          </Paso>
+        )}
+        <Paso {...props('sintesis')}>
+          <Resumen items={l.resumen} titulo={false} />
+          <MapaSesion items={l.mapa} titulo="Fórmulas de la sesión" />
+          <details class="mas" id="mas">
+            <summary><span class="mas__t">Más sobre esta sesión</span> <span class="mas__d ui">objetivos, caso de empresa, aplicaciones, curiosidad, debate y bibliografía</span></summary>
+            <div class="mas__body">
+              <Objectives items={l.objetivos} />
+              <p class="eyebrow">Para empezar</p>
+              <p class="narr"><strong>{l.paraEmpezar}</strong> <span set:html={mathHtml(l.introduccion)} /></p>
+              <CasoPractico {...l.caso} />
+              <AplicacionPractica items={l.aplicacion} />
+              <Curiosidad titulo={l.curiosidad.titulo}><p set:html={mathHtml(l.curiosidad.t)} /></Curiosidad>
+              {l.consolidacion && l.consolidacion.debate.length > 0 && (
+                <div>
+                  <h3>Preguntas para el debate</h3>
+                  <ul class="narr">{l.consolidacion.debate.map((t) => <li set:html={mathHtml(t)} />)}</ul>
+                </div>
+              )}
+              <Bibliografia libroBase={l.libroBase} />
+            </div>
+          </details>
+        </Paso>
+      </div>
+      <script is:inline>
+        // Show only the step the address asks for (all of them if the reader chose the one-page view).
+        (function (d) {
+          var todo = false; try { todo = localStorage.getItem('mag:v1:vista') === 'todo'; } catch (e) {}
+          if (todo) d.dataset.vista = 'todo';
+          else {
+            var el = null; try { el = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
+            var ps = document.querySelectorAll('.paso'), p = (el && el.closest('.paso')) || ps[0];
+            ps.forEach(function (s) { if (s === p) s.setAttribute('data-ahora', ''); else s.setAttribute('hidden', 'until-found'); });
+          }
+          d.classList.remove('espera');
+        })(document.documentElement);
+      </script>
     </div>
   </div>
 </Base>
+<script>
+  import { iniciarPasos } from '@/lib/pasos';
+  document.querySelectorAll<HTMLElement>('[data-leccion]').forEach(iniciarPasos);
+</script>
 <style>
-  .leccion { padding-block: var(--s5) var(--s8); }
-  .migas { margin-bottom: var(--s4); color: var(--ink-2); }
+  .cab { background: linear-gradient(var(--tint), var(--paper)); padding-block: var(--s5) var(--s4); }
+  .cab__fila { display: flex; align-items: center; justify-content: space-between; gap: var(--s5); }
+  .cab__n { margin: 0 0 var(--s1); font-size: 14px; font-weight: 600; color: var(--tx); }
+  .cab h1 { margin-bottom: var(--s2); font-size: clamp(26px, 2.8vw, 38px); }
+  .cab__sub { margin: 0; color: var(--ink-2); font-style: italic; }
+  .cab :global(.cab__glyph) { flex: none; width: 160px; height: 80px; --glyph-bg: var(--tint); }
+  @media (max-width: 819px) { .cab :global(.cab__glyph), .cab__n { display: none; } .cab { padding-block: var(--s4) var(--s3); } .cab__sub { font-size: 16px; line-height: 1.45; } }
+  .leccion { padding-block: var(--s4) var(--s7); }
+  .pasos { min-width: 0; }
+  :global(.espera) .pasos { visibility: hidden; }
+  @media (min-width: 1100px) { .leccion { display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: var(--s7); align-items: start; padding-top: var(--s5); } }
+  @media (max-width: 1099px) { .pasos { padding-top: var(--s5); } }
   .narr { max-width: var(--narrative); }
-  .seccion { padding-block: var(--s6); border-top: 1px solid var(--rule); }
   .ej-wrap { margin-block: var(--s5); }
-  .ej-wrap h4 { margin-bottom: var(--s2); color: var(--ink-2); }
+  .mas { margin-top: var(--s6); border-top: 1px solid var(--rule); padding-top: var(--s4); }
   .mas > summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s2) var(--s3); min-height: 48px; list-style-position: outside; }
-  .mas__t { font-family: var(--font-serif); font-weight: 600; font-size: 1.3em; }
+  .mas__t { font-family: var(--font-serif); font-weight: 600; font-size: 1.2em; }
   .mas__d { color: var(--ink-2); font-size: 14px; }
   .mas__body { display: grid; gap: var(--s5); padding-top: var(--s4); }
 </style>
