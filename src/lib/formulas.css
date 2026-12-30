@@ -10,3 +10,4 @@
 .mt-mat--det { border-radius: 0; }
 .mt-mat > span { align-self: center; }
 .mt-p { font-size: 0.7em; line-height: 0; }
+.mt-u { white-space: nowrap; }

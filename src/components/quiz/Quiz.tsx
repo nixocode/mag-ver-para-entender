@@ -11,7 +11,7 @@ export type QuizQ = {
   id: string; tema: number; enunciado: string; respuesta: RespuestaT; diagnosticos: { valor: number | string; mensaje: string }[];
   resultado: string; leccionHref: string; leccionTitulo: string; primitiva?: boolean; examen?: boolean;
 };
-type Props = { preguntas: QuizQ[]; modo: 'examen' | 'auto'; minutos?: number; n?: number; formularioHref?: string };
+type Props = { preguntas: QuizQ[]; modo: 'examen' | 'auto'; minutos?: number; n?: number };
 const H = (s: string) => ({ __html: mathHtml(s) });
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -29,7 +29,7 @@ function sortear(pool: QuizQ[], n: number): QuizQ[] {
   return out.sort((a, b) => a.tema - b.tema);
 }
 
-export default function Quiz({ preguntas, modo, minutos, n, formularioHref }: Props) {
+export default function Quiz({ preguntas, modo, minutos, n }: Props) {
   const [fase, setFase] = useState<'inicio' | 'en-curso' | 'fin'>(modo === 'auto' ? 'en-curso' : 'inicio');
   const [qs, setQs] = useState<QuizQ[]>(modo === 'auto' ? preguntas.slice(0, n ?? 8) : []);
   const [resp, setResp] = useState<Record<string, { raws: string[]; hechas: boolean[] }>>({});
@@ -73,7 +73,6 @@ export default function Quiz({ preguntas, modo, minutos, n, formularioHref }: Pr
         <div className="quiz__bar ui" role="timer" aria-live="off">
           <span className={restante < 300 ? 'quiz__time quiz__time--low' : 'quiz__time'}>{pad(Math.floor(restante / 60))}:{pad(restante % 60)}</span>
           <button className="btn btn--ghost" onClick={() => setPausa((v) => !v)} aria-pressed={pausa}>{pausa ? 'Reanudar' : 'Pausar'}</button>
-          {formularioHref && <a className="btn btn--ghost" href={link(formularioHref)} target="_blank" rel="noopener">Formulario<span className="sr-only"> (pestaña nueva)</span></a>}
           <span className="quiz__count">{Object.values(resp).filter((v) => v.hechas.every(Boolean)).length}/{qs.length} respondidas</span>
         </div>
       ) : null}

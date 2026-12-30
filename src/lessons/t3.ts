@@ -57,7 +57,7 @@ export const t3: Leccion[] = [
       {
         titulo: 'Límites al infinito', promesa: 'Para x muy grande, solo mandan los términos dominantes.',
         items: [
-          { k: 'caja', etiqueta: 'Regla', titulo: 'Términos dominantes', t: ['Para un cociente de polinomios, $\\lim_{x\\to\\infty}$ es el límite del cociente de los términos de mayor grado.', 'Grado arriba < abajo ⇒ 0 · iguales ⇒ cociente de coeficientes · arriba > abajo ⇒ $\\pm\\infty$.'] },
+          { k: 'caja', etiqueta: 'Regla', titulo: 'Términos dominantes', t: ['Para un cociente de polinomios, $\\lim_{x\\to\\infty}$ es el límite del cociente de los términos de mayor grado.', 'Mayor grado abajo ⇒ el límite es 0.', 'Mismo grado ⇒ cociente de los coeficientes de esos términos.', 'Mayor grado arriba ⇒ $\\pm\\infty$.'] },
           { k: 'viz', id: 'terminos-dominantes' },
           { k: 'ejemplo', desde: 'E3.3', titulo: 'Tres límites al infinito', economica: false, otrasVias: [{ titulo: 'Dividir entre la mayor potencia', pasos: [{ expr: 'a) $\\dfrac{5x^2 - 3x}{2x^2 + 7} = \\dfrac{5 - 3/x}{2 + 7/x^2}$' }, { expr: '$\\to \\dfrac{5 - 0}{2 + 0} = \\dfrac{5}{2}$ ✓' }] }] },
           { k: 'ejemplo', desde: 'E3.9', titulo: 'Cuota de mercado a largo plazo' },
@@ -111,7 +111,7 @@ export const t3: Leccion[] = [
       {
         titulo: 'Las tres condiciones', promesa: 'f(a) existe, el límite existe y son iguales.',
         items: [
-          { k: 'caja', etiqueta: 'Definición', titulo: 'Continuidad en un punto', t: ['$f$ es continua en $a$ si: (1) $f(a)$ existe; (2) $\\lim_{x\\to a} f(x)$ existe; (3) $\\lim_{x\\to a} f(x) = f(a)$.'] },
+          { k: 'caja', etiqueta: 'Definición', titulo: 'Continuidad en un punto', t: ['$f$ es continua en $a$ si se cumplen las tres:', '1. $f(a)$ existe.', '2. $\\lim_{x\\to a} f(x)$ existe.', '3. $\\lim_{x\\to a} f(x) = f(a)$.'] },
           { k: 'viz', id: 'continuidad-3-condiciones' },
           { k: 'practica', items: ['Polinomios: continuos en todo $\\mathbb{R}$.', 'Racionales: continuas salvo donde se anula el denominador.', 'A trozos: revisar las uniones entre tramos.'] },
           { k: 'ejemplo', desde: 'E3.6', titulo: 'Clasificar las discontinuidades de una función racional', economica: false },

@@ -25,6 +25,7 @@ The home page is a map of the course: one line per tema with its sessions, visua
 - `src/components/respuesta/` — answering without typing symbols: number boxes, formula editor, intervals, options and the keypad for phones. Shared by the exercises, the self-tests, the mock exam, Gauss and the Exam prep games.
 - `src/games/examprep/`, `src/data/examprep.ts` — Exam prep (`/exam-prep/`): question generators, step-by-step exercises, worked solutions, pairs and cards, the game UI and the study guide. `catalogo.ts` has every game of a tema with its score to beat, and the map counts them from there.
 - `src/lib/formulas.ts` — draws the formulas written as plain text (fractions, limits, sums, matrices).
+- `src/styles/mates.css`, `src/styles/fonts/` — the exponents, subscripts and operators that the site's fonts leave out, so that x⁻⁴ looks the same on every device. `scripts/mates-font.py` makes them.
 - `src/viz/` — explorables; `t4/SecanteTangente.tsx` is the Phase 0 spike.
 - `src/content.config.ts`, `src/content/schemas.ts` — content collections.
 - `content-src/seed/ejercicios_seed.yaml` — source of the exercise bank; `src/content/ejercicios/` is generated (git-ignored).

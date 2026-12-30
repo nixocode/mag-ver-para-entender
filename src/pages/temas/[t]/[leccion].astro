@@ -64,7 +64,7 @@ let nEj = 0;
           {bi === 0 && <PreguntaDeHoy><span set:html={mathHtml(l.pregunta)} /></PreguntaDeHoy>}
           {b.items.map((it) => {
             if (it.k === 'p') return <p class="narr" set:html={mathHtml(it.t)} />;
-            if (it.k === 'caja') return <Definicion etiqueta={it.etiqueta} titulo={it.titulo}>{(Array.isArray(it.t) ? it.t : [it.t]).map((t) => <p set:html={mathHtml(t)} />)}</Definicion>;
+            if (it.k === 'caja') return <Definicion etiqueta={it.etiqueta} titulo={it.titulo} lineas={it.t} />;
             if (it.k === 'practica') return <EnLaPractica items={it.items} />;
             if (it.k === 'adv') return <Advertencia><p set:html={mathHtml(it.t)} /></Advertencia>;
             if (it.k === 'lista') return <ul class="narr">{it.items.map((t) => <li set:html={mathHtml(t)} />)}</ul>;

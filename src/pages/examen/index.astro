@@ -34,7 +34,7 @@ const pool = (await ejercicios()).map(aQuiz);
     </ol>
 
     <h2>En pantalla</h2>
-    <Quiz client:load preguntas={pool} modo="examen" minutos={60} n={10} formularioHref="/formulario/" />
+    <Quiz client:load preguntas={pool} modo="examen" minutos={60} n={10} />
   </div>
 </Base>
 <script>

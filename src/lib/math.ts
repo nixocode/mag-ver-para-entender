@@ -15,10 +15,16 @@ export function mathHtml(src: string): string {
   return out;
 }
 function render(src: string): string {
-  const parts = src.split(/(\$\$[^$]+\$\$|\$[^$]+\$)/g);
-  return parts.map((p) => {
-    if (p.startsWith('$$') && p.endsWith('$$') && p.length > 4) return katex.renderToString(p.slice(2, -2), { displayMode: true, throwOnError: false, output: 'htmlAndMathml' });
-    if (p.startsWith('$') && p.endsWith('$') && p.length > 2) return katex.renderToString(p.slice(1, -1), { throwOnError: false, output: 'htmlAndMathml' });
-    return inline(formula(p));
-  }).join('');
+  // Each $…$ leaves a private character in its place, so that **bold** can go around it.
+  const mates: string[] = [], largo: number[] = [];
+  const texto = src.replace(/\$\$([^$]+)\$\$|\$([^$]+)\$/g, (_m, bloque?: string, linea?: string) => {
+    mates.push(katex.renderToString((bloque ?? linea)!, { displayMode: bloque !== undefined, throwOnError: false, output: 'htmlAndMathml' }));
+    largo.push(bloque !== undefined ? Infinity : linea!.length);
+    return String.fromCharCode(0xe000 + mates.length - 1);
+  });
+  // A short formula stays with the bracket before it and the comma after it: "(" or "," never end up alone on a line.
+  return inline(formula(texto)).replace(/([(«]?)([\ue000-\uf8ff])([.,;:?!)»%]*)/g, (_m, a: string, c: string, z: string) => {
+    const i = c.charCodeAt(0) - 0xe000;
+    return (a || z) && largo[i] <= 32 ? `<span class="mt-u">${a}${mates[i]}${z}</span>` : a + mates[i] + z;
+  });
 }

@@ -24,7 +24,7 @@ export const t6: Leccion[] = [
         titulo: 'La integral indefinida', promesa: 'Integrar es deshacer la derivada.',
         items: [
           { k: 'caja', etiqueta: 'Definición', titulo: 'Antiderivada', t: ['$F$ es una antiderivada de $f$ si $F\' = f$. Todas las antiderivadas difieren en una constante:', '$\\int f(x)\\,dx = F(x) + C$.'] },
-          { k: 'caja', etiqueta: 'Regla', titulo: 'Integrales inmediatas', t: ['$\\int x^n dx = \\dfrac{x^{n+1}}{n+1} + C$ ($n \\neq -1$) · $\\int \\dfrac{1}{x}dx = \\ln|x| + C$', '$\\int e^x dx = e^x + C$ · $\\int k\\,f = k\\int f$ · $\\int (f \\pm g) = \\int f \\pm \\int g$'] },
+          { k: 'caja', etiqueta: 'Regla', titulo: 'Integrales inmediatas', t: ['$\\int x^n dx = \\dfrac{x^{n+1}}{n+1} + C \\;\\;{(n \\neq -1)}$', '$\\int \\dfrac{1}{x}dx = \\ln|x| + C$', '$\\int e^x dx = e^x + C$', '$\\int k\\,f = k\\int f$', '$\\int (f \\pm g) = \\int f \\pm \\int g$'] },
           { k: 'viz', id: 'familia-antiderivadas' },
           { k: 'ejemplo', desde: 'E6.1', titulo: 'Integral de un polinomio', economica: false },
           { k: 'ejemplo', desde: 'E6.2', titulo: 'Potencias, 1/x y exponencial', economica: false },
@@ -70,7 +70,7 @@ export const t6: Leccion[] = [
       {
         titulo: 'Integración por sustitución', promesa: 'Detecta la función de dentro y su derivada.',
         items: [
-          { k: 'caja', etiqueta: 'Regla', titulo: 'Sustitución', t: ['Si el integrando es $f(g(x))\\,g\'(x)$, con $u = g(x)$ y $du = g\'(x)dx$: $\\int f(g(x))g\'(x)dx = \\int f(u)\\,du$.', 'Formulario: $\\int u^n u\' dx = \\dfrac{u^{n+1}}{n+1} + C$, $\\int \\dfrac{u\'}{u}dx = \\ln|u| + C$, $\\int e^u u\' dx = e^u + C$.'] },
+          { k: 'caja', etiqueta: 'Regla', titulo: 'Sustitución', t: ['Si el integrando es $f(g(x))\\,g\'(x)$, con $u = g(x)$ y $du = g\'(x)dx$: $\\int f(g(x))g\'(x)dx = \\int f(u)\\,du$.', 'En el formulario:', '$\\int u^n u\' dx = \\dfrac{u^{n+1}}{n+1} + C$', '$\\int \\dfrac{u\'}{u}dx = \\ln|u| + C$', '$\\int e^u u\' dx = e^u + C$'] },
           { k: 'viz', id: 'sustitucion-patron' },
           { k: 'ejemplo', desde: 'E6.5', titulo: 'Sustitución con una potencia', economica: false },
           { k: 'ejemplo', desde: 'E6.6', titulo: 'Exponencial y logaritmo por sustitución', economica: false },

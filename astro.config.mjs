@@ -16,4 +16,5 @@ export default defineConfig({
     rehypePlugins: [[rehypeKatex, { output: 'htmlAndMathml' }]],
   },
   integrations: [mdx(), react()],
+  vite: { build: { assetsInlineLimit: (f) => (f.endsWith('.woff2') ? false : undefined) } }, // the small maths fonts load when a page needs them
 });

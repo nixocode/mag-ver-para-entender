@@ -2,7 +2,7 @@
 // Returns HTML with the classes of formulas.css. Everything that is not a formula is only escaped.
 export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-type Item = { s: string; html: string; m: boolean; dentro?: string }; // m: can be part of a fraction; dentro: what a bracket holds
+type Item = { s: string; html: string; m: boolean; dentro?: string; fr?: boolean }; // m: can be part of a fraction; dentro: what a bracket holds; fr: a fraction already drawn
 const PAR: Record<string, string> = { '(': ')', '[': ']', '{': '}' };
 /** Index of the bracket that closes the one at i, or −1. */
 function cierra(s: string, i: number): number {
@@ -23,7 +23,10 @@ function items(s: string): Item[] {
     const c = s[i], j = c in PAR ? cierra(s, i) : (c === '^' || c === '_' || c === '√') && s[i + 1] in PAR ? cierra(s, i + 1) : -1;
     if ((c === '^' || c === '_') && s[i + 1] === '{' && j > 0) { const t = c === '^' ? 'sup' : 'sub'; out.push({ s: s.slice(i, j + 1), html: `<${t} class="mt-p">${formula(s.slice(i + 2, j))}</${t}>`, m: true }); i = j + 1; continue; }
     if (c === '√' && j > 0) { out.push({ s: s.slice(i, j + 1), html: `<span class="mt-raiz">√<span>${formula(s.slice(i + 2, j))}</span></span>`, m: true }); i = j + 1; continue; }
-    if (c in PAR && j > 0) { const d = s.slice(i + 1, j); out.push({ s: s.slice(i, j + 1), html: esc(c) + formula(d) + esc(s[j]), m: c !== '{', dentro: d }); i = j + 1; continue; }
+    if (c in PAR && j > 0) {
+      const d = s.slice(i + 1, j), dd = dibuja(d), sola = c === '[' && dd.length === 1 && dd[0].fr; // [a/b] ÷ [c/d]: a drawn fraction needs no brackets
+      out.push({ s: s.slice(i, j + 1), html: sola ? dd[0].html : esc(c) + une(dd) + esc(s[j]), m: c !== '{', dentro: d }); i = j + 1; continue;
+    }
     const w = RE.exec(r)?.[0] ?? (c === '√' ? c : '');
     if (w) { out.push({ s: w, html: esc(w), m: !/^\p{L}{3,}$/u.test(w) || w === 'sen' || w === 'cos' }); i += w.length; continue; }
     out.push({ s: c, html: esc(c), m: false }); i++;
@@ -31,17 +34,19 @@ function items(s: string): Item[] {
   return out;
 }
 
-/** Plain numbers ("1/2", "15/27") and units ("€/mes", "km/h") stay on the line. */
-const apila = (a: string, b: string) => /[\p{L}√([]/u.test(a.replace(/^\(([\d.,/ ]+)\)$/, '$1') + b.replace(/^\(([\d.,/ ]+)\)$/, '$1')) && !/^(y\/o|km\/h|c\/u|[TSPE]\d+\/.*)$/.test(`${a}/${b}`);
-export function formula(s: string): string {
-  const it = items(s);
+/** Plain numbers ("1/2", "15/27"), "0/0", "k/0" and units ("€/mes", "km/h") stay on the line. */
+const apila = (a: string, b: string) => /[\p{L}√([]/u.test(a.replace(/^\(([\d.,/ ]+)\)$/, '$1') + b.replace(/^\(([\d.,/ ]+)\)$/, '$1')) && !/^(y\/o|km\/h|c\/u|\p{L}\/0|[TSPE]\d+\/.*)$/u.test(`${a}/${b}`);
+const une = (it: Item[]) => it.map((x) => x.html).join('');
+export const formula = (s: string): string => une(dibuja(s));
+function dibuja(s: string): Item[] {
+  const it = items(s.replace(/([)\]]) \/ (?=[([])/g, '$1/'));
   for (let k = 1; k < it.length - 1; k++) {
     if (it[k].s !== '/') continue;
     let a = k, b = k; while (a > 0 && it[a - 1].m) a--; while (b < it.length - 1 && it[b + 1].m) b++;
     if (a === k || b === k) continue;
     const N = it.slice(a, k), D = it.slice(k + 1, b + 1), txt = (x: Item[]) => x.map((y) => y.s).join(''), dib = (x: Item[]) => (x.length === 1 && x[0].dentro !== undefined ? formula(x[0].dentro) : x.map((y) => y.html).join(''));
     if (!apila(txt(N), txt(D))) continue;
-    it.splice(a, b - a + 1, { s: txt(it.slice(a, b + 1)), html: fraccion(dib(N), dib(D)), m: false }); k = a;
+    it.splice(a, b - a + 1, { s: txt(it.slice(a, b + 1)), html: fraccion(dib(N), dib(D)), m: false, fr: true }); k = a;
   }
-  return it.map((x) => x.html).join('');
+  return it;
 }

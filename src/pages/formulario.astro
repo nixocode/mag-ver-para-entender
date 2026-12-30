@@ -7,74 +7,101 @@ import { mathHtml } from '@/lib/math';
 import { derivadas, reglas, integrales, metodos } from '@/data/formulario';
 import { lecciones, leccionHref } from '@/lessons';
 const K = (s?: string) => (s ? katex.renderToString(s, { throwOnError: false, output: 'htmlAndMathml' }) : '');
-const donde = (slugs?: string[]) => (slugs ?? []).map((s) => lecciones.find((l) => l.slug === s)).filter(Boolean).map((l) => ({ h: leccionHref(l!), t: `T${l!.tema} · ${l!.titulo}` }));
+const donde = (slugs: string[] = []) => slugs.map((s) => lecciones.find((l) => l.slug === s)!).map((l) => ({ h: leccionHref(l), t: `Tema ${l.tema} · ${l.corto}` }));
 ---
 <Base title="Formulario" description="El formulario de la asignatura en su misma notación, con ejemplos y enlaces a las lecciones.">
   <div class="container form">
-    <p class="eyebrow">Notación del examen</p>
     <h1>Formulario</h1>
-    <p class="lead">Transcripción de las dos páginas del formulario de la asignatura, en su misma notación (Ln, sen, tg). Pulsa una fila para ver un ejemplo y dónde se usa. <button class="btn btn--ghost no-embed" type="button" data-print>Imprimir una copia A4</button></p>
-    <p class="ui aviso">Transcrito a partir del PDF del curso; si ves una diferencia con el original, manda una errata.</p>
+    <p class="lead">Las dos páginas del formulario de la asignatura, en su misma notación (Ln, sen, tg). Si algo no coincide con el original, vale el original.</p>
+    <div class="fb ui no-print">
+      <nav class="fb__n" aria-label="Partes del formulario"><a href="#derivadas">Derivadas</a><a href="#reglas">Reglas</a><a href="#integrales">Integrales</a><a href="#metodos">Métodos</a></nav>
+      <button class="btn btn--ghost" type="button" data-print>Imprimir</button>
+    </div>
 
-    <h2>Página 1 · Tabla de derivadas</h2>
-    <div class="tw"><table class="ft">
+    <h2 id="derivadas">Tabla de derivadas</h2>
+    <p class="movil">Debajo de cada función, la misma con f(x) dentro (regla de la cadena).</p>
+    <table class="ft ft--d">
       <thead><tr><th scope="col">Función simple</th><th scope="col">Derivada</th><th scope="col">Función compuesta (regla de la cadena)</th><th scope="col">Derivada</th></tr></thead>
       <tbody>
         {derivadas.map((d) => (
           <>
             <tr><td set:html={K(d.simple)} /><td set:html={K(d.simpleD)} /><td set:html={K(d.comp)} /><td set:html={K(d.compD)} /></tr>
-            {(d.ej || d.donde) && <tr class="ft__extra"><td colspan="4"><details><summary>Ejemplo y dónde se usa</summary>{d.ej && <p><span class="ui">Ejemplo:</span> <span set:html={K(d.ej)} /></p>}<p class="ui">{donde(d.donde).map((x, i) => <>{i ? ' · ' : ''}<a href={x.h}>{x.t}</a></>)}</p></details></td></tr>}
+            {d.ej && <tr class="ft__extra"><td colspan="4"><span class="ft__ej">Ejemplo: <span set:html={K(d.ej)} /></span><span class="ui">{donde(d.donde).map((x) => <a href={x.h}>{x.t}</a>)}</span></td></tr>}
           </>
         ))}
       </tbody>
-    </table></div>
-    <h3>Reglas de derivación</h3>
-    <ul class="reglas">{reglas.map((r) => <li><strong>{r.nombre}:</strong> <span set:html={K(r.f)} /> <span class="ui">{donde(r.donde).map((x) => <a href={x.h}>{x.t.split(' · ')[0]}</a>)}</span></li>)}</ul>
-    <details class="vis no-embed"><summary>Visual · la regla de la cadena como engranajes</summary><Viz id="cadena-engranajes" tema={4} /></details>
+    </table>
+    <h2 id="reglas">Reglas de derivación</h2>
+    <ul class="reglas">{reglas.map((r) => <li><strong>{r.nombre}</strong> <span set:html={K(r.f)} /> <span class="ui">{donde(r.donde).map((x) => <a href={x.h}>{x.t}</a>)}</span></li>)}</ul>
+    <details class="vis no-print"><summary>Visual: la regla de la cadena como engranajes</summary><Viz id="cadena-engranajes" tema={4} /></details>
 
-    <h2 class="p2">Página 2 · Tabla de integrales inmediatas</h2>
-    <div class="tw"><table class="ft">
+    <h2 class="p2" id="integrales">Tabla de integrales inmediatas</h2>
+    <p class="movil">Debajo de cada integral, la misma con una función u dentro y su derivada u′ multiplicando.</p>
+    <table class="ft ft--i">
       <thead><tr><th scope="col">Funciones simples</th><th scope="col">Funciones compuestas</th></tr></thead>
       <tbody>
         {integrales.map((d) => (
           <>
             <tr><td set:html={K(d.simple)} /><td set:html={K(d.comp)} /></tr>
-            {d.ej && <tr class="ft__extra"><td colspan="2"><details><summary>Ejemplo y dónde se usa</summary><p><span class="ui">Ejemplo:</span> <span set:html={K(d.ej)} /></p><p class="ui">{donde(d.donde).map((x, i) => <>{i ? ' · ' : ''}<a href={x.h}>{x.t}</a></>)}</p></details></td></tr>}
+            {d.ej && <tr class="ft__extra"><td colspan="2"><span class="ft__ej">Ejemplo: <span set:html={K(d.ej)} /></span><span class="ui">{donde(d.donde).map((x) => <a href={x.h}>{x.t}</a>)}</span></td></tr>}
           </>
         ))}
       </tbody>
-    </table></div>
-    <details class="vis no-embed"><summary>Visual · reconocer el patrón ∫ f(u)·u′ dx</summary><Viz id="sustitucion-patron" tema={6} /></details>
-    <h3>Métodos</h3>
-    <dl class="metodos">{metodos.map((m) => <><dt set:html={mathHtml(m.nombre)} /><dd>{m.t.map((x) => <p set:html={mathHtml(x)} />)}{m.donde && <p class="ui">{donde(m.donde).map((x) => <a href={x.h}>{x.t}</a>)}</p>}</dd></>)}</dl>
+    </table>
+    <details class="vis no-print"><summary>Visual: reconocer el patrón ∫ f(u)·u′ dx</summary><Viz id="sustitucion-patron" tema={6} /></details>
+    <h2 id="metodos">Métodos de integración</h2>
+    <dl class="metodos">{metodos.map((m) => <><dt set:html={mathHtml(m.nombre)} /><dd>{m.t.map((x) => <p set:html={mathHtml(x)} />)}{m.donde?.length ? <p class="ui">{donde(m.donde).map((x) => <a href={x.h}>{x.t}</a>)}</p> : null}</dd></>)}</dl>
   </div>
 </Base>
-<script is:inline>
-  if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed');
-  document.querySelector('[data-print]')?.addEventListener('click', function () { document.querySelectorAll('.ft details').forEach(function (d) { d.open = false; }); window.print(); });
+<script>
+  document.querySelector('[data-print]')!.addEventListener('click', () => window.print());
 </script>
 <style>
   .form { padding-block: var(--s6); }
   .lead { max-width: 70ch; }
-  .aviso { color: var(--ink-2); font-size: 13px; }
-  .tw { overflow-x: auto; }
-  .ft { border-collapse: collapse; width: 100%; min-width: 640px; }
-  .ft th, .ft td { border: 1px solid var(--rule); padding: var(--s2) var(--s3); text-align: left; vertical-align: middle; }
-  .ft thead th { background: var(--paper-2); font-size: 14px; }
-  .ft__extra td { border-top: 0; padding-block: 0; background: var(--paper-2); }
-  .ft__extra summary { font-size: 13px; color: var(--accent-text); cursor: pointer; min-height: 32px; display: flex; align-items: center; }
-  .reglas { padding-left: 1.2em; }
-  .reglas li { margin-bottom: var(--s2); }
-  .reglas .ui a { margin-left: var(--s2); font-size: 13px; }
+  .form h2 { margin-top: var(--s6); scroll-margin-top: calc(var(--pegado) + var(--s3)); }
+  .fb { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s4); }
+  .fb__n { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); }
+  .fb__n a { display: inline-flex; align-items: center; min-height: 44px; }
+  .movil { display: none; color: var(--ink-2); }
+  .ft { border-collapse: collapse; width: 100%; }
+  .ft th, .ft td { padding: var(--s3) var(--s4) var(--s3) 0; text-align: left; vertical-align: middle; }
+  .ft th { font: 600 14px var(--font-sans); color: var(--ink-2); padding-block: var(--s2); }
+  .ft tbody tr:not(.ft__extra) td { border-top: 1px solid var(--rule); }
+  .ft tbody tr:last-child td { border-bottom: 1px solid var(--rule); }
+  .ft .ft__extra td { padding-top: 0; color: var(--ink-2); }
+  .ft__ej { margin-right: var(--s4); font-size: 0.94em; }
+  .ft__extra a, .reglas .ui a, .metodos .ui a { margin-right: var(--s4); font-size: 13px; white-space: nowrap; }
+  .reglas { list-style: none; padding: 0; margin: 0; }
+  .reglas li { display: grid; grid-template-columns: 13em minmax(0, 1fr) auto; align-items: center; gap: var(--s1) var(--s4); padding-block: var(--s2); border-top: 1px solid var(--rule); }
+  .reglas li:last-child { border-bottom: 1px solid var(--rule); }
+  .reglas strong { font: 600 15px var(--font-sans); }
   .vis summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+  .metodos { margin: 0; }
   .metodos dt { font-weight: 600; margin-top: var(--s4); }
-  .metodos dd { margin-left: 0; }
+  .metodos dd { margin-left: 0; overflow-x: auto; }
   .metodos dd p { margin: var(--s1) 0; }
-  .metodos .ui a { margin-right: var(--s3); font-size: 13px; }
-  :global(html.embed .site-header), :global(html.embed .site-footer), :global(html.embed .skip-link), :global(html.embed) .no-embed { display: none !important; }
+  @media screen and (max-width: 700px) { /* a formula under the other: nothing to push sideways */
+    .movil { display: block; }
+    .fb__n { width: 100%; justify-content: space-between; }
+    .ft thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .ft, .ft tbody { display: block; }
+    .ft tr { display: grid; align-items: center; border-top: 1px solid var(--rule); padding-block: var(--s2); }
+    .ft--d tr { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+    .ft tr.ft__extra { display: block; border-top: 0; padding-top: 0; }
+    .ft tbody tr:not(.ft__extra) td, .ft tbody tr:last-child td { border: 0; }
+    .ft td { padding: var(--s1) 0; overflow-x: auto; overflow-y: hidden; }
+    .ft td:empty { display: none; }
+    .ft__extra .ui { display: block; }
+    .reglas li { grid-template-columns: minmax(0, 1fr) auto; }
+    .reglas li > span:not(.ui) { grid-row: 2; grid-column: 1 / -1; overflow-x: auto; overflow-y: hidden; }
+    .reglas .ui a { margin-right: 0; }
+  }
   @media print {
-    .ft__extra, .vis, .no-embed, .aviso { display: none !important; }
+    .ft__extra, .no-print, .reglas .ui, .metodos .ui { display: none !important; }
     .p2 { break-before: page; }
-    .ft { min-width: 0; font-size: 11pt; }
+    .ft { font-size: 11pt; }
+    .ft th, .ft td { padding-block: 3px; }
+    .reglas li { padding-block: 2px; }
   }
 </style>

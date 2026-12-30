@@ -97,7 +97,7 @@ export const t7: Leccion[] = [
         titulo: 'Matriz hessiana y prueba D', promesa: 'El criterio que clasifica cada punto crítico.',
         items: [
           { k: 'caja', etiqueta: 'Definición', titulo: 'Segundas derivadas y hessiana', t: ['$f_{xx}$ es derivar dos veces en $x$, $f_{yy}$ dos veces en $y$, y la mixta $f_{xy}$ primero en $x$ y luego en $y$. Para las funciones del curso, $f_{xy} = f_{yx}$.', 'La **matriz hessiana** las reúne: $H = \\begin{pmatrix} f_{xx} & f_{xy} \\\\ f_{xy} & f_{yy} \\end{pmatrix}$, y su determinante es $D = f_{xx}f_{yy} - f_{xy}^2$.'] },
-          { k: 'caja', etiqueta: 'Regla', titulo: 'Prueba de la segunda derivada (dos variables)', t: ['En un punto crítico $(a, b)$:', '$D > 0$ y $f_{xx} < 0$ ⇒ máximo relativo · $D > 0$ y $f_{xx} > 0$ ⇒ mínimo relativo · $D < 0$ ⇒ punto silla · $D = 0$ ⇒ no concluye.'] },
+          { k: 'caja', etiqueta: 'Regla', titulo: 'Prueba de la segunda derivada (dos variables)', t: ['En un punto crítico $(a, b)$:', '$D > 0$ y $f_{xx} < 0$ ⇒ máximo relativo.', '$D > 0$ y $f_{xx} > 0$ ⇒ mínimo relativo.', '$D < 0$ ⇒ punto silla.', '$D = 0$ ⇒ no concluye.'] },
           { k: 'adv', t: '$D = 0$ no significa «no hay extremo»: significa «esta prueba no decide» (como $f\'\'(a) = 0$ en el Tema 5).' },
           { k: 'viz', id: 'clasificador-puntos-criticos' },
         ],
@@ -173,7 +173,7 @@ export const t7: Leccion[] = [
       {
         titulo: '(Opcional) Recta de regresión', promesa: 'Minimizar la suma de cuadrados.',
         items: [
-          { k: 'caja', etiqueta: 'Regla', titulo: 'Mínimos cuadrados', t: ['$b = \\dfrac{n\\sum xy - \\sum x \\sum y}{n\\sum x^2 - (\\sum x)^2}$, $a = \\bar y - b\\bar x$.'] },
+          { k: 'caja', etiqueta: 'Regla', titulo: 'Mínimos cuadrados', t: ['$b = \\dfrac{n\\sum xy - \\sum x \\sum y}{n\\sum x^2 - (\\sum x)^2}$', '$a = \\bar y - b\\bar x$'] },
           { k: 'ejemplo2', titulo: 'Recta de regresión', enunciado: 'Ajusta $y = a + bx$ a los datos $(1, 3), (2, 5), (3, 6), (4, 8), (5, 9)$ y prevé $y$ para $x = 6$.', pasos: [{ expr: '$\\sum x = 15$, $\\sum y = 31$, $\\sum xy = 108$, $\\sum x^2 = 55$' }, { expr: '$b = \\dfrac{5 \\cdot 108 - 15 \\cdot 31}{5 \\cdot 55 - 15^2} = \\dfrac{540 - 465}{275 - 225} = \\dfrac{75}{50} = 1.5$' }, { expr: '$a = \\bar y - b\\,\\bar x = \\tfrac{31}{5} - 1.5 \\cdot \\tfrac{15}{5} = 6.2 - 4.5 = 1.7$' }, { expr: '$y(6) = 1.7 + 1.5 \\cdot 6 = 10.7$' }], resultado: '$y = 1.7 + 1.5x$; para $x = 6$, $y = 10.7$', economica: false, verify: ['T7.EJ11p', 'T7.EJ11a', 'T7.EJ11b', 'T7.EJ11c'] },
         ],
       },

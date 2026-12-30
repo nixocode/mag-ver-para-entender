@@ -16,7 +16,7 @@ export const t1: Leccion[] = [
       {
         titulo: 'Exponentes y radicales', promesa: 'Las leyes que convierten raíces en potencias.',
         items: [
-          { k: 'caja', etiqueta: 'Propiedad', titulo: 'Leyes de los exponentes', t: ['$a^m a^n = a^{m+n}$ · $\\dfrac{a^m}{a^n} = a^{m-n}$ · $(a^m)^n = a^{mn}$', '$a^{-n} = \\dfrac{1}{a^n}$ · $a^{1/n} = \\sqrt[n]{a}$ · $a^{m/n} = \\sqrt[n]{a^m}$'] },
+          { k: 'caja', etiqueta: 'Propiedad', titulo: 'Leyes de los exponentes', t: ['$a^m a^n = a^{m+n}$', '$\\dfrac{a^m}{a^n} = a^{m-n}$', '$(a^m)^n = a^{mn}$', '$a^{-n} = \\dfrac{1}{a^n}$', '$a^{1/n} = \\sqrt[n]{a}$', '$a^{m/n} = \\sqrt[n]{a^m}$'] },
           { k: 'viz', id: 'leyes-exponentes' },
           { k: 'ejemplo', desde: 'E1.1', titulo: 'Simplificar con exponentes negativos', economica: false },
           { k: 'ejemplo', desde: 'E1.2', titulo: 'Simplificar radicales', economica: false },
@@ -95,7 +95,7 @@ export const t1: Leccion[] = [
       {
         titulo: 'Valor absoluto y sumatoria', promesa: 'Distancias y sumas abreviadas.',
         items: [
-          { k: 'caja', etiqueta: 'Definición', titulo: 'Valor absoluto', t: ['$|x|$ es la distancia de $x$ a 0.', '$|x - a| \\leq d \\iff a - d \\leq x \\leq a + d$ · $|x - a| > d \\iff x < a - d$ o $x > a + d$.'] },
+          { k: 'caja', etiqueta: 'Definición', titulo: 'Valor absoluto', t: ['$|x|$ es la distancia de $x$ a 0.', '$|x - a| \\leq d \\iff {a - d} \\leq x \\leq {a + d}$', '$|x - a| > d \\iff x < {a - d} \\;\\text{ o }\\; x > {a + d}$'] },
           { k: 'viz', id: 'valor-absoluto-distancia' },
           { k: 'ejemplo', desde: 'E1.9', titulo: 'Tolerancias con valor absoluto' },
           { k: 'ejemplo', desde: 'E1.10', titulo: 'Notación de sumatoria', economica: false },

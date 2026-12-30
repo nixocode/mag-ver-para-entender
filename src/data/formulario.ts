@@ -27,7 +27,7 @@ export const reglas: { nombre: string; f: string; donde: string[] }[] = [
 export const integrales: Fila[] = [
   { simple: '\\int dx = x + C', donde: INT },
   { simple: '\\int k\\,dx = kx + C', donde: INT },
-  { simple: '\\int x^n dx = \\dfrac{x^{n+1}}{n + 1} + C\;(n \\neq -1)', comp: "\\int u^n u'\\,dx = \\dfrac{u^{n+1}}{n + 1} + C\;(n \\neq -1)", ej: '\\int 2x(x^2 + 3)^5 dx = \\dfrac{(x^2 + 3)^6}{6} + C', donde: INT, verify: 'FORM.I1' },
+  { simple: '\\int x^n dx = \\dfrac{x^{n+1}}{n + 1} + C\\;\\;(n \\neq -1)', comp: "\\int u^n u'\\,dx = \\dfrac{u^{n+1}}{n + 1} + C\\;\\;(n \\neq -1)", ej: '\\int 2x(x^2 + 3)^5 dx = \\dfrac{(x^2 + 3)^6}{6} + C', donde: INT, verify: 'FORM.I1' },
   { simple: '\\int \\dfrac{1}{x}\\,dx = \\ln|x| + C', comp: "\\int \\dfrac{u'}{u}\\,dx = \\ln|u| + C", ej: '\\int \\dfrac{2x}{x^2 + 1}\\,dx = \\ln(x^2 + 1) + C', donde: INT, verify: 'FORM.I2' },
   { simple: '\\int e^x dx = e^x + C', comp: "\\int e^u u'\\,dx = e^u + C", ej: '\\int e^{5x} dx = \\dfrac{e^{5x}}{5} + C', donde: INT, verify: 'FORM.I3' },
   { simple: '\\int a^x dx = \\dfrac{a^x}{\\ln a} + C', comp: "\\int a^u u'\\,dx = \\dfrac{a^u}{\\ln a} + C", donde: INT },
