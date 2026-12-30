@@ -21,7 +21,7 @@ const sistema: PlotConfig = {
   readouts: (p) => { const D = num(p, 'a1') * num(p, 'b2') - num(p, 'a2') * num(p, 'b1'); return [{ k: 'det A', v: fmt(D), accent: true }]; },
   lectura: (p) => {
     const a1 = num(p, 'a1'), b1 = num(p, 'b1'), c1 = num(p, 'c1'), a2 = num(p, 'a2'), b2 = num(p, 'b2'), c2 = num(p, 'c2'); const D = a1 * b2 - a2 * b1;
-    if (D !== 0) return `det A = ${D} ≠ 0: las rectas se cortan en un único punto (${nice((c1 * b2 - c2 * b1) / D)}, ${nice((a1 * c2 - a2 * c1) / D)}). Sistema compatible determinado.`;
+    if (D !== 0) return `det A = ${fmt(D)} ≠ 0: las rectas se cortan en un único punto (${nice((c1 * b2 - c2 * b1) / D)}, ${nice((a1 * c2 - a2 * c1) / D)}). Sistema compatible determinado.`;
     const coinc = a1 * c2 - a2 * c1 === 0 && b1 * c2 - b2 * c1 === 0;
     return coinc ? 'det A = 0 y las ecuaciones son proporcionales: es la misma recta, infinitas soluciones (compatible indeterminado).' : 'det A = 0 pero los términos independientes no son proporcionales: rectas paralelas, sin solución (incompatible).';
   },
@@ -39,7 +39,7 @@ const det: PlotConfig = {
     { t: 'seg', seg: (p) => [0, 0, num(p, 'b'), num(p, 'd')], cls: 'deriv', arrow: true },
   ] }],
   readouts: (p) => { const D = num(p, 'a') * num(p, 'd') - num(p, 'b') * num(p, 'c'); return [{ k: 'det = ad − bc', v: fmt(D), accent: true }, { k: 'área', v: fmt(Math.abs(D)) }]; },
-  lectura: (p) => { const D = num(p, 'a') * num(p, 'd') - num(p, 'b') * num(p, 'c'); return `A = [[${fmt(num(p, 'a'))}, ${fmt(num(p, 'b'))}], [${fmt(num(p, 'c'))}, ${fmt(num(p, 'd'))}]]: det = ${fmt(D)}. ${D === 0 ? 'Los vectores están alineados: el paralelogramo se aplasta, área 0, la matriz no tiene inversa.' : `El área es ${fmt(Math.abs(D))}; el signo ${D > 0 ? 'positivo indica orientación conservada' : 'negativo indica que la orientación se invierte'}.`}`; },
+  lectura: (p) => { const D = num(p, 'a') * num(p, 'd') - num(p, 'b') * num(p, 'c'); return `A = [[${fmt(num(p, 'a'))}, ${fmt(num(p, 'b'))}], [${fmt(num(p, 'c'))}, ${fmt(num(p, 'd'))}]], det(A) = ${fmt(D)}. ${D === 0 ? 'Los vectores están alineados: el paralelogramo se aplasta, área 0, la matriz no tiene inversa.' : `El área es ${fmt(Math.abs(D))}; el signo ${D > 0 ? 'positivo indica orientación conservada' : 'negativo indica que la orientación se invierte'}.`}`; },
 };
 
 export const configs: Record<string, PlotConfig> = { 'sistema-2x2-rectas': sistema, 'determinante-area': det };

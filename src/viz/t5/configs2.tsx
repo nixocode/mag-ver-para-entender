@@ -10,9 +10,9 @@ const lote: PlotConfig = {
   params: [{ key: 'q', label: 'tamaño del pedido q', min: 100, max: 1500, step: 10, init: 300 }],
   handles: [{ x: 'q', yOf: (p) => Ct(num(p, 'q')), panel: 1, label: 'Tamaño de pedido q' }],
   panels: [
-    { title: (p) => `Inventario a lo largo del año (${fmt(3600 / num(p, 'q'), 1)} pedidos)`, x: [0, 1], y: [0, 1600], height: 180, xLabel: 'año', layers: [
-      { t: 'curve', f: (t, p) => { const q = num(p, 'q'); const T = q / 3600; return q * (1 - (t % T) / T); }, cls: 'tema' },
-      { t: 'hline', y: (p) => num(p, 'q') / 2, label: () => 'stock medio q/2' },
+    { title: (p) => `Inventario en el año: ${fmt(3600 / num(p, 'q'), 1)} pedidos, stock medio q/2 = ${fmt(num(p, 'q') / 2)}`, x: [0, 1], y: [0, 1600], height: 180, xLabel: 'año', layers: [
+      { t: 'curve', f: (t, p) => { const q = num(p, 'q'); const T = q / 3600; return q * (1 - (t % T) / T); }, cls: 'tema', une: true },
+      { t: 'hline', y: (p) => num(p, 'q') / 2 },
     ] },
     { title: 'Costes anuales (€)', x: [0, 1500], y: [0, 1600], xLabel: 'q', layers: [
       { t: 'curve', f: (q) => (50 * 3600) / q, cls: 'deriv', from: () => 50 }, { t: 'curve', f: (q) => q / 2, cls: 'aux' },
@@ -32,7 +32,7 @@ const laffer: PlotConfig = {
   handles: [{ x: 't', yOf: (p) => { const t = num(p, 't') / 100; return 100 * t * (1 - t) ** 0.8; }, label: 'Tipo impositivo' }],
   panels: [{ title: 'Recaudación (esquema ilustrativo, no un dato real)', x: [0, 100], y: [0, 40], xLabel: 't (%)', layers: [
     { t: 'curve', f: (x) => { const t = x / 100; return 100 * t * (1 - t) ** 0.8; } },
-    { t: 'point', at: () => [0, 0], label: () => '0 %' }, { t: 'point', at: () => [100, 0], label: () => '100 %' },
+    { t: 'point', at: () => [0, 0] }, { t: 'point', at: () => [100, 0] },
   ] }],
   lectura: (p) => `Con un tipo del ${fmt(num(p, 't'))} %, el esquema da una recaudación relativa de ${fmt(100 * (num(p, 't') / 100) * (1 - num(p, 't') / 100) ** 0.8, 1)}. Como R(0) = R(100) = 0 y la curva es continua, tiene un máximo interior (teorema de los valores extremos). Dónde está ese t* en la realidad es una cuestión empírica, no matemática.`,
 };
