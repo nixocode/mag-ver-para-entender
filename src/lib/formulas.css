@@ -3,9 +3,10 @@
 .mt-fr .mt-fr { margin-block: 0; }
 .mt-fr > span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 0.25em 2px; }
 .mt-fr > span:last-child { padding: 2px 0.25em 0; }
-.mt-raiz { position: relative; display: inline-block; padding-left: 0.72em; margin-left: 0.06em; line-height: 1.25; }
-.mt-raiz::before { content: ""; position: absolute; inset: 0 auto 1px 0; width: 0.74em; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 24' preserveAspectRatio='none'%3E%3Cpath d='M.6 13.6 3 12l5 10.4L14.9.8' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
-.mt-raiz > span:last-child { display: block; border-top: 1.5px solid currentColor; padding: 1px 0.12em 0; }
+.mt-raiz { position: relative; display: inline-block; padding-left: 0.6em; line-height: 1.25; white-space: nowrap; }
+.mt-raiz > svg { position: absolute; left: 0; top: 0; width: 0.6em; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.5px; stroke-linejoin: round; stroke-linecap: round; }
+.mt-raiz > svg path { vector-effect: non-scaling-stroke; }
+.mt-raiz > span:last-child { display: inline-block; min-width: 0.5em; border-top: 1.5px solid currentColor; padding: 0.08em 0.12em 0 0.08em; }
 .mt-suma { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1; margin-right: 0.2em; }
 .mt-suma > span { font-size: 0.55em; }
 .mt-suma > .mt-suma__s { font-size: 1.5em; line-height: 1.05; }

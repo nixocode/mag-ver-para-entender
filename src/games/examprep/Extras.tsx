@@ -4,7 +4,7 @@ import { Teclado } from '@/components/respuesta/Teclado';
 import { CALMA, ERRORES, extras, ORDENES, SEGUNDOS, TABLEROS, type Ficha } from './catalogo';
 import { deTema, type JuegoEP, type Pregunta } from './gen';
 import { corrige, valoresDe } from './huecos';
-import Marco from './Marco';
+import Marco, { type Tras } from './Marco';
 import { Mates } from './Mates';
 import { baraja, tablero, temaAlAzar } from './parejas';
 import { guiados, type Guiado } from './pasos';
@@ -46,13 +46,13 @@ function Paso({ g, i, hechas, avisa, sigue }: { g: Guiado; i: number; hechas: bo
     </form>
   );
 }
-function PasoAPaso({ id, otra }: { id: string; otra: () => void }) {
+function PasoAPaso({ id, otra, tras }: { id: string; otra: () => void; tras: Tras }) {
   const [g] = useState(() => guiados.find((x) => x.id === id)!.gen(R)), [i, setI] = useState(0), [h, setH] = useState<boolean[]>([]), [nuevo, setNuevo] = useState(false);
   const bien = h.filter(Boolean).length, pct = Math.round((100 * bien) / g.pasos.length);
   const sigue = () => { if (i + 1 === g.pasos.length) setNuevo(anota(`paso:${id}`, pct)); setI(i + 1); };
   if (i < g.pasos.length) return <Paso key={i} g={g} i={i} hechas={h} avisa={(ok) => setH((a) => [...a, ok])} sigue={sigue} />;
   return (
-    <Fin n={bien} total={g.pasos.length} nuevo={nuevo} otra={[{ txt: 'Otro con números nuevos', fn: otra }]}>
+    <Fin n={bien} total={g.pasos.length} nuevo={nuevo} otra={[...(tras && pct >= 80 ? [tras] : []), { txt: 'Otro con números nuevos', fn: otra }, ...(tras && pct < 80 ? [tras] : [])]}>
       <p>{bien === g.pasos.length ? 'Todos los pasos a la primera.' : 'Pasos a la primera. Esta es la resolución entera:'}</p>
       <ol className="ep-pasos">{g.pasos.map((x, k) => <li key={k} className={h[k] ? '' : 'ep-pasos__mal'}><span className="ep-pasos__q"><Mates s={x.que} /></span> <span className="ep-pasos__l"><Mates s={'linea' in x ? x.linea : x.opciones[x.ok]} /></span></li>)}</ol>
     </Fin>
@@ -145,19 +145,19 @@ function Parejas({ t, otra }: P) {
 // ── 60 segundos ─────────────────────────────────────────────────────────────────────
 type Duda = { j: JuegoEP; q: Pregunta; k: number };
 function duda(t: number): Duda { for (;;) { const j = pick(R, t ? deTema(t) : deTema(temaAlAzar(R))), q = j.gen(R); if (!q.texto) return { j, q, k: R() < 0.5 ? q.ok : pick(R, q.opciones.map((_, i) => i).filter((i) => i !== q.ok)) }; } }
-function Crono({ t, reloj, otra }: P & { reloj: boolean }) {
+function Crono({ t, reloj, otra, tras }: P & { reloj: boolean; tras: Tras }) {
   const [d, setD] = useState(() => duda(t)), [h, setH] = useState<boolean[]>([]), [ult, setUlt] = useState<{ ok: boolean; d: Duda } | null>(null), [quedan, setQuedan] = useState(SEGUNDOS), [nuevo, setNuevo] = useState(false), [fin, setFin] = useState(false);
   const bien = h.filter(Boolean).length, neto = Math.max(0, 2 * bien - h.length), netoRef = useRef(0); netoRef.current = neto;
   useEffect(() => {
-    if (!reloj) return; const t0 = performance.now();
+    if (!reloj || h.length === 0) return; const t0 = performance.now();
     const x = setInterval(() => { const q = Math.max(0, SEGUNDOS - Math.floor((performance.now() - t0) / 1000)); setQuedan(q); if (q === 0) { clearInterval(x); setNuevo(anota(`crono:${t}`, netoRef.current)); setFin(true); } }, 250);
     return () => clearInterval(x);
-  }, []);
+  }, [h.length > 0]); // the clock starts with the first answer
   const parado = !reloj && ult !== null;
   const di = (si: boolean) => { if (fin || parado) return; const ok = si === (d.k === d.q.ok); setH([...h, ok]); setUlt({ ok, d }); if (reloj) setD(duda(t)); };
   const sigue = () => { if (h.length === CALMA) { setFin(true); return; } setUlt(null); setD(duda(t)); };
   const tecla = (e: KeyboardEvent) => { if (e.key === 'ArrowLeft') di(true); if (e.key === 'ArrowRight') di(false); };
-  if (fin) return <Fin n={reloj ? neto : bien} total={reloj ? undefined : CALMA} nuevo={nuevo} otra={[{ txt: 'Jugar otra vez', fn: otra }]}><p>{reloj ? `${bien} aciertos y ${h.length - bien} fallos en ${SEGUNDOS} segundos.` : 'Aciertos.'}</p></Fin>;
+  if (fin) return <Fin n={reloj ? neto : bien} total={reloj ? undefined : CALMA} nuevo={nuevo} otra={[{ txt: 'Jugar otra vez', fn: otra }, ...(tras ? [tras] : [])]}><p>{reloj ? `${bien} aciertos y ${h.length - bien} fallos en ${SEGUNDOS} segundos.` : 'Aciertos.'}</p></Fin>;
   return (
     <div className="ep-form" onKeyDown={tecla}>
       <Cuerpo clave={reloj ? 0 : h.length - (ult ? 1 : 0)}>
@@ -167,6 +167,7 @@ function Crono({ t, reloj, otra }: P & { reloj: boolean }) {
           <Texto s={d.q.enunciado} /><p className="ep-q__p"><Mates s={d.q.pregunta} /></p>
           <p className="ep-q__r"><span className="ui">¿Está bien esta respuesta?</span><Mates s={d.q.opciones[d.k]} /></p>
         </div>
+        {reloj && h.length === 0 && <p className="ep-regla">El reloj empieza con tu primera respuesta.</p>}
         <div aria-live="polite">{ult && (parado ? <Aviso ok={ult.ok} titulo={ult.ok ? 'Acierto' : 'Fallo'}><p className="ep-fb__s">{d.k === d.q.ok ? 'La respuesta estaba bien.' : <>Lo correcto era <strong><Mates s={d.q.opciones[d.q.ok]} /></strong></>}</p><ol className="ep-fb__p">{d.q.pasos.map((p, k) => <li key={k}><Mates s={p} /></li>)}</ol></Aviso>
           : <p className={`ep-ult ${ult.ok ? 'ep-ult--ok' : 'ep-ult--ko'}`}>{ult.ok ? '✓ Acierto' : <>✗ <Mates s={ult.d.q.enunciado.replace('\n', ' ; ')} /> → <strong><Mates s={ult.d.q.opciones[ult.d.q.ok]} /></strong></>}</p>)}</div>
       </Cuerpo>
@@ -198,6 +199,6 @@ function Tarjetas({ t, otra }: P) {
 /** The launcher and window of the games that take a whole tema (`t`), or all of them (`t = 0`). */
 export default function Extras({ t, nivel = 3 }: { t: number; nivel?: 2 | 3 | 4 }) {
   const fs = useMemo(() => extras(t), [t]);
-  const juega = (f: Ficha, modo: string, otra: () => void) => f.tipo === 'paso' ? <PasoAPaso id={modo} otra={otra} /> : f.tipo === 'error' ? <Errores t={t} otra={otra} /> : f.tipo === 'orden' ? <Orden t={t} otra={otra} /> : f.tipo === 'parejas' ? <Parejas t={t} otra={otra} /> : f.tipo === 'crono' ? <Crono t={t} reloj={modo === 'jugar'} otra={otra} /> : <Tarjetas t={t} otra={otra} />;
-  return <>{fs.map((f) => <Marco key={f.ancla} id={f.ancla} titulo={f.titulo} resumen={f.resumen} nivel={nivel} modos={f.modos}>{(m, otra) => juega(f, m, otra)}</Marco>)}</>;
+  const juega = (f: Ficha, modo: string, otra: () => void, tras: Tras) => f.tipo === 'paso' ? <PasoAPaso id={modo} otra={otra} tras={tras} /> : f.tipo === 'error' ? <Errores t={t} otra={otra} /> : f.tipo === 'orden' ? <Orden t={t} otra={otra} /> : f.tipo === 'parejas' ? <Parejas t={t} otra={otra} /> : f.tipo === 'crono' ? <Crono t={t} reloj={modo === 'jugar'} otra={otra} tras={tras} /> : <Tarjetas t={t} otra={otra} />;
+  return <>{fs.map((f) => <Marco key={f.ancla} id={f.ancla} titulo={f.titulo} resumen={f.resumen} nivel={nivel} modos={f.modos}>{(m, otra, tras) => juega(f, m, otra, tras)}</Marco>)}</>;
 }

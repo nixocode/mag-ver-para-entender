@@ -6,6 +6,7 @@ import { escritura, juegosEP, partida, seEscribe, type Escritura } from '../../s
 import { valoresDe } from '../../src/games/examprep/huecos';
 import { guiados } from '../../src/games/examprep/pasos';
 import { mazo } from '../../src/games/examprep/tarjetas';
+import { juegos } from '../../src/config/juegos';
 
 const K = 'mag:v1:examprep:juegos';
 // The whole page in one piece, so any game can be opened. One part at a time is tested in ruta.spec.ts.
@@ -142,6 +143,7 @@ test('right or wrong: the clock ends the game and saves the score; without it th
   await page.clock.install();
   await page.goto('/exam-prep/3/');
   let d = await abre(page, 'crono', /^60 segundos/);
+  await page.clock.runFor(5_000); await expect(d.getByRole('timer')).toHaveText('60 s'); // it waits for the first answer
   for (let k = 0; k < 6; k++) await d.getByRole('button', { name: k % 2 ? /Bien/ : /Mal/ }).click();
   await expect(d.locator('.ep-ult')).toBeVisible();
   await page.clock.runFor(61_000);
@@ -193,12 +195,47 @@ test('a link can open a game directly', async ({ page }) => {
   await expect(juego(page, 'reglas').getByRole('dialog')).toBeVisible();
 });
 
-test('the games page lists every game and its links work', async ({ page, request }) => {
+test('the games page lists every game, a card opens its game, and its best score shows on the card', async ({ page, request }) => {
   await page.goto('/juegos/');
-  const hs = await page.locator('.jg-temas a').evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
-  expect(hs.length).toBe(8 + juegosEP.length + 8 * 6);
+  const cartas = page.locator('.jc > a'), hs = await cartas.evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
+  expect(hs.length).toBe(juegosEP.length + juegos.flatMap((j) => j.temas).length + 8 * 6 + 6);
   const paginas = new Map<string, string>();
   for (const h of hs) { const [p, id] = h.split('#'); if (!paginas.has(p)) paginas.set(p, await (await request.get(p)).text()); if (id) expect(paginas.get(p)!.includes(`id="${id}"`), h).toBe(true); }
+  await expect(page.locator('.jc__f:empty, .jc > a > span:first-child:empty')).toHaveCount(0); // every card has its example, its drawing or its icon
+  const carta = (tema: string, t: string) => page.locator(tema).getByRole('link', { name: new RegExp(`^${t}`) });
+
+  await page.evaluate(([k]) => localStorage.setItem(k, JSON.stringify({ potencia: 8, 'reglas:e': 5, 'paso:marginal': 100, 'crono:4': 3 })), [K]);
+  await page.reload();
+  await expect(carta('#tema-4', 'Regla de la potencia')).toHaveAccessibleName(/Dominado/);
+  await expect(carta('#tema-4', 'Producto, cociente y cadena')).toContainText('5/8');
+  await expect(carta('#tema-4', '¿Bien o mal?')).toContainText('3 pts');
+  await expect(carta('#tema-4', 'Recta tangente').locator('[data-marca]')).toBeEmpty();
+
+  // It opens in the first way of playing that is not mastered: writing, because choosing is
+  await carta('#tema-4', 'Regla de la potencia').click();
+  await expect(juego(page, 'potencia').getByRole('dialog').locator('.cas__i').first()).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.goBack();
+  await expect(page).toHaveURL(/\/juegos\/$/);
+  await carta('#mezcla', 'Caza el error').click();
+  await expect(juego(page, 'error-mezcla').getByRole('dialog').locator('.ep-linea').first()).toBeVisible();
+});
+
+test('at the end of a game the next step is offered: writing after choosing, and the next exercise', async ({ page }) => {
+  await page.goto('/exam-prep/4/');
+  let d = await abre(page, 'potencia', /^Elegir/);
+  for (let k = 0; k < 8; k++) { await page.keyboard.press('1'); await page.keyboard.press('Enter'); }
+  await d.getByRole('button', { name: 'Ahora, escribiendo' }).click();
+  await expect(d.locator('.cas__i').first()).toBeFocused();
+  await page.keyboard.press('Escape');
+
+  const [a, b] = guiados.filter((x) => x.tema === 4), x = a.gen(rng(11));
+  d = await abre(page, 'paso', new RegExp(`^${a.titulo}`), 11);
+  for (const p of x.pasos) { if ('linea' in p) { await casillas(d, p.linea); await d.getByRole('button', { name: 'Comprobar' }).click(); } else await d.locator('.ep-pasos__ya .ep-op').nth(p.ok).click(); await d.getByRole('button', { name: /Siguiente paso|Ver resultado/ }).click(); }
+  await expect(d.getByRole('button', { name: `Siguiente: ${b.titulo}` })).toHaveClass(/btn--primary/);
+  await d.getByRole('button', { name: `Siguiente: ${b.titulo}` }).click();
+  await expect(d.getByRole('heading', { level: 2 })).toHaveText(b.titulo);
+  await expect(d.locator('.ep-celda--ok')).toHaveCount(0);
 });
 
 test.describe('on a phone', () => {

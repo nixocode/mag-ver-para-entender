@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { unido } from '@/lib/formulas';
 import '@/lib/formulas.css';
+import { SignoRaiz } from '@/lib/SignoRaiz';
 import { resuelta } from './huecos';
 
 /** Draws the small maths markup of the Exam prep texts as real elements (no HTML strings):
@@ -30,7 +31,7 @@ function nodos(s: string, c: Ctx): ReactNode[] {
     } else if (s.startsWith('**', i)) {
       const j = s.indexOf('**', i + 2); push(<strong key={k++}>{nodos(s.slice(i + 2, j), c)}</strong>); i = j + 2;
     } else if (s.startsWith('√(', i)) {
-      const j = cierre(s, i + 2, '(', ')'); push(<span key={k++} className="mt-raiz"><span className="sr-only">√</span><span>{nodos(s.slice(i + 2, j), c)}</span></span>); i = j + 1;
+      const j = cierre(s, i + 2, '(', ')'); push(<span key={k++} className="mt-raiz"><SignoRaiz /><span>{nodos(s.slice(i + 2, j), c)}</span></span>); i = j + 1;
     } else if (s[i] === '§') {
       const j = s.indexOf('§', i + 1), [de, a] = s.slice(i + 1, j).split(';');
       push(<span key={k++} className="mt-suma"><span aria-hidden="true">{a}</span><span className="mt-suma__s"><span aria-hidden="true">Σ</span><span className="sr-only">{`suma desde ${de} hasta ${a} de `}</span></span><span aria-hidden="true">{de}</span></span>); i = j + 1;

@@ -183,7 +183,7 @@ test.describe('Exam prep of a tema in parts', () => {
     await page.goto('/exam-prep/');
     await expect(page.locator('.temas > li a')).toHaveText(nombres.map((n) => new RegExp(`${n}$`)));
     await page.goto('/juegos/');
-    await expect(page.locator('.jg-temas h3')).toHaveText(nombres.map((n) => new RegExp(`${n}$`)));
+    await expect(page.locator('.jg-temas h2')).toHaveText([...nombres.map((n) => new RegExp(`${n}$`)), 'Todos los temas mezclados']);
   });
 });
 

@@ -3,6 +3,9 @@
 export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 type Item = { s: string; html: string; m: boolean; dentro?: string; fr?: boolean }; // m: can be part of a fraction; dentro: what a bracket holds; fr: a fraction already drawn
+/** The root sign: a drawing that grows with what is under it, and the character for screen readers and for copying. */
+export const TRAZO_RAIZ = 'M.7 14.500 3 13l3.200 9.700L12 .8';
+const raiz = (dentro: string) => `<span class="mt-raiz"><svg viewBox="0 0 12 24" preserveAspectRatio="none" aria-hidden="true"><path d="${TRAZO_RAIZ}"/></svg><span class="sr-only">√</span><span>${dentro}</span></span>`;
 const PAR: Record<string, string> = { '(': ')', '[': ']', '{': '}' };
 /** Index of the bracket that closes the one at i, or −1. */
 function cierra(s: string, i: number): number {
@@ -10,7 +13,6 @@ function cierra(s: string, i: number): number {
   return -1;
 }
 const fraccion = (a: string, b: string) => `<span class="mt-fr"><span>${a}</span><span class="sr-only"> / </span><span>${b}</span></span>`;
-const raiz = (h: string) => `<span class="mt-raiz"><span class="sr-only">√</span><span>${h}</span></span>`;
 const matriz = (filas: string[][]) => `<span class="mt-mat" role="img" aria-label="matriz: ${esc(filas.map((f) => f.join(', ')).join('; '))}" style="grid-template-columns:repeat(${filas[0].length},auto)">${filas.flat().map((v) => `<span>${esc(v)}</span>`).join('')}</span>`;
 
 function items(s: string): Item[] {

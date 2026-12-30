@@ -1,0 +1,40 @@
+---
+// A game on /juegos/: what one of its questions looks like, its name, and the best score (written by the script of the page).
+import Dibujo from './Dibujo.astro';
+import { Mates } from '@/games/examprep/Mates';
+interface Props { href: string; titulo: string; muestra?: string; dibujo?: string; icono?: string; modos?: string; cada?: boolean; mejor?: string }
+const { href, titulo, muestra, dibujo, icono, modos, cada = false, mejor } = Astro.props;
+---
+<li class:list={['jc', { 'jc--tema': icono }]}>
+  <a href={href} data-modos={modos} data-cada={cada ? '' : undefined} data-mejor={mejor}>
+    <span class:list={['jc__v', { cuadricula: !icono }]} aria-hidden="true">
+      {muestra && <span class="jc__f"><Mates s={muestra} /></span>}
+      {dibujo && <Dibujo id={dibujo} />}
+      {icono && <svg class="jc__i" viewBox="0 0 32 32"><path d={icono} /></svg>}
+    </span>
+    <span class="jc__t">{titulo}</span>
+    <span class="jc__m ui" data-marca></span>
+  </a>
+</li>
+<style>
+  .jc { display: grid; min-width: 0; }
+  a { position: relative; display: grid; grid-template-rows: auto 1fr; overflow: hidden; border: 1px solid var(--rule); border-radius: var(--radius-m); background: var(--paper); box-shadow: var(--shadow-1); color: var(--ink); text-decoration: none; transition: transform 150ms var(--ease), border-color 150ms, box-shadow 150ms; }
+  a:hover { transform: translateY(-2px); border-color: var(--tx); box-shadow: var(--shadow-2); }
+  .jc__v { display: grid; place-items: center; min-width: 0; height: 104px; padding: 0 var(--s2); border-bottom: 1px solid var(--rule); }
+  .jc__f { font-size: 21px; line-height: 1.5; text-align: center; }
+  .jc__f :global(.mt-linea) { display: block; }
+  .jc__f :global(sup), .jc__f :global(sub) { font-size: 0.68em; line-height: 0; }
+  .jc__v :global(svg) { max-height: 84px; }
+  .jc__t { padding: var(--s2) var(--s3) var(--s3); font: 600 16px/1.3 var(--font-sans); }
+  a:hover .jc__t { color: var(--tx); }
+  .jc__m { position: absolute; top: 6px; right: 6px; min-width: 24px; padding: 3px 7px; border-radius: 999px; background: var(--paper-2); color: var(--ink-2); font-size: 13px; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums; }
+  .jc__m:empty { display: none; }
+  .jc__m:global(.ok) { background: var(--tx); color: var(--paper); font-weight: 600; }
+  /* The games of a whole tema: smaller, with an icon */
+  .jc--tema a { box-shadow: none; }
+  .jc--tema .jc__v { place-items: center start; height: auto; padding: var(--s3) var(--s3) 0; border: 0; }
+  .jc--tema .jc__t { padding-top: var(--s1); font-size: 15px; font-weight: 500; }
+  .jc__i { width: 34px; height: 34px; fill: none; stroke: var(--tx); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  @media (max-width: 560px) { .jc__v { height: 92px; } .jc__f { font-size: 18px; } .jc__t { font-size: 15px; } .jc--tema .jc__v { padding-inline: 10px; } .jc--tema .jc__t { padding-inline: 10px; font-size: 14px; } }
+  @media (prefers-reduced-motion: reduce) { a { transition: none; } a:hover { transform: none; } }
+</style>

@@ -49,7 +49,7 @@ test('seed exercise E5.6: full hint flow, diagnostic and correct answer', async 
   await expect(ex.getByText('✓ ¡Correcto!')).toBeVisible();
   await ex.getByRole('button', { name: 'Ver resolución paso a paso' }).click();
   await ex.getByRole('button', { name: 'Mostrar todo' }).click();
-  await expect(ex.getByText(/A = 150·100 = 15 000 m²/)).toBeVisible();
+  await expect(ex.getByText(/A\s=\s150·100 =\s15 000 m²/)).toBeVisible();
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('mag:v1:progress') || '{}')['E5.6']);
   expect(saved).toMatchObject({ estado: 'comprobado', pistasUsadas: 3, intentos: 2 });
 });
@@ -220,5 +220,5 @@ test('games: a full game ends with a score and saves the record', async ({ page 
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('mag:v1:juegos') ?? '{}').extremo ?? 0);
   expect(saved).toBe(n);
   await page.goto('/juegos/');
-  if (n > 0) await expect(page.locator('[data-mejor="extremo"]')).toContainText(`Récord ${n}`);
+  if (n > 0) await expect(page.locator('[data-mejor="extremo"]').first()).toContainText(`Récord ${n}`);
 });

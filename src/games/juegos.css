@@ -56,16 +56,9 @@
 @media (prefers-reduced-motion: reduce) { .jg-op, .jg-barra span { transition: none; } .jg-op:hover:not(:disabled) { transform: none; } }
 
 /* Index and game pages */
-.jg-idx, .jg-pag { max-width: 960px; padding-block: var(--s6); }
+.jg-idx, .jg-pag { padding-block: var(--s6); }
 .jg-pag { max-width: 760px; }
 .jg-idx__intro, .jg-pag__r { max-width: 60ch; color: var(--ink-2); }
-.jg-idx__lista { list-style: none; padding: 0; margin: var(--s5) 0 0; display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
-.jg-card__a { display: grid; gap: var(--s2); align-content: start; height: 100%; padding: var(--s4); border: 1px solid var(--rule); border-radius: var(--radius-l); background: var(--paper); box-shadow: var(--shadow-1); color: var(--ink); text-decoration: none; transition: transform 200ms var(--ease), box-shadow 200ms var(--ease); }
-.jg-card__a:hover { transform: translateY(-3px); box-shadow: var(--shadow-2); }
-.jg-card__ic { width: 40px; height: 40px; fill: none; stroke: var(--accent, currentColor); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.jg-card__t { font-family: var(--font-serif); font-weight: 600; font-size: 1.15em; line-height: 1.25; }
-.jg-card__r { color: var(--ink-2); font-size: 0.95em; }
-.jg-card__m { font-size: 13px; color: var(--ink-2); margin-top: auto; }
 .jg-como { margin: var(--s4) 0; padding: var(--s3) var(--s4); border: 1px solid var(--rule); border-radius: var(--radius-m); background: var(--paper); }
 .jg-como summary { cursor: pointer; font-weight: 600; }
 .jg-como p { margin: var(--s2) 0 0; }
@@ -74,5 +67,4 @@
 .jg-otros { margin-top: var(--s6); border-top: 1px solid var(--rule); padding-top: var(--s4); }
 .jg-otros h2 { font-size: 1rem; margin: 0 0 var(--s2); }
 .jg-otros ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); }
-@media (prefers-reduced-motion: reduce) { .jg-card__a { transition: none; } .jg-card__a:hover { transform: none; } }
 .jg-ronda > button, .jg-ronda > .jg-mat { justify-self: start; }

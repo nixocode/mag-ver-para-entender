@@ -5,7 +5,7 @@ import { link } from '@/lib/link';
 import { modosQuiz } from './catalogo';
 import { escritura, juegosEP, partida, type Escritura, type Ronda } from './gen';
 import { corrige, mismoIntervalo, valoresDe } from './huecos';
-import Marco from './Marco';
+import Marco, { type Tras } from './Marco';
 import { Mates } from './Mates';
 import { Aviso, Celdas, Cuerpo, Fin, Pie, Sigue, Texto, useCasillas } from './piezas';
 import { anota } from './progreso';
@@ -77,7 +77,7 @@ function Escribe({ r, varios, cab, ultima, marca, sigue, e }: Lado & { e: Escrit
   );
 }
 
-function Partida({ id, escribir }: { id: string; escribir: boolean }) {
+function Partida({ id, escribir, tras }: { id: string; escribir: boolean; tras: Tras }) {
   const varios = id === 'mezcla' || id === 'diagnostico', clave = escribir ? `${id}:e` : id;
   const [e, setE] = useState(() => ({ rondas: partida(id, Math.random, escribir), i: 0, repaso: false, n: 0 })), [ac, setAc] = useState<boolean[]>([]), [nuevo, setNuevo] = useState(false);
   const bien = ac.filter(Boolean).length, r = e.rondas[e.i], esc = useMemo(() => (r && escribir ? escritura(r) : null), [r]);
@@ -92,7 +92,7 @@ function Partida({ id, escribir }: { id: string; escribir: boolean }) {
   }
   const fallos = e.rondas.filter((_, k) => ac[k] === false);
   return (
-    <Fin n={bien} total={e.rondas.length} nuevo={nuevo} otra={[...(fallos.length ? [{ txt: 'Repetir los fallos', fn: () => empezar(fallos, true) }] : []), { txt: 'Jugar otra vez', fn: () => empezar() }]}>
+    <Fin n={bien} total={e.rondas.length} nuevo={nuevo} otra={[...(fallos.length ? [{ txt: 'Repetir los fallos', fn: () => empezar(fallos, true) }] : []), ...(tras ? [tras] : []), { txt: 'Jugar otra vez', fn: () => empezar() }]}>
       {fallos.length === 0 ? <p>Sin fallos.</p> : (
         <>
           <p>{id === 'diagnostico' ? 'Empieza por estos bloques:' : 'Lo que has fallado:'}</p>
@@ -107,5 +107,5 @@ function Partida({ id, escribir }: { id: string; escribir: boolean }) {
     `id` is a game id, or "mezcla" (one question per tema) or "diagnostico" (one per Tema 1 block). */
 export default function Juego({ id, titulo, resumen, nivel = 3 }: { id: string; titulo?: string; resumen?: string; nivel?: 2 | 3 | 4 }) {
   const j = juegosEP.find((x) => x.id === id);
-  return <Marco id={id} titulo={titulo ?? j?.titulo ?? ''} ventana={j?.titulo ?? titulo} resumen={resumen ?? j?.resumen ?? ''} nivel={nivel} modos={modosQuiz(id)}>{(m) => <Partida id={id} escribir={m === 'escribir'} />}</Marco>;
+  return <Marco id={id} titulo={titulo ?? j?.titulo ?? ''} ventana={j?.titulo ?? titulo} resumen={resumen ?? j?.resumen ?? ''} nivel={nivel} modos={modosQuiz(id)}>{(m, _otra, tras) => <Partida id={id} escribir={m === 'escribir'} tras={id === 'diagnostico' ? undefined : tras} />}</Marco>;
 }
