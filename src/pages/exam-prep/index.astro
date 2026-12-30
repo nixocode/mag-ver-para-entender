@@ -3,19 +3,17 @@
 import Base from '@/layouts/Base.astro';
 import { course, temas } from '@/config/course';
 import { dias, rutina } from '@/data/examprep';
-import { juegosEP } from '@/games/examprep/gen';
 import Juego from '@/games/examprep/Juego';
 import Extras from '@/games/examprep/Extras';
-import { extras, meta, metas } from '@/games/examprep/catalogo';
+import { meta, metas } from '@/games/examprep/catalogo';
 import '@/games/examprep/examprep.css';
-const total = juegosEP.length + temas.reduce((n, t) => n + extras(t.n).length, 0);
 ---
-<Base title="Exam prep" description={`Plan día a día hasta el examen final de MAG, con ${total} juegos para practicar los 8 temas.`}>
+<Base title="Exam prep" description="Plan día a día hasta el examen final de MAG, con juegos para practicar los 8 temas.">
   <div class="container ep">
     <header class="cab">
       <p class="eyebrow">{course.examenFinal.etiqueta}</p>
       <h1>Exam prep</h1>
-      <p class="lead">Plan hasta el examen, lo esencial de cada tema y {total} juegos con números nuevos en cada partida. Eliges la respuesta o escribes solo los números: los símbolos ya están puestos.</p>
+      <p class="lead">Plan hasta el examen, lo esencial de cada tema y juegos con números nuevos en cada partida. Eliges la respuesta o escribes solo los números: los símbolos ya están puestos.</p>
       <p class="hoy" data-hoy hidden><strong>Hoy</strong> <span data-hoy-t></span> <a data-hoy-a hidden>Ir <span aria-hidden="true">→</span></a></p>
     </header>
 

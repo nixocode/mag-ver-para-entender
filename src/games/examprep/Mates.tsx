@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { unido } from '@/lib/formulas';
 import '@/lib/formulas.css';
 import { resuelta } from './huecos';
 
@@ -8,9 +9,6 @@ export function Mates({ s, hueco }: { s: string; hueco?: Hueco }) {
   const c: Ctx = { hueco, n: 0 }, ls = (hueco ? s : resuelta(s)).split('\n');
   return <>{ls.length === 1 ? nodos(ls[0], c) : ls.map((l, i) => <span key={i} className="mt-linea">{nodos(l, c)}</span>)}</>;
 }
-/** Where a line must not break: inside an interval, between f′ and (x), before € and %, after an operator ("3x −" and then "5" reads as +5), and around the = of "x = 5". */
-export const unido = (t: string) => t.replace(/([([][^()[\]\s]{1,12}), ([^()[\]\s]{1,12}[)\]])/g, '$1,\u00a0$2').replace(/′\(/g, '′\u2060(').replace(/ (?=[€%])/g, '\u00a0')
-  .replace(/ ([+−·=<>≤≥≈≠]) (?=\S)/g, ' $1\u00a0').replace(/((?:^|[\s(])[a-zA-Zλ][₀-₉]?(?:′*\u2060?\([^()\s]{1,6}\))?) ([=<>≤≥]\u00a0)/g, '$1\u00a0$2').replace(/^ (=\u00a0−?[\d.,]*\d(?![^\s.,;:?)]))/, '\u00a0$1');
 export type Hueco = (i: number, signo: boolean) => ReactNode;
 type Ctx = { hueco?: Hueco; n: number };
 
@@ -32,7 +30,7 @@ function nodos(s: string, c: Ctx): ReactNode[] {
     } else if (s.startsWith('**', i)) {
       const j = s.indexOf('**', i + 2); push(<strong key={k++}>{nodos(s.slice(i + 2, j), c)}</strong>); i = j + 2;
     } else if (s.startsWith('√(', i)) {
-      const j = cierre(s, i + 2, '(', ')'); push(<span key={k++} className="mt-raiz">√<span>{nodos(s.slice(i + 2, j), c)}</span></span>); i = j + 1;
+      const j = cierre(s, i + 2, '(', ')'); push(<span key={k++} className="mt-raiz"><span className="sr-only">√</span><span>{nodos(s.slice(i + 2, j), c)}</span></span>); i = j + 1;
     } else if (s[i] === '§') {
       const j = s.indexOf('§', i + 1), [de, a] = s.slice(i + 1, j).split(';');
       push(<span key={k++} className="mt-suma"><span aria-hidden="true">{a}</span><span className="mt-suma__s"><span aria-hidden="true">Σ</span><span className="sr-only">{`suma desde ${de} hasta ${a} de `}</span></span><span aria-hidden="true">{de}</span></span>); i = j + 1;

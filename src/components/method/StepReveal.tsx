@@ -3,7 +3,7 @@ import { mathHtml } from '@/lib/math';
 
 export type Paso = { expr: string; why?: string };
 
-/** Step-by-step resolution in the teacher's monospace format. "Siguiente paso" / "Mostrar todo"; ←/→ on the list. */
+/** Step-by-step resolution. "Siguiente paso" / "Mostrar todo"; ←/→ on the list. */
 export default function StepReveal({ pasos, inicial = 1, titulo = 'Resolución paso a paso' }: { pasos: Paso[]; inicial?: number; titulo?: string }) {
   const [n, setN] = useState(Math.min(inicial, pasos.length));
   const [open, setOpen] = useState<Record<number, boolean>>({});
@@ -29,7 +29,7 @@ export default function StepReveal({ pasos, inicial = 1, titulo = 'Resolución p
               <span className="step-reveal__expr" dangerouslySetInnerHTML={{ __html: mathHtml(p.expr) }} />
               {p.why && (
                 <>
-                  <button type="button" className="step-reveal__why-btn" aria-expanded={!!open[i]} onClick={() => setOpen((o) => ({ ...o, [i]: !o[i] }))}>¿Por qué?</button>
+                  {'\u2002'}<button type="button" className="step-reveal__why-btn" aria-expanded={!!open[i]} onClick={() => setOpen((o) => ({ ...o, [i]: !o[i] }))}>¿Por qué?</button>
                   {open[i] && <p className="step-reveal__why" dangerouslySetInnerHTML={{ __html: mathHtml(p.why) }} />}
                 </>
               )}

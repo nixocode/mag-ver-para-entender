@@ -23,7 +23,7 @@ export const t4: Leccion[] = [
       {
         titulo: 'De la secante a la tangente', promesa: 'Acercar Q a P hasta que la secante se convierte en tangente.',
         items: [
-          { k: 'p', t: 'Para $f(x) = x^2$ y $P = (1, 1)$, la secante que pasa por $Q = (x_Q, x_Q^2)$ tiene pendiente $(x_Q^2 - 1)/(x_Q - 1) = x_Q + 1$. Con $x_Q = 2.5, 2, 1.5, 1.25, 1.1, 1.01$ las pendientes son $3.5, 3, 2.5, 2.25, 2.1, 2.01$: se acercan a 2.' },
+          { k: 'p', t: 'Para $f(x) = x^2$ y $P = (1, 1)$, la secante que pasa por $Q = (x_Q, x_Q^2)$ tiene pendiente $\\dfrac{x_Q^2 - 1}{x_Q - 1} = x_Q + 1$. Con $x_Q = 2.5, 2, 1.5, 1.25, 1.1, 1.01$ las pendientes son $3.5, 3, 2.5, 2.25, 2.1, 2.01$: se acercan a 2.' },
           { k: 'viz', id: 'secante-tangente' },
           { k: 'caja', etiqueta: 'Definición', titulo: 'La derivada', t: ['$f\'(x) = \\lim_{h \\to 0} \\dfrac{f(x + h) - f(x)}{h}$, si el límite existe.', 'La recta tangente en $(a, f(a))$ es $y - f(a) = f\'(a)(x - a)$.'] },
           { k: 'ejemplo', desde: 'E3.10', titulo: 'La derivada por definición', economica: false, interpretacion: 'El resultado no contiene $h$: si queda una $h$, el límite no se ha terminado.' },
@@ -182,7 +182,7 @@ export const t4: Leccion[] = [
         items: [
           { k: 'caja', etiqueta: 'Regla', titulo: 'De la potencia', t: '$\\dfrac{d}{dx}\\left[u^n\\right] = n\\,u^{n-1}\\,\\dfrac{du}{dx}$, para cualquier $n$ real.' },
           { k: 'ejemplo', desde: 'E4.6', titulo: 'Potencia de una expresión', economica: false },
-          { k: 'ejemplo2', titulo: 'Regla de la potencia en vez de la regla del cociente', enunciado: 'Deriva $y = \\dfrac{1}{x^2 + 2}$.', planteamiento: 'Reescribe como potencia: $y = (x^2 + 2)^{-1}$.', pasos: [{ expr: '$y = (x^2 + 2)^{-1}$', why: 'Una fracción con numerador constante es una potencia negativa.' }, { expr: '$y\' = -1 \\cdot (x^2 + 2)^{-2} \\cdot 2x$' }, { expr: '$y\' = \\dfrac{-2x}{(x^2 + 2)^2}$' }], resultado: '$y\' = -2x/(x^2 + 2)^2$', economica: false, interpretacion: 'Con la regla del cociente sale lo mismo, $(0 \\cdot (x^2+2) - 1 \\cdot 2x)/(x^2+2)^2$, pero con más pasos y más riesgo de error de signo.', otrasVias: [{ titulo: 'Regla del cociente', pasos: [{ expr: '$y\' = \\dfrac{0 \\cdot (x^2 + 2) - 1 \\cdot 2x}{(x^2 + 2)^2}$' }, { expr: '$= \\dfrac{-2x}{(x^2 + 2)^2}$ ✓' }] }], verify: ['L4.3.e1'] },
+          { k: 'ejemplo2', titulo: 'Regla de la potencia en vez de la regla del cociente', enunciado: 'Deriva $y = \\dfrac{1}{x^2 + 2}$.', planteamiento: 'Reescribe como potencia: $y = (x^2 + 2)^{-1}$.', pasos: [{ expr: '$y = (x^2 + 2)^{-1}$', why: 'Una fracción con numerador constante es una potencia negativa.' }, { expr: '$y\' = -1 \\cdot (x^2 + 2)^{-2} \\cdot 2x$' }, { expr: '$y\' = \\dfrac{-2x}{(x^2 + 2)^2}$' }], resultado: '$y\' = -2x/(x^2 + 2)^2$', economica: false, interpretacion: 'Con la regla del cociente sale lo mismo, $\\dfrac{0 \\cdot (x^2+2) - 1 \\cdot 2x}{(x^2+2)^2}$, pero con más pasos y más riesgo de error de signo.', otrasVias: [{ titulo: 'Regla del cociente', pasos: [{ expr: '$y\' = \\dfrac{0 \\cdot (x^2 + 2) - 1 \\cdot 2x}{(x^2 + 2)^2}$' }, { expr: '$= \\dfrac{-2x}{(x^2 + 2)^2}$ ✓' }] }], verify: ['L4.3.e1'] },
         ],
       },
     ],

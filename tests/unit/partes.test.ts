@@ -10,9 +10,8 @@ import { simulacros } from '@/data/repaso';
 import { puntosDe } from '@/components/examprep/Autocorreccion';
 import { nombres } from '@/components/respuesta/Partes';
 import { conValores, leeNumero, resuelta, valoresDe } from '@/games/examprep/huecos';
-import { unido } from '@/games/examprep/Mates';
 import { comprobar, equivalentes, juzga, parseNumero } from '@/lib/check';
-import { formula } from '@/lib/formulas';
+import { formula, unido } from '@/lib/formulas';
 import { mathHtml } from '@/lib/math';
 
 const seed = (YAML.parse(readFileSync('content-src/seed/ejercicios_seed.yaml', 'utf8')) as unknown[]).map((e) => Ejercicio.parse(expand(e as never)));
@@ -108,10 +107,10 @@ describe('marking', () => {
 });
 
 describe('formulas in plain text', () => {
-  const t = (s: string) => formula(s).replace(/<span class="sr-only">.*?<\/span>/g, '');
+  const t = (s: string) => formula(s).replace(/<span class="sr-only">.*?<\/span>/g, '').replace(/\u00a0/g, ' ');
   it('fractions lose the brackets that only held them together', () => {
     expect(t('(x² − 1)/(x + 2)')).toBe('<span class="mt-fr"><span>x² − 1</span><span>x + 2</span></span>');
-    expect(t('y = 3x/2 + 1')).toBe('y = <span class="mt-fr"><span>3x</span><span>2</span></span> + 1');
+    expect(t('y = 3x/2 + 1')).toBe('<span class="mt-u">y = <span class="mt-fr"><span>3x</span><span>2</span></span> + 1</span>');
   });
   it('plain numbers, units and words stay on the line', () => { for (const s of ['1/2', '15/27 €', '20 €/mes', '90 km/h', 'y/o', '(pp. 47/58)']) expect(t(s), s).toBe(s); });
   it('exponents, subscripts, limits, sums and matrices', () => {

@@ -11,7 +11,7 @@ export function GET() {
     '',
     '## Datos',
     '- [Banco de ejercicios en JSON](/api/ejercicios.json): enunciado, pistas, pasos y respuesta de cada ejercicio.',
-    '- [Formulario](/formulario/): tabla de derivadas e integrales en la notación del examen.',
+    '- [Formulario](/formulario/): tabla de derivadas e integrales en la notación de la asignatura.',
     '- [Exam prep](/exam-prep/): plan día a día hasta el examen, fórmulas y juegos de preguntas por tema.',
     '- [Método](/metodo/): procedimientos de clase paso a paso.',
     '',

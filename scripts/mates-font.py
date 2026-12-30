@@ -1,5 +1,5 @@
 """Small fonts with the maths characters that the latin subsets of the site leave out: exponents, subscripts, operators.
-Usage: python mates.py <folder with serif.ttf, sans.ttf, mono.ttf, mono-600.ttf> <out folder>
+Usage: python mates-font.py <folder with serif.ttf, sans.ttf, mono.ttf, mono-600.ttf, mono-Medium.ttf, mono-Bold.ttf> <out folder>
 Sources (SIL Open Font License 1.1): github.com/google/fonts, ofl/sourceserif4, ofl/ibmplexsans and ofl/ibmplexmono.
 The missing exponents (minus, plus, n, x...) are the same letters of each font, scaled like its own exponents."""
 import sys

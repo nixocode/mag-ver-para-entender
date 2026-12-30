@@ -2,11 +2,10 @@
 import Base from '@/layouts/Base.astro';
 import Viz from '@/components/viz/Viz.astro';
 import '@/viz/core/explorable.css';
-import katex from 'katex';
 import { mathHtml } from '@/lib/math';
 import { derivadas, reglas, integrales, metodos } from '@/data/formulario';
 import { lecciones, leccionHref } from '@/lessons';
-const K = (s?: string) => (s ? katex.renderToString(s, { throwOnError: false, output: 'htmlAndMathml' }) : '');
+const K = (s?: string) => (s ? mathHtml(`$${s}$`) : '');
 const donde = (slugs: string[] = []) => slugs.map((s) => lecciones.find((l) => l.slug === s)!).map((l) => ({ h: leccionHref(l), t: `Tema ${l.tema} · ${l.corto}` }));
 ---
 <Base title="Formulario" description="El formulario de la asignatura en su misma notación, con ejemplos y enlaces a las lecciones.">
@@ -71,7 +70,8 @@ const donde = (slugs: string[] = []) => slugs.map((s) => lecciones.find((l) => l
   .ft tbody tr:last-child td { border-bottom: 1px solid var(--rule); }
   .ft .ft__extra td { padding-top: 0; color: var(--ink-2); }
   .ft__ej { margin-right: var(--s4); font-size: 0.94em; }
-  .ft__extra a, .reglas .ui a, .metodos .ui a { margin-right: var(--s4); font-size: 13px; white-space: nowrap; }
+  .ft__extra .ui, .reglas .ui, .metodos .ui { display: inline-flex; flex-wrap: wrap; gap: 0 var(--s4); }
+  .ft__extra a, .reglas .ui a, .metodos .ui a { font-size: 13px; white-space: nowrap; }
   .reglas { list-style: none; padding: 0; margin: 0; }
   .reglas li { display: grid; grid-template-columns: 13em minmax(0, 1fr) auto; align-items: center; gap: var(--s1) var(--s4); padding-block: var(--s2); border-top: 1px solid var(--rule); }
   .reglas li:last-child { border-bottom: 1px solid var(--rule); }
@@ -92,10 +92,9 @@ const donde = (slugs: string[] = []) => slugs.map((s) => lecciones.find((l) => l
     .ft tbody tr:not(.ft__extra) td, .ft tbody tr:last-child td { border: 0; }
     .ft td { padding: var(--s1) 0; overflow-x: auto; overflow-y: hidden; }
     .ft td:empty { display: none; }
-    .ft__extra .ui { display: block; }
+    .ft__extra .ui { display: flex; }
     .reglas li { grid-template-columns: minmax(0, 1fr) auto; }
     .reglas li > span:not(.ui) { grid-row: 2; grid-column: 1 / -1; overflow-x: auto; overflow-y: hidden; }
-    .reglas .ui a { margin-right: 0; }
   }
   @media print {
     .ft__extra, .no-print, .reglas .ui, .metodos .ui { display: none !important; }

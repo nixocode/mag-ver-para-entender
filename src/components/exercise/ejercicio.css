@@ -3,7 +3,6 @@
 .ejercicio__head .eyebrow { margin: 0; }
 .ejercicio__ctx { color: var(--ink-2); font-size: 13px; margin: 0; }
 .ejercicio__enunciado { font-size: 1.05em; margin: 0; }
-.ejercicio .step-reveal__list { font-family: var(--font-serif); font-size: 17px; line-height: 1.7; }
 .ejercicio__gate { background: var(--paper); border: 2px dashed color-mix(in srgb, var(--ink-2) 60%, var(--rule)); border-radius: var(--radius-m); padding: var(--s4); }
 .ejercicio .row { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
 .ejercicio__pistas ol { list-style: none; padding: 0; margin: 0 0 var(--s3); display: grid; gap: var(--s3); }
@@ -28,7 +27,7 @@
 .ai-prompt__text { width: 100%; font-family: var(--font-mono); font-size: 13px; }
 .ai-prompt__note { font-size: 12px; color: var(--ink-2); margin: 0; }
 .eee__lines { list-style: none; padding: 0; margin: 0 0 var(--s3); display: grid; gap: var(--s2); }
-.eee__line { width: 100%; text-align: left; min-height: 44px; padding: var(--s2) var(--s3); font-family: var(--font-mono); font-size: 15px; color: var(--ink); background: var(--paper); border: 1.5px solid var(--rule); border-radius: 10px; cursor: pointer; transition: border-color 150ms, background-color 150ms; }
+.eee__line { width: 100%; text-align: left; min-height: 44px; padding: var(--s2) var(--s3); font-family: var(--font-serif); font-size: 17px; color: var(--ink); background: var(--paper); border: 1.5px solid var(--rule); border-radius: 10px; cursor: pointer; transition: border-color 150ms, background-color 150ms; }
 .eee__line:hover { border-color: var(--ink-2); }
 .eee__line.is-right { border-color: var(--good); background: var(--good-tint); }
 .eee__line.is-wrong { border-color: var(--bad); background: var(--bad-tint); }

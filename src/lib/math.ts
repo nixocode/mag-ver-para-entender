@@ -1,5 +1,6 @@
 import katex from 'katex';
 import { formula } from './formulas';
+import { renglones } from './renglones';
 import './formulas.css';
 
 // Minimal inline markup for prose outside $…$ (applied to escaped text): **bold**, *italic*, lím_{x→3} and Σ_{k=1}^{5}.
@@ -16,15 +17,14 @@ export function mathHtml(src: string): string {
 }
 function render(src: string): string {
   // Each $…$ leaves a private character in its place, so that **bold** can go around it.
-  const mates: string[] = [], largo: number[] = [];
-  const texto = src.replace(/\$\$([^$]+)\$\$|\$([^$]+)\$/g, (_m, bloque?: string, linea?: string) => {
-    mates.push(katex.renderToString((bloque ?? linea)!, { displayMode: bloque !== undefined, throwOnError: false, output: 'htmlAndMathml' }));
-    largo.push(bloque !== undefined ? Infinity : linea!.length);
+  const mates: string[] = [];
+  const texto = src.replace(/\$\$([^$]+)\$\$|\$([^$]+)\$/g, (m, bloque: string | undefined, linea: string | undefined, i: number) => {
+    const html = katex.renderToString((bloque ?? linea)!, { displayMode: bloque !== undefined, throwOnError: false, output: 'htmlAndMathml' });
+    mates.push(bloque !== undefined ? html : renglones(html, /[⇒→] $/.test(src.slice(0, i)) ? 1.4 : 0, src.startsWith(' ✓', i + m.length) ? 1.2 : 0));
     return String.fromCharCode(0xe000 + mates.length - 1);
   });
-  // A short formula stays with the bracket before it and the comma after it: "(" or "," never end up alone on a line.
-  return inline(formula(texto)).replace(/([(«]?)([\ue000-\uf8ff])([.,;:?!)»%]*)/g, (_m, a: string, c: string, z: string) => {
-    const i = c.charCodeAt(0) - 0xe000;
-    return (a || z) && largo[i] <= 32 ? `<span class="mt-u">${a}${mates[i]}${z}</span>` : a + mates[i] + z;
+  // A formula stays with the bracket or the arrow before it, and with the comma or the ✓ after it: none of them is left alone on a line.
+  return inline(formula(texto)).replace(/((?:[⇒→]\u00a0)?[(«]?)([\ue000-\uf8ff])([.,;:?!)»%]*(?:\u00a0✓)?)/g, (_m, a: string, c: string, z: string) => {
+    const h = mates[c.charCodeAt(0) - 0xe000]; return a || z || h.includes('<wbr>') ? `<span class="mt-u">${a}${h}${z}</span>` : h;
   });
 }
