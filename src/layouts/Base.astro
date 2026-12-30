@@ -21,6 +21,8 @@ const { title, noindex = false, description = 'Matemáticas Aplicadas a la Gesti
 <html lang="es" data-root="/">
   <head>
     <meta charset="utf-8" />
+    {/* Page changes fade instead of flashing white (Chrome, Edge, Safari 18+). It goes before every style sheet: read from a file, it came too late for one change in three. */}
+    <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} · Ver para entender</title>
     <meta name="description" content={description} />

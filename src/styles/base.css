@@ -4,8 +4,7 @@
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 80px; }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
-  /* Page changes cross-fade instead of flashing white (Chrome, Edge, Safari 18+). */
-  @view-transition { navigation: auto; }
+  /* The fade between pages; Base.astro turns it on */
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 180ms; animation-timing-function: var(--ease); }
 }
 body {
