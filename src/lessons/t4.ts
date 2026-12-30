@@ -66,7 +66,6 @@ export const t4: Leccion[] = [
     ],
     encuentra: { enunciado: 'Deriva $y = 4/x^3$.', lineas: ['$y = 4x^{-3}$', '$y\' = 4 \\cdot (-3) x^{-3-1}$', '$y\' = -12x^{-2}$', '$y\' = -12/x^2$'], errorEn: 2, explicacion: 'El exponente es $-3 - 1 = -4$, no $-2$. Correcto: $y\' = -12x^{-4} = -12/x^4$.' },
     resumen: ['La derivada es el límite de las pendientes de las secantes.', 'Geométricamente es la pendiente de la tangente; económicamente, el valor marginal.', 'Reglas 1–4: constante, potencia, factor constante, suma.', 'Reescribe raíces y fracciones como potencias antes de derivar.'],
-    proxima: { titulo: 'La derivada como razón de cambio; producto y cociente', href: '/temas/4/razon-de-cambio-producto-cociente/', descripcion: 'Derivar productos y cocientes sin expandir, y leer la derivada como ritmo de cambio.' },
     verify: ['VIZ.tangente', 'L4.1.p1', 'L4.1.p2', 'L4.1.p3', 'L4.1.caso', 'L4.1.err'],
   },
   {
@@ -138,7 +137,6 @@ export const t4: Leccion[] = [
       { error: 'Usar producto o cociente cuando algo es más simple.', porque: 'Se aplica la regla por inercia.', evitar: 'Simplifica o expande primero si es fácil.' },
     ],
     resumen: ['La derivada es la razón de cambio instantánea.', '$\\Delta y \\approx f\'(x)\\Delta x$ para cambios pequeños.', 'Producto: $f\'g + fg\'$. Cociente: $(f\'g - fg\')/g^2$.', 'Coste e ingreso marginal son derivadas.'],
-    proxima: { titulo: 'La regla de la cadena y la regla de la potencia', href: '/temas/4/regla-de-la-cadena/', descripcion: 'Derivar una función que está dentro de otra.' },
     verify: ['L4.2.p1', 'L4.2.p2', 'L4.2.p3', 'L4.2.caso'],
   },
   {
@@ -198,7 +196,6 @@ export const t4: Leccion[] = [
       { error: 'No factorizar al combinar reglas.', porque: 'El resultado queda largo y es difícil seguir.', evitar: 'Saca factor común las potencias repetidas.' },
     ],
     resumen: ['Composición ⇒ regla de la cadena.', 'Regla de la potencia: $n u^{n-1} u\'$.', 'Una fracción con numerador constante se deriva mejor como potencia negativa.', 'Factoriza al combinar reglas.'],
-    proxima: { titulo: 'Tema 5 · Extremos y concavidad', href: '/temas/5/extremos-concavidad/', descripcion: 'Usar la derivada para saber dónde crece, dónde decrece y dónde está el máximo.' },
     verify: ['L4.3.e1', 'L4.3.p1', 'L4.3.p2', 'L4.3.p3', 'L4.3.caso'],
   },
 ];

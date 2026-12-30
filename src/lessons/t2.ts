@@ -55,7 +55,6 @@ export const t2: Leccion[] = [
       { error: 'Confundir $f^{-1}(x)$ con $1/f(x)$.', porque: 'El exponente −1 recuerda a una potencia.', evitar: '$f^{-1}$ deshace $f$; no es su recíproco.' },
     ],
     resumen: ['Función: a cada entrada, una salida.', 'El dominio incluye las restricciones económicas.', 'La composición se lee de dentro afuera y no es conmutativa.', 'La inversa existe si $f$ es inyectiva y es simétrica respecto a $y = x$.'],
-    proxima: { titulo: 'Gráficas y simetría de funciones', href: '/temas/2/graficas-simetria/', descripcion: 'De la fórmula a la imagen.' },
     verify: ['L2.1.p2', 'L2.1.p3', 'L2.1.caso'],
   },
   {
@@ -100,7 +99,6 @@ export const t2: Leccion[] = [
       { error: 'Decir que una función es par porque su gráfica «parece simétrica».', porque: 'La vista engaña.', evitar: 'Comprueba algebraicamente $f(-x) = f(x)$.' },
     ],
     resumen: ['Puntos clave: cortes con los ejes.', 'Prueba de la recta vertical para saber si es función.', 'Par: simétrica respecto al eje y; impar: respecto al origen.'],
-    proxima: { titulo: 'Tema 3 · Límites', href: '/temas/3/limites/', descripcion: 'Acercarse a un punto sin tocarlo: la idea que lleva a la derivada.' },
     verify: ['L2.2.p2', 'L2.2.caso'],
   },
 ];

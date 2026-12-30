@@ -13,14 +13,14 @@ const activa = seccionDe(cur);
     <nav aria-label="Principal" class="site-header__nav ui">
       {secciones.map((s) => <a href={s.href} aria-current={s === activa ? (cur.replace(/\/?$/, '/') === s.href ? 'page' : 'true') : undefined}>{s.t}</a>)}
     </nav>
-    <a class="btn btn--ghost site-header__search" href="/buscar/" aria-label="Buscar"><span aria-hidden="true">⌕</span><span class="site-header__slabel">Buscar</span></a>
+    <a class="btn btn--ghost site-header__search" href="/buscar/" aria-label="Buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.4 15.4L21 21" /></svg><span class="site-header__slabel">Buscar</span></a>
     <ThemeToggle />
   </div>
 </header>
 <style>
   .site-header { border-bottom: 1px solid var(--rule); background: var(--paper); position: sticky; top: 0; z-index: 20; view-transition-name: site-header; }
   .site-header__row { display: flex; align-items: center; gap: var(--s3); min-height: 64px; }
-  .site-header__brand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-serif); font-weight: 600; font-size: 20px; color: var(--ink); text-decoration: none; white-space: nowrap; }
+  .site-header__brand { flex: none; display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-serif); font-weight: 600; font-size: 20px; color: var(--ink); text-decoration: none; white-space: nowrap; }
   .site-header__mark { flex: none; transition: transform 300ms var(--ease); }
   .site-header__brand:hover .site-header__mark { transform: rotate(-8deg) scale(1.06); }
   .site-header__tag { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: var(--ink-2); border: 1px solid var(--rule); border-radius: 999px; padding: 1px 8px; }
@@ -31,7 +31,8 @@ const activa = seccionDe(cur);
   .site-header__nav a:hover::after { background: var(--rule); }
   .site-header__nav a[aria-current] { color: var(--ink); font-weight: 600; }
   .site-header__nav a[aria-current]::after { background: var(--accent); }
-  .site-header__search span[aria-hidden] { font-size: 20px; }
+  .site-header__search { min-width: 44px; gap: var(--s2); }
+  .site-header__search svg { flex: none; width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
   /* Phone and tablet: the logo row scrolls away and only the row of tabs stays (its height is --pegado). */
   @media (max-width: 819px) {
     .site-header { top: -57px; }
@@ -42,5 +43,6 @@ const activa = seccionDe(cur);
     .site-header__nav a::after { inset-inline: 10%; }
   }
   @media (max-width: 1099px) { :global(:root[data-lectura]) .site-header { position: static; } }
-  @media (max-width: 520px) { .site-header__slabel, .site-header__tag { display: none; } .site-header__brand { font-size: 18px; } :global(.theme-toggle__label) { display: none; } }
+  @media (max-width: 999px) { .site-header__slabel, .site-header__tag { display: none; } }
+  @media (max-width: 520px) { .site-header__brand { font-size: 18px; } }
 </style>

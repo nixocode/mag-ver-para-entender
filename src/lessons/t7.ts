@@ -66,7 +66,6 @@ export const t7: Leccion[] = [
       { error: 'Clasificar productos mirando $\\partial q_A/\\partial p_A$.', porque: 'Parece natural mirar el precio propio.', evitar: 'Deciden las derivadas **cruzadas**, y las dos deben tener el mismo signo.' },
     ],
     resumen: ['$z = f(x, y)$ asigna a cada punto de una región del plano un número; su gráfica es una superficie.', '$f_x$ se calcula derivando en $x$ con las demás variables constantes; con tres variables, igual.', '$f_x(a, b)$ es la pendiente de la curva $z = f(x, b)$ en $x = a$.', '$\\partial c/\\partial x$ es el coste de una unidad más de $x$ con $y$ fija.', 'Cobb–Douglas con $a + b = 1$ tiene rendimientos constantes.', 'Competitivos: derivadas cruzadas positivas. Complementarios: negativas. Signos distintos: ninguno de los dos.'],
-    proxima: { titulo: 'Extremos de funciones de dos variables', href: '/temas/7/extremos-dos-variables/', descripcion: 'Puntos críticos, la matriz hessiana y la prueba D.' },
     verify: ['L7.1.p1', 'L7.1.p2', 'L7.1.p3', 'L7.1.p4', 'L7.1.p5', 'L7.1.caso'],
   },
   {
@@ -132,7 +131,6 @@ export const t7: Leccion[] = [
       { error: 'Optimizar como si las variables fueran libres cuando hay una restricción.', porque: 'Se olvida que el problema tenía tres variables ligadas.', evitar: 'Despeja una variable de la restricción y sustitúyela antes de derivar.' },
     ],
     resumen: ['Puntos críticos: $f_x = f_y = 0$. Son candidatos, no garantías.', 'La hessiana reúne $f_{xx}$, $f_{yy}$ y $f_{xy}$; su determinante es $D$.', '$D > 0$ con $f_{xx} < 0$: máximo; con $f_{xx} > 0$: mínimo; $D < 0$: silla; $D = 0$: no concluye.', 'El contexto a veces dice el tipo de extremo, pero no siempre.', 'Una restricción que se puede despejar reduce el problema a dos variables libres.'],
-    proxima: { titulo: 'Regla de la cadena y optimización con restricciones', href: '/temas/7/lagrange/', descripcion: 'Cuando las variables están ligadas: multiplicadores de Lagrange.' },
     verify: ['L7.2.p1', 'L7.2.p2', 'L7.2.p3', 'L7.2.p4', 'L7.2.caso'],
   },
   {
@@ -182,7 +180,6 @@ export const t7: Leccion[] = [
       { error: 'Dar solo $x$ e $y$ cuando se pide el valor óptimo.', porque: 'Se olvida el paso 5 de la guía.', evitar: 'Evalúa $f$ en la solución.' },
     ],
     resumen: ['$L = f - \\lambda(g - k)$ y tres ecuaciones.', 'En el óptimo, la curva de nivel es tangente a la restricción.', 'λ es el precio sombra.', 'Con dos variables, la sustitución es una alternativa.'],
-    proxima: { titulo: 'Tema 8 · Matrices y operaciones', href: '/temas/8/matrices-operaciones/', descripcion: 'Una tabla de datos que se puede multiplicar.' },
     verify: ['L7.3.p1'],
   },
 ];

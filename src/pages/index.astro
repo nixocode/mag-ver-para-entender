@@ -22,7 +22,7 @@ const lineas = await ruta();
       <h2 id="h-mapa">Mapa del curso</h2>
       <p class="ui mapa-cab__p">Cada línea es un tema: primero sus sesiones y después la práctica. Los círculos se llenan según avanzas.</p>
       <div class="mapa-cab__b ui">
-        <button type="button" class="btn btn--ghost" data-editar aria-pressed="false" hidden><span class="off">Marcar lo que ya sé</span><span class="on">Listo</span></button>
+        <button type="button" class="btn btn--ghost" data-editar hidden>Marcar lo que ya sé</button>
         <a class="btn btn--ghost" href="/temas/">Índice completo</a>
       </div>
     </div>
@@ -52,8 +52,6 @@ const lineas = await ruta();
   .mapa-cab h2 { margin: 0 0 var(--s1); }
   .mapa-cab__p { grid-column: 1; margin: 0; max-width: none; color: var(--ink-2); }
   .mapa-cab__b { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: var(--s2); }
-  .mapa-cab .on, [aria-pressed="true"] .off { display: none; }
-  [aria-pressed="true"] .on { display: inline; }
   .aviso { padding: var(--s3) var(--s4); border-radius: var(--radius-m); background: var(--good-tint); max-width: none; }
   .nota { margin-top: var(--s4); color: var(--ink-2); font-size: 14px; max-width: none; }
   .tarjetas { background: var(--paper-2); padding-block: var(--s6); }

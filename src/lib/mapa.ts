@@ -61,7 +61,8 @@ export function iniciarMapa(mapa: HTMLElement, ahora: HTMLElement | null, editar
   editar?.addEventListener('click', () => {
     const si = !mapa.hasAttribute('data-editando');
     mapa.toggleAttribute('data-editando', si);
-    editar.setAttribute('aria-pressed', String(si));
+    editar.textContent = si ? 'Listo' : 'Marcar lo que ya sé';
+    editar.classList.toggle('btn--primary', si);
     document.querySelectorAll<HTMLElement>('[data-editar-ayuda]').forEach((e) => { e.hidden = !si; });
     for (const p of paradas) {
       if (p.dataset.tipo !== 'sesion') continue;

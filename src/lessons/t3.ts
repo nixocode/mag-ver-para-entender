@@ -84,7 +84,6 @@ export const t3: Leccion[] = [
     ],
     encuentra: { enunciado: 'Calcula $\\lim_{x\\to\\infty} \\dfrac{4x^2 - 1}{8x^2 + 3x}$.', lineas: ['Términos dominantes: $4x^2$ y $8x^2$', '$\\dfrac{8x^2}{4x^2} = 2$', 'El límite es 2'], errorEn: 1, explicacion: 'El dominante del numerador va arriba: $\\dfrac{4x^2}{8x^2} = \\dfrac{1}{2}$.' },
     resumen: ['El límite describe la tendencia, no el valor en el punto.', 'Sustituir; si 0/0, factorizar; si k/0, laterales.', 'El límite existe si los laterales coinciden.', 'Al infinito mandan los términos dominantes.'],
-    proxima: { titulo: 'Continuidad y desigualdades no lineales', href: '/temas/3/continuidad/', descripcion: 'Cuándo una función «no da saltos».' },
     verify: ['L3.1.p1', 'L3.1.p2', 'L3.1.caso', 'L3.1.err'],
   },
   {
@@ -132,7 +131,6 @@ export const t3: Leccion[] = [
       { error: 'Probar en los propios ceros.', porque: 'Allí el signo es 0 y no informa.', evitar: 'El punto de prueba va **dentro** de cada intervalo.' },
     ],
     resumen: ['Continuidad: $f(a)$ existe, el límite existe, son iguales.', 'Discontinuidades: evitable, de salto, infinita.', 'Desigualdades no lineales: ceros, discontinuidades y puntos de prueba.'],
-    proxima: { titulo: 'Tema 4 · La derivada y las reglas de diferenciación', href: '/temas/4/derivada-y-reglas/', descripcion: 'El límite del cociente de diferencias recibe su nombre propio.' },
     verify: ['L3.2.p1', 'L3.2.p2', 'L3.2.p3', 'L3.2.caso'],
   },
 ];

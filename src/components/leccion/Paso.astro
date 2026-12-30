@@ -30,7 +30,7 @@ const { paso, i, total, ant, sig, fin } = Astro.props;
 <style>
   .paso { min-width: 0; }
   .paso + .paso .paso__in { padding-top: var(--s7); }
-  .paso + .paso[data-ahora] .paso__in { padding-top: 0; }
+  :global(:root:not([data-vista="todo"])) .paso[data-ahora] .paso__in { padding-top: 0; }
   .paso__cab { margin-bottom: var(--s5); }
   .paso__n { margin: 0 0 var(--s1); font-size: 14px; font-weight: 600; color: var(--tx); }
   .paso__cab h2 { margin-bottom: var(--s2); outline: none; }

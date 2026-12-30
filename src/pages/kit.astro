@@ -2,12 +2,9 @@
 // /kit — every component from §6.5 with sample content. Review in light and dark before writing lessons.
 // Sample content is our own (T7 propuesto lesson, §8.8) so nothing here depends on the teacher's permission flag.
 import Base from '@/layouts/Base.astro';
-import LessonHero from '@/components/method/LessonHero.astro';
 import Objectives from '@/components/method/Objectives.astro';
-import SessionIndex from '@/components/method/SessionIndex.astro';
 import ParaEmpezar from '@/components/method/ParaEmpezar.astro';
 import PreguntaDeHoy from '@/components/method/PreguntaDeHoy.astro';
-import Bloque from '@/components/method/Bloque.astro';
 import Definicion from '@/components/method/Definicion.astro';
 import Regla from '@/components/method/Regla.astro';
 import Teorema from '@/components/method/Teorema.astro';
@@ -26,7 +23,6 @@ import EncuentraElError from '@/components/method/EncuentraElError.tsx';
 import MapaSesion from '@/components/method/MapaSesion.astro';
 import Resumen from '@/components/method/Resumen.astro';
 import Bibliografia from '@/components/method/Bibliografia.astro';
-import ProximaParada from '@/components/method/ProximaParada.astro';
 import PropuestoBadge from '@/components/method/PropuestoBadge.astro';
 import CasioTip from '@/components/method/CasioTip.astro';
 import Termino from '@/components/method/Termino.astro';
@@ -45,10 +41,10 @@ import M from '@/components/ui/M.astro';
 const e56 = (await getEntry('ejercicios', 'E5.6'))!.data;
 const e64 = (await getEntry('ejercicios', 'E6.5'))!.data;
 const sections = [
-  ['hero', 'LessonHero'], ['objetivos', 'Objectives · SessionIndex'], ['empezar', 'ParaEmpezar · PreguntaDeHoy'], ['bloque', 'Bloque y cajas de método'],
+  ['objetivos', 'Objectives'], ['empezar', 'ParaEmpezar · PreguntaDeHoy'], ['bloque', 'Cajas de método'],
   ['explorable', 'Explorable · Lectura'], ['scrolly', 'Scrolly'], ['ejemplo', 'EjemploResuelto · StepReveal · Resultado'], ['practica', 'PracticaAula'],
   ['caso', 'CasoPractico · AplicacionPractica'], ['curiosidad', 'Curiosidad · ErroresFrecuentes · EncuentraElError'], ['mapa', 'MapaSesion · Resumen'],
-  ['ejercicio', 'Ejercicio (flujo completo)'], ['biblio', 'Bibliografia · ProximaParada'], ['misc', 'PropuestoBadge · CasioTip · AIPromptButton · Término'],
+  ['ejercicio', 'Ejercicio (flujo completo)'], ['biblio', 'Bibliografia'], ['misc', 'PropuestoBadge · CasioTip · AIPromptButton · Término'],
 ];
 ---
 <Base title="Kit de componentes" description="Todos los componentes del sistema visual, en claro y oscuro.">
@@ -59,15 +55,9 @@ const sections = [
     <nav aria-label="Secciones del kit" class="kit-toc ui"><ol>{sections.map(([id, t]) => <li><a href={`#${id}`}>{t}</a></li>)}</ol></nav>
   </div>
 
-  <section id="hero" class="kit-section">
-    <h2 class="container kit-h">LessonHero</h2>
-    <LessonHero titulo="Funciones de varias variables y derivadas parciales" subtitulo="Cuando el coste no depende de una sola cosa: cómo medir el efecto de cada variable manteniendo las demás fijas." tema={7} sesion={1} minutos={90} explorables={3} ejercicios={10} propuesto />
-  </section>
-
   <div class="container">
-    <section id="objetivos" class="kit-section kit-two">
+    <section id="objetivos" class="kit-section">
       <Objectives items={['Evaluar una función de dos o más variables e interpretar su dominio en un contexto empresarial.', 'Representar z = f(x, y) mediante su superficie y sus curvas de nivel.', 'Calcular derivadas parciales tratando las demás variables como constantes.', 'Interpretar ∂c/∂x y ∂c/∂y como costes marginales conjuntos.', 'Trabajar con la función Cobb–Douglas y sus rendimientos a escala.', 'Clasificar dos productos como competitivos o complementarios.']} />
-      <SessionIndex items={[{ id: 'empezar', titulo: 'Para empezar' }, { id: 'bloque', titulo: 'Bloque 1 · Funciones de varias variables' }, { id: 'ejemplo', titulo: 'Ejemplos resueltos' }, { id: 'practica', titulo: 'Práctica en el aula' }, { id: 'caso', titulo: 'Casos prácticos' }, { id: 'curiosidad', titulo: 'Curiosidad y errores frecuentes' }, { id: 'ejercicio', titulo: 'Ejercicios propuestos' }, { id: 'biblio', titulo: 'Bibliografía' }]} />
     </section>
 
     <section id="empezar" class="kit-section">
@@ -76,7 +66,6 @@ const sections = [
     </section>
 
     <section id="bloque" class="kit-section">
-      <Bloque n={1} titulo="Funciones de varias variables" promesa="Una superficie que se lee como un mapa topográfico." id="kit-bloque-1">
         <Definicion titulo="Función de dos variables"><M t="Asigna a cada par $(x, y)$ de su dominio un único número $z = f(x, y)$. Sus curvas de nivel $f(x,y) = k$ son las isocuantas de la economía." /></Definicion>
         <EnLaPractica items={['Coste conjunto c(x, y) de dos líneas de producción.', 'Producción P(L, K) con trabajo y capital.', 'Curvas de nivel juntas significan “pendiente fuerte”.']} />
         <Advertencia><p>El dominio también tiene sentido económico: cantidades y precios no negativos.</p></Advertencia>
@@ -84,7 +73,6 @@ const sections = [
         <Teorema titulo="Único extremo ⟹ absoluto"><p>Si f es continua y tiene un único extremo relativo en el intervalo, también es absoluto.</p></Teorema>
         <Propiedad><M t={'$f_{xy} = f_{yx}$ para las funciones del curso.'} /></Propiedad>
         <PrincipioEconomico><p>En el beneficio máximo, ingreso marginal = coste marginal.</p></PrincipioEconomico>
-      </Bloque>
     </section>
 
     <section id="explorable" class="kit-section">
@@ -160,7 +148,6 @@ const sections = [
 
     <section id="biblio" class="kit-section">
       <Bibliografia libroBase='Haeussler, E. F., Paul, R. S. y Wood, R. J. (2008). Matemáticas para administración y economía (12.ª ed.). Pearson. Cap. 17, secciones 17.1–17.3, pp. 745–760.' />
-      <ProximaParada cierre="Gracias. Hemos completado la sesión 1 del tema 7." titulo="Extremos de funciones de dos variables" href="#kit-bloque-1" descripcion="Del punto más alto de una colina al mix de producción que maximiza el beneficio." />
     </section>
 
     <section id="misc" class="kit-section">
@@ -183,8 +170,6 @@ const sections = [
   .kit-toc a { display: inline-block; min-height: 32px; }
   .kit-section { padding-block: var(--s6); border-bottom: 1px dashed var(--rule); }
   .kit-h { font-size: 22px; font-family: var(--font-sans); color: var(--ink-2); }
-  .kit-two { display: grid; gap: var(--s6); }
-  @media (min-width: 900px) { .kit-two { grid-template-columns: 1.3fr 1fr; } }
   .kit-row { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; }
   .kit-swatches { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--s3); }
   .kit-swatches li { display: grid; gap: var(--s1); font-family: var(--font-sans); font-size: 14px; color: var(--tx); background: var(--ct); padding: var(--s3); border-radius: var(--radius-s); }

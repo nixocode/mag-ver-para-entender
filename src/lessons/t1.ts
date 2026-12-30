@@ -59,7 +59,6 @@ export const t1: Leccion[] = [
       { error: 'Simplificar sumandos en una fracción ($4/8$ «se convierte» en 2).', porque: 'Se tachan números que no son factores comunes.', evitar: 'Factoriza numerador y denominador antes de simplificar.' },
     ],
     resumen: ['Leyes de los exponentes y raíces como potencias.', 'Factorizar en orden: común, diferencia de cuadrados, trinomio.', 'Solo se simplifican factores.', 'Cuadráticas: factorización o fórmula general.'],
-    proxima: { titulo: 'Aplicaciones, desigualdades, valor absoluto y sumatoria', href: '/temas/1/aplicaciones-desigualdades/', descripcion: 'El capítulo 1: plantear y resolver problemas de empresa.' },
     verify: ['L1.1.p1', 'L1.1.p2', 'L1.1.p3', 'L1.1.caso'],
   },
   {
@@ -112,7 +111,6 @@ export const t1: Leccion[] = [
       { error: 'Usar corchete en un extremo no incluido.', porque: 'No se mira si la desigualdad es estricta.', evitar: '$<$ o $>$: paréntesis; $\\leq$ o $\\geq$: corchete.' },
     ],
     resumen: ['Beneficio = ingreso − coste; punto muerto cuando son iguales.', 'Multiplicar por un negativo invierte la desigualdad.', '$|x - a| \\leq d$ es un intervalo centrado en $a$.', 'La sumatoria abrevia sumas largas.'],
-    proxima: { titulo: 'Tema 2 · Funciones y gráficas', href: '/temas/2/funciones/', descripcion: 'El concepto de función, dominio, composición e inversas.' },
     verify: ['L1.2.p1', 'L1.2.p3', 'L1.2.caso'],
   },
 ];

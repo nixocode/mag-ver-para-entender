@@ -50,7 +50,6 @@ export const t8: Leccion[] = [
       { error: 'Sumar matrices de tamaños distintos.', porque: 'Se «rellena» lo que falta.', evitar: 'La suma solo existe con el mismo tamaño.' },
     ],
     resumen: ['Una matriz es una tabla $m \\times n$.', 'La suma y el producto por un escalar van elemento a elemento.', 'El producto va fila por columna y exige columnas de A = filas de B.', '$AB \\neq BA$ en general.', 'Cantidades × consumos × precios = coste total.'],
-    proxima: { titulo: 'Representación matricial y determinantes', href: '/temas/8/representacion-determinantes/', descripcion: 'Escribir un sistema como Ax = b y saber, con un solo número, si tiene solución única.' },
     verify: ['L8.1.p1'],
   },
   {
@@ -97,7 +96,6 @@ export const t8: Leccion[] = [
       { error: 'Concluir «no tiene solución» cuando $\\det(A) = 0$.', porque: 'Se confunde «no única» con «ninguna».', evitar: 'Con $\\det(A) = 0$ puede haber infinitas: hay que mirarlo con Gauss-Jordan.' },
     ],
     resumen: ['Un sistema lineal se escribe $Ax = b$.', '$\\det$ 2×2 $= ad - bc$; en 3×3, Sarrus o cofactores.', 'El determinante 2×2 es el área del paralelogramo de las columnas.', '$\\det(A) \\neq 0$ ⇒ solución única.', '$\\det(A) = 0$ ⇒ ninguna o infinitas.'],
-    proxima: { titulo: 'Resolución de sistemas: Gauss-Jordan, inversa y Cramer', href: '/temas/8/resolucion-sistemas/', descripcion: 'Tres caminos para resolver Ax = b y cuándo conviene cada uno.' },
     verify: ['L8.3.p1', 'L8.3.p2'],
   },
   {
@@ -157,7 +155,6 @@ export const t8: Leccion[] = [
     ],
     encuentra: { enunciado: 'Un compañero resuelve $x + y = 5$, $2x + y = 8$:', lineas: ['$F_2 \\leftarrow F_2 - 2F_1$', '$(0,\\, -1 \\mid 8)$', '$y = -8$, $x = 13$'], errorEn: 1, explicacion: 'Olvidó operar la columna de términos independientes: $8 - 2 \\cdot 5 = -2$, así que $-y = -2$, $y = 3$ y $x = 2$.' },
     resumen: ['Gauss-Jordan: operaciones de fila hasta $[I \\mid x]$; funciona siempre.', 'Una fila $0 = k$ significa sin solución; una fila $0 = 0$, infinitas.', 'Si $\\det(A) \\neq 0$: $x = A^{-1}b$.', 'Cramer: $x_i = \\det(A_i)/\\det(A)$, cada incógnita por separado.', 'Gauss-Jordan para sistemas grandes; inversa y Cramer para 2×2 y 3×3.'],
-    proxima: { titulo: 'Repaso con IA', href: '/repaso/', descripcion: 'El plan de tres semanas para el examen final, con los prompts para NotebookLM y los dos simulacros.' },
     verify: ['L8.2.p1', 'L8.2.err', 'L8.3.p1', 'L8.S3.p3'],
   },
 ];

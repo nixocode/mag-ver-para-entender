@@ -55,7 +55,6 @@ export const t6: Leccion[] = [
       { error: 'Integrar un producto como producto de integrales.', porque: 'Se generaliza la regla de la suma.', evitar: 'Expande primero o usa sustitución (sesión 2).' },
     ],
     resumen: ['$dy = f\'(x)dx$ aproxima $\\Delta y$.', 'Integrar es deshacer la derivada; siempre $+C$.', 'Una condición inicial fija $C$.', 'Coste total = ∫ coste marginal + costes fijos.'],
-    proxima: { titulo: 'Más integración inmediata y el teorema fundamental', href: '/temas/6/teorema-fundamental/', descripcion: 'Sustitución, integral definida y la conexión entre área y antiderivada.' },
     verify: ['L6.1.p1', 'L6.1.p2', 'L6.1.p3', 'L6.1.caso'],
   },
   {
@@ -108,7 +107,6 @@ export const t6: Leccion[] = [
       { error: 'Escribir $+C$ en una integral definida.', porque: 'Hábito de la indefinida.', evitar: 'En $F(b) - F(a)$ la constante se cancela.' },
     ],
     resumen: ['Sustitución: detecta $u$ y $du$; ajusta solo constantes.', 'Manipulación previa antes de integrar.', 'Teorema fundamental: $\\int_a^b f = F(b) - F(a)$.', 'La integral definida acumula un ritmo.'],
-    proxima: { titulo: 'Aplicaciones de la integral definida', href: '/temas/6/aplicaciones-integral/', descripcion: 'Áreas, áreas entre curvas, excedentes e integración aproximada.' },
     verify: ['L6.2.p1', 'L6.2.p2', 'L6.2.p3', 'L6.2.caso'],
   },
   {
@@ -163,7 +161,6 @@ export const t6: Leccion[] = [
       { error: 'Usar Simpson con $n$ impar.', porque: 'Simpson agrupa intervalos de dos en dos.', evitar: 'Comprueba que $n$ es par.' },
     ],
     resumen: ['Área real: partir en las raíces y sumar valores absolutos.', 'Entre curvas: superior menos inferior.', 'EC y EP: áreas respecto al precio de equilibrio.', 'Con datos: trapecio o Simpson.'],
-    proxima: { titulo: 'Tema 7 · Funciones de varias variables', href: '/temas/7/varias-variables-parciales/', descripcion: 'Cuando el resultado depende de más de una decisión: las derivadas parciales.' },
     verify: ['L6.3.p1', 'L6.3.p2', 'L6.3.p3', 'L6.3.caso'],
   },
 ];

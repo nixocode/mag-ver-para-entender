@@ -89,7 +89,6 @@ export const t5: Leccion[] = [
     ],
     encuentra: { enunciado: 'Extremos absolutos de $f(x) = x^2 - 4x + 5$ en $[1, 4]$.', lineas: ['$f\'(x) = 2x - 4 = 0 \\Rightarrow x = 2$', '$f(2) = 1$', 'Como solo hay un valor crítico, el máximo absoluto también está en $x = 2$', 'Mínimo absoluto 1 en $x = 2$'], errorEn: 2, explicacion: 'Faltó evaluar los extremos: $f(1) = 2$ y $f(4) = 5$. El máximo absoluto es 5 en $x = 4$, no en el valor crítico.' },
     resumen: ['El signo de $f\'$ da crecimiento y decrecimiento.', 'Los extremos relativos se clasifican con la prueba de la primera derivada.', 'En $[a, b]$ los extremos absolutos se buscan entre críticos y extremos del intervalo.', 'El signo de $f\'\'$ da la concavidad; la inflexión exige cambio de signo.', 'La tabla de signos (mapa de fórmulas) resume todo el trazado.'],
-    proxima: { titulo: 'Prueba de la segunda derivada y optimización aplicada', href: '/temas/5/segunda-derivada-optimizacion/', descripcion: 'Problemas de máximos y mínimos en la gestión empresarial: la guía de 5 pasos.' },
     verify: ['L5.1.p1', 'L5.1.p2', 'L5.1.p3', 'L5.1.caso', 'L5.1.err'],
   },
   {
@@ -177,7 +176,6 @@ export const t5: Leccion[] = [
       { error: 'Confundir marginal con promedio.', porque: 'Los dos son «por unidad».', evitar: 'Marginal = derivada ($c\'$); promedio = cociente ($c/q$).' },
     ],
     resumen: ['La segunda derivada clasifica rápido, salvo cuando $f\'\'(a) = 0$.', 'Un único extremo relativo en un intervalo es absoluto.', 'La guía de 5 pasos convierte problemas de gestión en funciones de una variable.', 'El coste promedio mínimo cumple CMg = c̄.', 'El beneficio máximo cumple IM = CM.'],
-    proxima: { titulo: 'Tema 6 · Integral indefinida', href: '/temas/6/diferenciales-integral-indefinida/', descripcion: 'Deshacer la derivada: del coste marginal al coste total.' },
     verify: ['L5.2.p1', 'L5.2.p2', 'L5.2.p3', 'L5.2.caso', 'KIT.R1'],
   },
 ];

@@ -32,7 +32,6 @@ export type Leccion = {
   errores: { error: string; porque: string; evitar: string }[];
   encuentra?: { enunciado: string; lineas: string[]; errorEn: number; explicacion: string };
   resumen: string[];
-  proxima: { titulo: string; href: string; descripcion: string };
   /** Verifier ids covering numbers that appear in this lesson's own text (not in seed exercises). */
   verify?: string[];
 };
