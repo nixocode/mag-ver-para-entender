@@ -37,12 +37,13 @@ export function Fin({ n, total, nuevo, otra, children }: { n: ReactNode; total?:
 
 /** State of the number boxes of one text. Mount it again (key) for another text. */
 export function useCasillas(n: number, raiz: RefObject<HTMLElement | null>, inf = false) {
-  const [v, setV] = useState<string[]>(() => Array(n).fill(''));
+  const [v, setV] = useState<string[]>(() => Array(n).fill('')), [visto, setVisto] = useState(v); // `visto`: the numbers of the last check
   const foco = (i: number) => raiz.current?.querySelectorAll<HTMLInputElement>('input[data-pad]:not([readonly])')[i]?.focus();
   useEffect(() => { foco(0); }, []);
   /** Submit handler: goes to the first empty box, or gives the values when all are filled. */
-  const envia = (fn: (v: string[]) => void) => (e: FormEvent) => { e.preventDefault(); const k = v.findIndex(vacia); if (k >= 0) foco(k); else fn(v); };
-  const hueco = (fijo: boolean, bien?: boolean[]) => (i: number, signo: boolean) => <Casilla v={v[i] ?? ''} set={(x) => setV((a) => a.map((y, k) => (k === i ? x : y)))} label={`Casilla ${i + 1} de ${n}`} signo={signo} inf={inf} fijo={fijo} bien={bien ? bien[i] : null} />;
+  const envia = (fn: (v: string[]) => void) => (e: FormEvent) => { e.preventDefault(); const k = v.findIndex(vacia); if (k >= 0) foco(k); else { setVisto(v); fn(v); } };
+  /** `bien`: the marks of the last check. A box that is being corrected loses its own. */
+  const hueco = (fijo: boolean, bien?: boolean[]) => (i: number, signo: boolean) => <Casilla v={v[i] ?? ''} set={(x) => setV((a) => a.map((y, k) => (k === i ? x : y)))} label={`Casilla ${i + 1} de ${n}`} signo={signo} inf={inf} fijo={fijo} bien={bien && (fijo || v[i] === visto[i]) ? bien[i] : null} />;
   return { v, setV, foco, envia, hueco };
 }
 export const Texto = ({ s, texto }: { s: string; texto?: boolean }) => <p className={`ep-q__e${texto ? ' ep-q__e--texto' : ''}`}><Mates s={s} /></p>;
