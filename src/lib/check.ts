@@ -136,8 +136,8 @@ export function comprobar(raw: string, r: RespuestaT, diags: Diag[] = [], opts: 
   }
 }
 
-/** `bien`: marks of each line, box by box (null: not finished). `falta`: lines not finished. */
-export type Juicio = { ok: boolean; falta: number; bien: (boolean[] | null)[]; mensaje?: string; aviso?: string };
+/** `bien`: marks of each line, box by box (null: not finished). `falta`: lines not finished. `sabido`: the message explains a known mistake. */
+export type Juicio = { ok: boolean; falta: number; bien: (boolean[] | null)[]; mensaje?: string; sabido?: true; aviso?: string };
 /** A line of boxes with the student's numbers, as text for mathjs. */
 const aTexto = (linea: string) => resuelta(linea).replace(/\[\[(.+?)\/\/(.+?)\]\]/g, '(($1)/($2))').replace(/\^\{([^}]*)\}/g, '^($1)').replace(/(\d),(\d)/g, '$1.$2');
 /** The known mistake behind a wrong line. A number is looked for in the box of the main result (`principal`) only: in another box it means something else. */
@@ -163,5 +163,5 @@ export function juzga(partes: readonly Parte[], raws: string[], hechas: boolean[
   const falta = bien.filter((b) => b === null).length, vistas = partes.length - falta, buenas = bien.filter((b) => b?.every(Boolean)).length, ok = buenas === partes.length;
   if (ok) return { ok, falta, bien, aviso };
   const mensaje = sabido ?? (!vistas ? 'Falta algo por rellenar.' : buenas === vistas ? `Lo que has rellenado está bien. Te falta${falta > 1 ? 'n' : ''} ${falta} línea${falta > 1 ? 's' : ''}.` : partes.length === 1 ? suelto : `${buenas && !falta ? `Tienes bien ${buenas} de ${partes.length}. ` : ''}Revisa lo que tiene ✗.`);
-  return { ok, falta, bien, mensaje };
+  return { ok, falta, bien, mensaje, ...(sabido && { sabido: true }) };
 }

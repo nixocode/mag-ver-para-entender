@@ -44,6 +44,22 @@ test('the focus moves with the tap: a moment later it would leave a box that is 
   for (const c of await d.locator('.cas__i').all()) await c.fill('97');
   expect(await tras(d.getByRole('button', { name: 'Comprobar' }))).toMatch(/^Casilla 1 de/); await expect(d.locator('.ep-fb--ko')).toContainText('Pista');
 });
+test('while an answer is being corrected, the verdict on the old one goes away and never turns into a good one', async ({ page }) => {
+  const fb = page.locator('.feedback'), marca = page.locator('.parte__m--ko');
+  let ej = await abre(page, 'E3.9'), c = ej.locator('.parte input'); await c.fill('97'); await comprueba(page); await expect(fb).toHaveText(/^✕ No es correcto\./); await c.fill('6'); await expect(fb).toHaveText(''); await expect(marca).toHaveCount(0);
+  ej = await abre(page, 'E3.8'); c = ej.locator('.parte input'); for (const k of [0, 1, 2, 3]) await c.nth(k).fill('97'); await comprueba(page); await expect(marca).toHaveCount(2);
+  await c.nth(0).fill('5'); await expect(fb).toHaveClass(/is-bad/); await expect(fb).toContainText('✕ Revisa lo que tiene ✗.'); await expect(marca).toHaveCount(1); // the other line is still wrong
+  await c.nth(2).fill('5'); await expect(fb).toHaveText('');
+  ej = await abre(page, 'E4.3'); c = ej.locator('.parte input'); await c.nth(0).fill('10'); await c.nth(1).fill('-10'); await comprueba(page); await expect(fb).toContainText('✕ ¿Has usado f′(2) = 10');
+  await c.nth(1).fill('15'); await expect(fb).toHaveClass(/is-bad/); await expect(fb).toContainText('✕ ¿Has usado f′(2) = 10'); // an explanation is worth reading while correcting
+  await comprueba(page); await ok(page);
+});
+test('on a slow connection the verdict is about what is written when it arrives, and the writing goes on', async ({ page }) => {
+  let llega = () => {}; const espera = new Promise<void>((r) => { llega = r; });
+  await page.context().route(/\/assets\/check\.[^/]*\.js$/, async (r) => { await espera; await r.continue(); });
+  const ej = await abre(page, 'E3.9'), c = ej.locator('.parte input'); await c.fill('97'); await comprueba(page); await c.fill('60'); llega();
+  await ok(page); await expect(c).toBeFocused();
+});
 test('solutions, matrix and options', async ({ page }) => {
   let ej = await abre(page, 'E1.6'); await ej.getByLabel('x, casilla 1 de 2').pressSequentially('2'); await ej.getByLabel('x, casilla 2 de 2').pressSequentially('-1/3'); await comprueba(page); await ok(page); // in any order
   ej = await abre(page, 'P8.7'); for (const [k, v] of [['1, columna 1', '0,6'], ['1, columna 2', '-0,7'], ['2, columna 1', '-0,2'], ['2, columna 2', '2/5']]) await ej.getByLabel(`fila ${k}`).pressSequentially(v); await comprueba(page); await ok(page);
