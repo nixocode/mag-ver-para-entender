@@ -136,7 +136,7 @@ export const t7: Leccion[] = [
     verify: ['L7.2.p1', 'L7.2.p2', 'L7.2.p3', 'L7.2.p4', 'L7.2.caso'],
   },
   {
-    tema: 7, slug: 'lagrange', sesion: 3, minutos: 90, fuente: 'propuesto', propuesto: true, haeussler: '17.6, 17.8 (+17.9, 17.10)',
+    tema: 7, slug: 'lagrange', sesion: 3, minutos: 90, fuente: 'propuesto', haeussler: '17.6, 17.8 (+17.9, 17.10)',
     titulo: 'Regla de la cadena y optimización con restricciones',
     subtitulo: 'Regla de la cadena con varias variables, multiplicadores de Lagrange y el significado de λ.',
     libroBase: `${HAE} Capítulo 17, secciones 17.6 «Regla de la cadena» (pp. 765–768), 17.8 «Multiplicadores de Lagrange» (pp. 778–784), 17.9 «Rectas de regresión» (pp. 785–789) y 17.10 «Integrales múltiples» (pp. 790–793).`,

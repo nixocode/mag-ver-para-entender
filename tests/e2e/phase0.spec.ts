@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const pages = ['/', '/kit/', '/visuales/', '/visuales/5/', '/juegos/', '/juegos/gauss/', '/juegos/mercado/', '/ejercicios/', '/ejercicios/E5.6/', '/temas/', '/temas/5/', '/temas/5/segunda-derivada-optimizacion/', '/temas/8/sistemas-gauss/', '/metodo/', '/formulario/', '/examen/', '/glosario/', '/buscar/', '/acerca/', '/progreso/', '/imprimir/5/'];
+const pages = ['/', '/kit/', '/visuales/', '/visuales/5/', '/juegos/', '/juegos/gauss/', '/juegos/mercado/', '/ejercicios/', '/ejercicios/E5.6/', '/temas/', '/temas/5/', '/temas/5/segunda-derivada-optimizacion/', '/temas/8/resolucion-sistemas/', '/repaso/', '/exam-prep/', '/exam-prep/1/', '/exam-prep/6/', '/exam-prep/8/', '/metodo/', '/formulario/', '/examen/', '/glosario/', '/buscar/', '/acerca/', '/progreso/', '/imprimir/5/'];
 
 async function axe(page: Page) {
   const r = await new AxeBuilder({ page: page as never }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
@@ -40,11 +40,11 @@ test('seed exercise E5.6: full hint flow, diagnostic and correct answer', async 
   await ex.getByRole('button', { name: /Pista 2 · Planteamiento/ }).click();
   await ex.getByRole('button', { name: /Pista 3 · El paso clave/ }).click();
   await expect(ex.getByText('Pista 3 · El paso clave')).toBeVisible();
-  const input = ex.getByLabel(/Comprobar resultado/);
+  const input = ex.getByLabel('Área máxima');
   await input.fill('22500');
   await ex.getByRole('button', { name: 'Comprobar' }).click();
   await expect(ex.getByText(/valla interior añade un tercer tramo/)).toBeVisible();
-  await input.fill('15 000');
+  await ex.getByLabel('x', { exact: true }).fill('150'); await ex.getByLabel('y', { exact: true }).fill('100'); await input.fill('15 000');
   await ex.getByRole('button', { name: 'Comprobar' }).click();
   await expect(ex.getByText('✓ ¡Correcto!')).toBeVisible();
   await ex.getByRole('button', { name: 'Ver resolución paso a paso' }).click();
@@ -125,7 +125,7 @@ test('search finds a lesson and an exercise', async ({ page }) => {
 
 test('exercise filters by tema from the query string', async ({ page }) => {
   await page.goto('/ejercicios/?tema=8');
-  await expect(page.locator('[data-n]')).toHaveText('10 ejercicios');
+  await expect(page.locator('[data-n]')).toHaveText('8 ejercicios');
 });
 
 test('phone menu opens and navigates', async ({ page }) => {
@@ -228,5 +228,5 @@ test('games: a full game ends with a score and saves the record', async ({ page 
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('mag:v1:juegos') ?? '{}').extremo ?? 0);
   expect(saved).toBe(n);
   await page.goto('/juegos/');
-  if (n > 0) await expect(page.locator('[data-mejor="extremo"]')).toContainText(`Récord ${n}`);
+  if (n > 0) await expect(page.locator('[data-mejor="extremo"]').first()).toContainText(`Récord ${n}`);
 });

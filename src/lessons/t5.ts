@@ -177,51 +177,7 @@ export const t5: Leccion[] = [
       { error: 'Confundir marginal con promedio.', porque: 'Los dos son «por unidad».', evitar: 'Marginal = derivada ($c\'$); promedio = cociente ($c/q$).' },
     ],
     resumen: ['La segunda derivada clasifica rápido, salvo cuando $f\'\'(a) = 0$.', 'Un único extremo relativo en un intervalo es absoluto.', 'La guía de 5 pasos convierte problemas de gestión en funciones de una variable.', 'El coste promedio mínimo cumple CMg = c̄.', 'El beneficio máximo cumple IM = CM.'],
-    proxima: { titulo: 'Asíntotas y trazado completo', href: '/temas/5/asintotas/', descripcion: 'La pieza que falta en el mapa de fórmulas: qué hace la curva lejos y cerca de los puntos prohibidos.' },
+    proxima: { titulo: 'Tema 6 · Integral indefinida', href: '/temas/6/diferenciales-integral-indefinida/', descripcion: 'Deshacer la derivada: del coste marginal al coste total.' },
     verify: ['L5.2.p1', 'L5.2.p2', 'L5.2.p3', 'L5.2.caso', 'KIT.R1'],
-  },
-  {
-    tema: 5, slug: 'asintotas', sesion: 3, minutos: 60, fuente: 'propuesto', propuesto: true, haeussler: '13.5',
-    titulo: 'Asíntotas y trazado completo',
-    subtitulo: 'Asíntotas verticales, horizontales y oblicuas, y el trazado completo de una curva.',
-    libroBase: `${HAE} Capítulo 13, sección 13.5 «Asíntotas», pp. 590–598.`,
-    objetivos: ['Encontrar asíntotas verticales de funciones racionales.', 'Encontrar asíntotas horizontales con la regla de los términos dominantes.', 'Encontrar asíntotas oblicuas mediante la división de polinomios.', 'Añadir las asíntotas al trazado completo de una curva.', 'Interpretar asíntotas en modelos de coste promedio.'],
-    paraEmpezar: '¿Hasta dónde puede bajar el coste por cliente si captamos millones?',
-    introduccion: 'En el Tema 3 vimos límites infinitos y límites al infinito. Las asíntotas son su versión gráfica: rectas a las que la curva se pega sin llegar a tocarlas.',
-    pregunta: '¿Qué rectas «guían» la gráfica de una función racional, y cómo se encuentran sin dibujar?',
-    bloques: [
-      {
-        titulo: 'Asíntotas verticales y horizontales', promesa: 'Denominador cero y términos dominantes.',
-        items: [
-          { k: 'caja', etiqueta: 'Definición', titulo: 'Asíntota vertical', t: 'La recta $x = a$ es asíntota vertical si $f(x) \\to \\pm\\infty$ cuando $x \\to a$ por algún lado. En una función racional: el denominador se anula en $a$ y el numerador no.' },
-          { k: 'caja', etiqueta: 'Definición', titulo: 'Asíntota horizontal', t: 'La recta $y = b$ es asíntota horizontal si $f(x) \\to b$ cuando $x \\to \\infty$ o $x \\to -\\infty$. Se calcula con los términos dominantes.' },
-          { k: 'viz', id: 'asintotas' },
-          { k: 'adv', t: 'Si numerador y denominador se anulan a la vez en $a$, puede ser un agujero (discontinuidad evitable), no una asíntota: simplifica primero.' },
-        ],
-      },
-      {
-        titulo: 'Asíntotas oblicuas y trazado completo', promesa: 'Cuando el numerador tiene un grado más.',
-        items: [
-          { k: 'caja', etiqueta: 'Regla', titulo: 'Asíntota oblicua', t: 'Si el grado del numerador es exactamente uno más que el del denominador, divide: $f(x) = mx + n + r(x)/d(x)$. La recta $y = mx + n$ es la asíntota oblicua.' },
-          { k: 'ejemplo', desde: 'E5.11', titulo: 'Asíntotas de dos funciones racionales', economica: false },
-          { k: 'p', t: 'El mapa de fórmulas del trazado queda: dominio → intersecciones → simetría → **asíntotas** → $f\'$ (crecimiento, extremos) → $f\'\'$ (concavidad, inflexión) → dibujo.' },
-        ],
-      },
-    ],
-    practica: [
-      { enunciado: '1. Halla las asíntotas de $f(x) = 3x/(x + 1)$.', correccion: 'Vertical $x = -1$ (el denominador se anula y el numerador vale −3). Horizontal $y = 3$ (términos dominantes $3x/x$).' },
-      { enunciado: '2. Halla las asíntotas del coste promedio $\\bar c(q) = 12 + 3000/q$, $q > 0$.', correccion: 'Vertical $q = 0$; horizontal $\\bar c = 12$: con muchísimos clientes, el coste por cliente se acerca al coste variable, 12 €.' },
-    ],
-    mapa: [{ concepto: 'Vertical', formula: 'denominador $= 0$, numerador $\\neq 0$' }, { concepto: 'Horizontal', formula: '$\\lim_{x\\to\\pm\\infty} f(x) = b$' }, { concepto: 'Oblicua', formula: 'división: $y = mx + n$' }],
-    caso: { empresa: 'Telefónica', titulo: 'Coste por cliente de fibra', modelo: 'Coste promedio por cliente $\\bar c(q) = 12 + 3000/q$ (q en miles de clientes, € por cliente).', decision: 'La asíntota $\\bar c = 12$ es el suelo del coste por cliente: ningún volumen lo baja de ahí, así que un precio inferior a 12 € nunca es rentable.', pregunta: '¿Qué parte del coste promedio diluye el volumen y cuál no?' },
-    aplicacion: [{ pregunta: '¿Para qué sirven las asíntotas en gestión?', respuesta: 'Para conocer límites: el coste por unidad mínimo alcanzable, la cuota de mercado máxima, o el plazo por debajo del cual un coste se dispara.' }],
-    curiosidad: { titulo: 'La palabra que dice «no coinciden»', t: '*Asíntota* viene del griego *asýmptōtos*, «que no coincide». Apolonio de Perga la usó en el siglo III a. C. para las rectas que acompañan a una hipérbola sin cortarla nunca.' },
-    errores: [
-      { error: 'Poner asíntota vertical donde hay un agujero.', porque: 'No se simplifica la fracción.', evitar: 'Factoriza y simplifica antes de buscar asíntotas verticales.' },
-      { error: 'Pensar que la curva nunca corta una asíntota horizontal.', porque: 'Se generaliza el caso vertical.', evitar: 'Una curva puede cruzar su asíntota horizontal para valores moderados de x.' },
-    ],
-    resumen: ['Vertical: el denominador se anula y el numerador no.', 'Horizontal: términos dominantes.', 'Oblicua: dividir cuando el numerador tiene un grado más.'],
-    proxima: { titulo: 'Tema 6 · Diferenciales e integración inmediata', href: '/temas/6/diferenciales-integral-indefinida/', descripcion: 'Se cierra el trazado de curvas. Próxima parada: la integración, el proceso inverso de la derivación.' },
-    verify: ['L5.3.p1', 'L5.3.p2'],
   },
 ];

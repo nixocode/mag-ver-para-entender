@@ -1,6 +1,6 @@
 // Appendix C · official formulario (exam notation: Ln, sen, tg). Examples are checked in verify_all.py (FORM.*).
 export type Fila = { simple: string; simpleD?: string; comp?: string; compD?: string; ej?: string; donde?: string[]; verify?: string };
-const L4 = ['derivada-y-reglas'], CAD = ['regla-de-la-cadena'], EXP = ['exponenciales-elasticidad'], INT = ['diferenciales-integral-indefinida', 'teorema-fundamental'];
+const L4 = ['derivada-y-reglas'], CAD = ['regla-de-la-cadena'], EXP: string[] = [], INT = ['diferenciales-integral-indefinida', 'teorema-fundamental'];
 export const derivadas: Fila[] = [
   { simple: 'y = x^n', simpleD: "y' = n\\,x^{n-1}", comp: 'y = f^n(x)', compD: "y' = n\\,f^{n-1}(x)\\,f'(x)", ej: "y = (3x - 1)^4 \\Rightarrow y' = 12(3x - 1)^3", donde: [...L4, ...CAD], verify: 'FORM.D1' },
   { simple: 'y = \\sqrt{x}', simpleD: "y' = \\dfrac{1}{2\\sqrt{x}}", comp: 'y = \\sqrt{f(x)}', compD: "y' = \\dfrac{f'(x)}{2\\sqrt{f(x)}}", ej: "y = \\sqrt{x^2 + 9} \\Rightarrow y' = \\dfrac{x}{\\sqrt{x^2 + 9}}", donde: CAD, verify: 'FORM.D2' },
@@ -45,7 +45,7 @@ export const metodos: { nombre: string; t: string[]; donde?: string[] }[] = [
   { nombre: 'Integral indefinida', t: ["$F$ es una primitiva de $f$ si $F'(x) = f(x)$, y se escribe $\\int f(x)\\,dx = F(x) + C$."], donde: ['diferenciales-integral-indefinida'] },
   { nombre: 'Propiedades', t: ['$\\int [f(x) \\pm g(x)]\\,dx = \\int f(x)\\,dx \\pm \\int g(x)\\,dx$.'], donde: ['diferenciales-integral-indefinida'] },
   { nombre: 'Sustitución', t: ['Se introduce una variable $t$ que sustituye a una expresión de $x$, de forma que la integral se transforma en otra más fácil de integrar.'], donde: ['teorema-fundamental'] },
-  { nombre: 'Por partes', t: ['$\\int u\\,dv = u\\,v - \\int v\\,du$.'], donde: ['partes-y-racionales'] },
-  { nombre: 'Funciones racionales $\\int \\frac{P(x)}{Q(x)}\\,dx$', t: ['Si grado $P \\geq$ grado $Q$: dividir primero, $\\int \\frac{P}{Q}\\,dx = \\int C(x)\\,dx + \\int \\frac{R(x)}{Q(x)}\\,dx$.', 'Si grado $P <$ grado $Q$, raíces reales simples: $\\sum \\int \\frac{A}{x - a}\\,dx$.', 'Raíces múltiples: $\\frac{A_1}{x - a} + \\frac{A_2}{(x - a)^2} + \\dots + \\frac{A_p}{(x - a)^p}$.', 'Una raíz real y dos complejas conjugadas: $\\int \\frac{A}{x - a}\\,dx + \\int \\frac{Mx + N}{px^2 + qx + r}\\,dx$.'], donde: ['partes-y-racionales'] },
+  { nombre: 'Por partes', t: ['$\\int u\\,dv = u\\,v - \\int v\\,du$.'], donde: [] },
+  { nombre: 'Funciones racionales $\\int \\frac{P(x)}{Q(x)}\\,dx$', t: ['Si grado $P \\geq$ grado $Q$: dividir primero, $\\int \\frac{P}{Q}\\,dx = \\int C(x)\\,dx + \\int \\frac{R(x)}{Q(x)}\\,dx$.', 'Si grado $P <$ grado $Q$, raíces reales simples: $\\sum \\int \\frac{A}{x - a}\\,dx$.', 'Raíces múltiples: $\\frac{A_1}{x - a} + \\frac{A_2}{(x - a)^2} + \\dots + \\frac{A_p}{(x - a)^p}$.', 'Una raíz real y dos complejas conjugadas: $\\int \\frac{A}{x - a}\\,dx + \\int \\frac{Mx + N}{px^2 + qx + r}\\,dx$.'], donde: [] },
   { nombre: 'Funciones circulares $\\int \\mathrm{sen}^m x \\cos^n x\\,dx$', t: ['Si $m$ o $n$ es impar: cambio $\\mathrm{sen}\\,x = t$ o $\\cos x = t$.', 'Si ambos son pares: fórmulas del ángulo doble.'] },
 ];

@@ -1,0 +1,135 @@
+---
+// /exam-prep/<tema>/ — steps, example, usual mistake, formulas, paper practice with answers, and the tema's games.
+// Tema 1 is split into 8 blocks, each with its own practice and game, and starts with a diagnostic.
+import Base from '@/layouts/Base.astro';
+import { mathHtml } from '@/lib/math';
+import { bloquesT1, temasEP } from '@/data/examprep';
+import { deTema } from '@/games/examprep/gen';
+import { juegos } from '@/config/juegos';
+import Juego from '@/games/examprep/Juego';
+import Extras from '@/games/examprep/Extras';
+import { extras, meta, metas, modosQuiz } from '@/games/examprep/catalogo';
+import { Mates } from '@/games/examprep/Mates';
+import Practica from '@/components/examprep/Practica.astro';
+import '@/games/examprep/examprep.css';
+export function getStaticPaths() { return temasEP.map((t) => ({ params: { t: String(t.n) }, props: { t } })); }
+const { t } = Astro.props;
+const resto = metas(t.n).slice(deTema(t.n).length); // step by step and the other games of the whole tema
+const visuales = juegos.filter((j) => j.temas.includes(t.n));
+const ant = temasEP.find((x) => x.n === t.n - 1), post = temasEP.find((x) => x.n === t.n + 1);
+---
+<Base title={`Tema ${t.n} · Exam prep`} description={`${t.titulo}: pasos, fórmulas, ejercicios con solución y ${deTema(t.n).length + extras(t.n).length} juegos para el examen de MAG.`}>
+  <div class="container ep" style={`--c: var(--t${t.n}); --tx: var(--t${t.n}-text)`}>
+    <p class="ui"><a href="/exam-prep/">← Exam prep</a></p>
+    <p class="eyebrow">Tema {t.n}</p>
+    <h1>{t.titulo}</h1>
+    <nav class="mapa ui" data-grupo aria-label="Juegos del tema">
+      <p class="mapa__n"><strong data-cuenta>{metas(t.n).length} para dominar</strong></p>
+      <ul>
+        {deTema(t.n).map((j) => <li><a href={`#${j.id}`}><span class="cuad" data-meta={meta(modosQuiz(j.id))}></span>{j.titulo}</a></li>)}
+        <li class="mapa__t"><a href="#todo"><span class="cuads" aria-hidden="true">{resto.map((m) => <span class="cuad" data-meta={meta(m.modos)}></span>)}</span>Todo el tema</a></li>
+        <li><a href="#h-form">Fórmulas</a></li>
+      </ul>
+    </nav>
+
+    {t.n === 1 ? (
+      <>
+        <p class="intro">El profesor marca como prioritarias las ecuaciones cuadráticas y las sumatorias (bloques 5 y 7). Los demás bloques son la base para que esos dos, y el resto del curso, te salgan.</p>
+        <div class="diag"><Juego client:load id="diagnostico" titulo="Diagnóstico" resumen="Ocho preguntas, una por bloque. Al final te dice por qué bloques empezar." nivel={2} /></div>
+        {bloquesT1.map((b, i) => (
+          <section id={b.juego} aria-labelledby={`h-${b.juego}`} class="bloque">
+            <h2 id={`h-${b.juego}`}>Bloque {i + 1}. {b.titulo}{b.prioritario && <span class="prio ui">prioritario</span>}</h2>
+            <dl class="ficha">
+              <div><dt>Regla</dt><dd><Mates s={b.regla} /></dd></div>
+              <div><dt>Ejemplo</dt><dd><Mates s={b.ejemplo} /></dd></div>
+              <div><dt>Error típico</dt><dd><Mates s={b.error} /></dd></div>
+              <div><dt>Dónde vuelve</dt><dd><Mates s={b.vuelve} /></dd></div>
+            </dl>
+            <div class="juego1"><Juego client:visible id={b.juego} titulo="Practica" nivel={3} /></div>
+            <h3>En papel</h3>
+            <Practica ejs={b.practica} />
+          </section>
+        ))}
+        <section id="todo" aria-labelledby="h-todo">
+          <h2 id="h-todo">Todo el tema</h2>
+          <div class="ep-juegos ep-juegos--todo"><Extras client:visible t={t.n} /></div>
+        </section>
+      </>
+    ) : (
+      <>
+        <section aria-labelledby="h-pasos" class="primera">
+          <h2 id="h-pasos">Pasos</h2>
+          <ol class="pasos">{t.pasos.map((p) => <li><Mates s={p} /></li>)}</ol>
+          <dl class="ficha">
+            <div><dt>Ejemplo</dt><dd><Mates s={t.ejemplo} /></dd></div>
+            <div><dt>Error típico</dt><dd><Mates s={t.error} /></dd></div>
+          </dl>
+        </section>
+        <section aria-labelledby="h-juegos">
+          <h2 id="h-juegos">Practica cada tipo de ejercicio</h2>
+          <div class="ep-juegos">{deTema(t.n).map((j) => <div id={j.id} class="hueco"><Juego client:visible id={j.id} nivel={3} /></div>)}</div>
+        </section>
+        <section id="todo" aria-labelledby="h-todo">
+          <h2 id="h-todo">Todo el tema</h2>
+          <div class="ep-juegos ep-juegos--todo"><Extras client:visible t={t.n} /></div>
+        </section>
+        <section aria-labelledby="h-papel">
+          <h2 id="h-papel">En papel</h2>
+          <Practica ejs={t.practica} />
+        </section>
+      </>
+    )}
+
+    <section aria-labelledby="h-form">
+      <h2 id="h-form">Fórmulas de memoria</h2>
+      <p class="intro">{t.formulario === 'nada' ? 'Ninguna está en el formulario.' : 'Estas no están en el formulario.'} Tapa la lista, escríbela en una hoja en blanco y compara.</p>
+      {t.formulas.latex.length > 0 && <ul class="formulas">{t.formulas.latex.map((f) => <li set:html={mathHtml(`$${f}$`)} />)}</ul>}
+      <ul class="textos">{t.formulas.texto.map((f) => <li><Mates s={f} /></li>)}</ul>
+      {t.formulas.secundarias && <><h3>Secundarias</h3><p class="intro">Salen en las presentaciones, pero no en los dos simulacros. Déjalas para el final.</p><ul class="textos">{t.formulas.secundarias.map((f) => <li><Mates s={f} /></li>)}</ul></>}
+      {t.enFormulario && <><h3>Ya están en el <a href="/formulario/">formulario</a></h3><p class="intro">El examen es sin apuntes, así que también hay que saberlas.</p><ul class="formulas">{t.enFormulario.map((f) => <li set:html={mathHtml(`$${f}$`)} />)}</ul></>}
+    </section>
+
+    <section aria-labelledby="h-mas">
+      <h2 id="h-mas">Más práctica del tema</h2>
+      <ul class="textos">
+        <li><a href={`/temas/${t.n}/`}>Lecciones</a></li>
+        <li><a href={`/ejercicios/?tema=${t.n}`}>Banco de ejercicios con pistas</a></li>
+        {visuales.map((j) => <li><a href={`/juegos/${j.id}/`}>Juego visual: {j.titulo}</a></li>)}
+      </ul>
+    </section>
+    <nav class="sig ui" aria-label="Otros temas">
+      {ant ? <a href={`/exam-prep/${ant.n}/`}>← Tema {ant.n} · {ant.titulo}</a> : <span></span>}
+      {post && <a href={`/exam-prep/${post.n}/`}>Tema {post.n} · {post.titulo} →</a>}
+    </nav>
+  </div>
+</Base>
+<script>import '@/games/examprep/pinta';</script>
+<style>
+  .ep { max-width: 980px; }
+  .eyebrow { color: var(--tx); }
+  .intro { max-width: 65ch; color: var(--ink-2); }
+  .diag { margin-block: var(--s5); }
+  .mapa { margin-block: var(--s4); padding: var(--s3) var(--s4); background: var(--paper-2); border-radius: var(--radius-m); }
+  .mapa__n { margin: 0; }
+  .mapa ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 0 var(--s4); }
+  .mapa a { min-height: 40px; display: flex; align-items: center; gap: var(--s2); color: var(--ink); }
+  .mapa__t a { white-space: nowrap; }
+  @media (min-width: 620px) { .mapa__t { grid-column: span 2; } .mapa .cuads { flex-wrap: nowrap; } }
+  .ep .primera { margin-top: var(--s5); }
+  .bloque, #todo { scroll-margin-top: calc(var(--pegado, 64px) + 12px); }
+  .hueco { display: grid; scroll-margin-top: calc(var(--pegado, 64px) + 12px); }
+  .prio { display: inline-block; margin-left: var(--s3); padding: 2px 10px; font-size: 13px; font-weight: 600; vertical-align: middle; background: var(--accent-tint); color: var(--ink); border-radius: var(--radius-s); }
+  .ficha { margin: 0 0 var(--s4); max-width: 75ch; }
+  .ficha > div { display: grid; grid-template-columns: 8em minmax(0, 1fr); padding: var(--s2) 0; border-bottom: 1px solid var(--rule); }
+  .ficha dt { font: 600 15px/1.9 var(--font-sans); color: var(--tx); }
+  .ficha dd { margin: 0; line-height: 1.6; }
+  .juego1 { margin-bottom: var(--s4); }
+  .pasos { padding-left: 1.3em; max-width: 70ch; }
+  .pasos li { padding: 4px 0; }
+  .formulas { list-style: none; padding: 0; margin: 0 0 var(--s4); display: grid; gap: var(--s3) var(--s5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); align-items: center; }
+  .formulas li { overflow-x: auto; overflow-y: hidden; padding: var(--s2) 0; line-height: 2.2; }
+  .textos { padding-left: 1.2em; max-width: 72ch; }
+  .textos li { padding: 3px 0; }
+  .sig { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s3); margin-top: var(--s7); padding-top: var(--s4); border-top: 1px solid var(--rule); }
+  @media (max-width: 560px) { .ficha > div { grid-template-columns: minmax(0, 1fr); } }
+</style>

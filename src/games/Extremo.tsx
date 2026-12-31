@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { F } from '@/viz/core/F';
 import { Grafico, Partida } from './ui';
 import { rondaExtremo, type ExtRound, type Tipo } from './gen';
 
@@ -37,7 +38,7 @@ function Ronda({ r, fin, hecho }: { r: ExtRound; fin: (p: number) => void; hecho
   const elegir = (t: Tipo) => { if (hecho) return; setElegida(t); fin(t === r.tipo ? 100 : 0); };
   const expl = r.dim === 1
     ? (r.tipo === 'ninguno' ? `f′(${r.c}) = 0 pero f′ no cambia de signo: la curva sigue en la misma dirección (punto de inflexión).` : `f′ cambia de ${r.tipo === 'min' ? '− a +' : '+ a −'} en x = ${r.c}: ${r.tipo === 'min' ? 'mínimo' : 'máximo'} relativo.`)
-    : `D = fₓₓ·f_yy − fₓᵧ² = ${r.D}${r.D < 0 ? ' < 0: punto silla.' : ` > 0 y fₓₓ = ${2 * r.A} ${r.A > 0 ? '> 0: mínimo.' : '< 0: máximo.'}`}`;
+    : `D = f_xx·f_yy − (f_xy)² = ${r.D}${r.D < 0 ? ' < 0: punto silla.' : ` > 0 y f_xx = ${2 * r.A} ${r.A > 0 ? '> 0: mínimo.' : '< 0: máximo.'}`}`;
   return (
     <div className="jg-ronda">
       <p className="jg-q">{r.dim === 1 ? <>¿Qué hay en el punto marcado de <strong>{r.tex}</strong>?</> : <>Mapa de niveles de <strong>{r.tex}</strong> (rojo = alto, azul = bajo). ¿Qué es el punto (0, 0)?</>}</p>
@@ -47,7 +48,7 @@ function Ronda({ r, fin, hecho }: { r: ExtRound; fin: (p: number) => void; hecho
       <div className="jg-opciones" role="group" aria-label="Opciones">
         {opciones.map((t) => <button key={t} type="button" className={`btn jg-btn ${hecho ? (t === r.tipo ? 'jg-op--ok' : t === elegida ? 'jg-op--ko' : '') : ''}`} onClick={() => elegir(t)}>{NOMBRE[t]}</button>)}
       </div>
-      {hecho && <p className="jg-expl">{elegida === r.tipo ? 'Correcto. ' : `Era: ${NOMBRE[r.tipo].toLowerCase()}. `}{expl}</p>}
+      {hecho && <p className="jg-expl">{elegida === r.tipo ? 'Correcto. ' : `Era: ${NOMBRE[r.tipo].toLowerCase()}. `}<F s={expl.replace(/-(?=\d)/g, '−')} /></p>}
     </div>
   );
 }

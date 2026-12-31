@@ -183,26 +183,11 @@ export const glosario: { es: string; en: string; nota: string }[] = [
  {
   "es": "rango",
   "en": "rank",
-  "nota": "Rouché–Frobenius"
- },
- {
-  "es": "sistema compatible determinado / indeterminado / incompatible",
-  "en": "consistent with a unique solution / consistent with infinitely many / inconsistent",
-  "nota": "SCD / SCI / SI"
+  "nota": ""
  },
  {
   "es": "determinante",
   "en": "determinant",
   "nota": ""
- },
- {
-  "es": "valor / vector propio",
-  "en": "eigenvalue / eigenvector",
-  "nota": ""
- },
- {
-  "es": "análisis insumo-producto",
-  "en": "input-output analysis",
-  "nota": "Leontief"
  }
 ];

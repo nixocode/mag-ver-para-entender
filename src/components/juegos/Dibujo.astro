@@ -1,0 +1,31 @@
+---
+// The small drawing on the card of a game with graphs.
+interface Props { id: string }
+const { id } = Astro.props;
+type F = (x: number) => number;
+/** Path of y = f(x) for x in [a, b], inside the box [x0, x1] × [y0, y1] of the drawing; y goes from `lo` to `hi`. */
+const traza = (f: F, [a, b]: number[], [x0, x1]: number[], [lo, hi]: number[], [y0, y1] = [8, 72]) => Array.from({ length: 41 }, (_, k) => { const x = a + ((b - a) * k) / 40; return `${k ? 'L' : 'M'}${(x0 + ((x1 - x0) * k) / 40).toFixed(1)} ${(y1 - ((y1 - y0) * (f(x) - lo)) / (hi - lo)).toFixed(1)}`; }).join('');
+const cubica: F = (x) => x ** 3 - 3 * x, parabola: F = (x) => 3 * x * x - 3;
+const monte: F = (x) => 4 - (x - 3) ** 2 / 3;
+const area = traza(monte, [0.8, 5.2], [38, 112], [0, 4], [12, 68]);
+---
+<svg viewBox="0 0 150 80" aria-hidden="true">
+  {id === 'derivada' && <>
+    <path class="d-eje" d="M6 40h56M88 53h56" /><path d={traza(cubica, [-2.1, 2.1], [8, 60], [-3.4, 3.4])} /><path class="d-tx" d={traza(parabola, [-1.75, 1.75], [90, 142], [-4, 6.2])} />
+    <path class="d-eje" d="M68 40h13M77 36l4 4-4 4" />
+  </>}
+  {id === 'extremo' && <><g transform="rotate(-18 75 40)">{[[58, 31], [42, 22], [26, 13]].map(([a, b]) => <ellipse cx="75" cy="40" rx={a} ry={b} />)}</g><circle class="d-p" cx="75" cy="40" r="4.5" /></>}
+  {id === 'limite' && <><path class="d-eje" d="M10 70h130" /><path class="d-tx" stroke-dasharray="4 4" d="M78 70V18" /><path d="M14 62C36 60 58 54 75.500 43.500M81 26c18-10 36-12 56-13" /><circle class="d-o" cx="78" cy="42" r="4" /><circle class="d-p" cx="78" cy="27.500" r="4" /></>}
+  {id === 'area' && <><path class="d-area" d={`${area}V68H38Z`} /><path class="d-eje" d="M10 68h130" /><path d={traza(monte, [-0.4, 6.4], [18, 132], [0, 4], [12, 68])} /><path class="d-tx" d="M38 68V44M112 68V44" /></>}
+  {id === 'mercado' && <><path class="d-eje" d="M22 8v62h114" /><path d="M30 18 126 62M30 62 126 18" /><path class="d-tx" stroke-dasharray="5 4" d="M22 28h114" /><circle class="d-p" cx="52" cy="28" r="4" /><circle class="d-p" cx="104" cy="28" r="4" /></>}
+  {id === 'gauss' && <><path d="M22 10h-8v60h8M128 10h8v60h-8" /><path class="d-tx" stroke-dasharray="4 4" d="M96 12v56" /><g class="d-n">{[[1, 0, 3], [0, 1, 2]].map((f, i) => f.map((v, j) => <text x={[38, 70, 117][j]} y={33 + 28 * i}>{v}</text>))}</g></>}
+</svg>
+<style>
+  svg { width: 100%; max-width: 150px; height: auto; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .d-eje { stroke: var(--muted); stroke-width: 1.5; }
+  .d-tx { stroke: var(--tx); }
+  .d-p { fill: var(--tx); stroke: var(--paper); stroke-width: 1.5; }
+  .d-o { fill: var(--paper); }
+  .d-area { fill: color-mix(in srgb, var(--tx) 26%, transparent); stroke: none; }
+  .d-n { fill: var(--ink); stroke: none; font: 21px var(--font-serif); text-anchor: middle; }
+</style>

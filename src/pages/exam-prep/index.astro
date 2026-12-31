@@ -1,0 +1,129 @@
+---
+// /exam-prep/ — the Christmas study guide as a section: day plan (ticks), daily routine, one page per tema, and games.
+import Base from '@/layouts/Base.astro';
+import { course } from '@/config/course';
+import { dias, rutina, temasEP } from '@/data/examprep';
+import { juegosEP } from '@/games/examprep/gen';
+const total = juegosEP.length + [1, 2, 3, 4, 5, 6, 7, 8].reduce((n, t) => n + extras(t).length, 0);
+import Juego from '@/games/examprep/Juego';
+import Extras from '@/games/examprep/Extras';
+import { extras, meta, metas } from '@/games/examprep/catalogo';
+import '@/games/examprep/examprep.css';
+---
+<Base title="Exam prep" description={`Plan día a día hasta el examen final de MAG, con ${total} juegos para practicar los 8 temas.`}>
+  <div class="container ep">
+    <header class="cab">
+      <p class="eyebrow">{course.examenFinal.etiqueta}</p>
+      <h1>Exam prep</h1>
+      <p class="lead">Plan hasta el examen, lo esencial de cada tema y {total} juegos con números nuevos en cada partida. Eliges la respuesta o escribes solo los números: los símbolos ya están puestos.</p>
+      <p class="hoy" data-hoy hidden><strong>Hoy</strong> <span data-hoy-t></span> <a data-hoy-a hidden>Ir <span aria-hidden="true">→</span></a></p>
+    </header>
+
+    <section id="temas" class="ancla" aria-labelledby="h-temas">
+      <h2 id="h-temas">Practica por tema</h2>
+      <ol class="temas">
+        {temasEP.map((t) => (
+          <li style={`--c: var(--t${t.n}); --tx: var(--t${t.n}-text)`} data-grupo data-t={t.n}>
+            <span class="temas__n" aria-hidden="true">{t.n}</span>
+            <div><a href={`/exam-prep/${t.n}/`}><span class="sr-only">Tema {t.n}: </span>{t.titulo}</a>
+              <span class="cuads" aria-hidden="true">{metas(t.n).map((m) => <span class="cuad" data-meta={meta(m.modos)} data-ir={`/exam-prep/${t.n}/#${['paso', 'error', 'orden', 'parejas', 'crono', 'cartas'].includes(m.ancla) ? 'todo' : m.ancla}`} data-n={m.titulo}></span>)}</span>
+              <span class="temas__j ui" data-cuenta>{metas(t.n).length} para dominar</span></div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section id="flojos" class="ancla" aria-labelledby="h-flojos" hidden>
+      <h2 id="h-flojos">Lo que peor llevas</h2>
+      <ul class="flojos" data-flojos></ul>
+    </section>
+
+    <section id="mezcla" aria-labelledby="h-mezcla" class="ancla">
+      <h2 id="h-mezcla">Todos los temas mezclados</h2>
+      <div class="ep-juegos ep-juegos--mezcla" id="formulas">
+        <Juego client:load id="mezcla" titulo="Mezcla de los 8 temas" resumen="Ocho preguntas, una de cada tema, en orden aleatorio como en el examen." nivel={3} />
+        <Extras client:load t={0} />
+      </div>
+    </section>
+
+    <section aria-labelledby="h-plan">
+      <h2 id="h-plan">Plan día a día</h2>
+      <p class="nota">Unas 2 horas al día. Los tres primeros días son para el Tema 1, porque el álgebra vuelve a salir en todos los demás. Marca cada día al terminarlo.</p>
+      <ul class="plan">
+        {dias.map((d) => (
+          <li data-dia={d.fecha} data-hasta={d.hasta ?? d.fecha}>
+            <label><input type="checkbox" data-ok={d.fecha} /><span class="sr-only">Hecho: </span><span class="plan__d ui">{d.dia}</span></label>
+            <span class="plan__t">{d.temas}</span>
+            <span class="plan__q">{d.href ? <a href={d.href}>{d.que}</a> : d.que}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="nota">Confirma en Blackboard la fecha límite de la entrega.</p>
+    </section>
+
+    <section aria-labelledby="h-rutina">
+      <h2 id="h-rutina">Cada día</h2>
+      <ul class="rutina">{rutina.map((r) => <li><span class="rutina__m ui">{r.min} min</span><span>{r.que}</span></li>)}</ul>
+    </section>
+  </div>
+</Base>
+<script>
+  import '@/games/examprep/pinta';
+  import { K_DIAS, guardar, leer, mejores } from '@/games/examprep/progreso';
+  // The three temas with fewest things mastered, once there is some score, each with what is left
+  const flojos = () => {
+    const ul = document.querySelector<HTMLElement>('[data-flojos]')!, hay = Object.keys(mejores()).length > 0;
+    ul.closest('section')!.hidden = !hay; if (!hay) return;
+    const ts = [...document.querySelectorAll<HTMLElement>('.temas > li')].map((li) => { const g = [...li.querySelectorAll<HTMLElement>('[data-meta]')]; return { li, faltan: g.filter((x) => !x.classList.contains('ok')), r: g.filter((x) => x.classList.contains('ok')).length / g.length }; }).filter((x) => x.faltan.length).sort((a, b) => a.r - b.r).slice(0, 3);
+    ul.replaceChildren(...ts.map(({ li, faltan }) => {
+      const e = document.createElement('li'), t = document.createElement('strong'); t.textContent = `Tema ${li.dataset.t}. `; e.append(t);
+      faltan.slice(0, 3).forEach((f, i) => { const a = document.createElement('a'), base = li.querySelector('a')!.getAttribute('href')!; a.href = base.replace(/#.*$/, '') + f.dataset.ir!.replace(/^[^#]*/, ''); a.textContent = f.dataset.n!; e.append(i ? ', ' : '', a); });
+      return e;
+    }));
+  };
+  flojos(); addEventListener('examprep', flojos);
+  const hechos = new Set(Object.keys(leer<Record<string, boolean>>(K_DIAS, {})));
+  document.querySelectorAll<HTMLInputElement>('[data-ok]').forEach((c) => {
+    const pinta = () => c.closest('li')!.classList.toggle('hecho', c.checked);
+    c.checked = hechos.has(c.dataset.ok!); pinta();
+    c.addEventListener('change', () => { if (c.checked) hechos.add(c.dataset.ok!); else hechos.delete(c.dataset.ok!); guardar(K_DIAS, Object.fromEntries([...hechos].map((d) => [d, true]))); pinta(); });
+  });
+  const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date()); // YYYY-MM-DD
+  const li = [...document.querySelectorAll<HTMLElement>('[data-dia]')].find((d) => d.dataset.dia! <= hoy && hoy <= d.dataset.hasta!);
+  if (li) {
+    li.setAttribute('aria-current', 'date');
+    const caja = document.querySelector<HTMLElement>('[data-hoy]')!, a = li.querySelector('a'), ir = caja.querySelector<HTMLAnchorElement>('[data-hoy-a]')!;
+    caja.querySelector('[data-hoy-t]')!.textContent = `${li.querySelector('.plan__t')!.textContent}: ${li.querySelector('.plan__q')!.textContent!.trim()}.`;
+    if (a) { ir.href = a.getAttribute('href')!; ir.hidden = false; }
+    caja.hidden = false;
+  }
+</script>
+<style>
+  .lead { max-width: 60ch; color: var(--ink-2); }
+  .hoy { display: inline-block; margin: var(--s2) 0 0; padding: var(--s2) var(--s4); background: var(--accent-tint); border-radius: var(--radius-s); }
+  .hoy a { white-space: nowrap; }
+  .nota { color: var(--ink-2); max-width: 65ch; }
+  .ancla { scroll-margin-top: calc(var(--pegado, 64px) + 16px); }
+  .temas { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); column-gap: var(--s6); }
+  .temas li { position: relative; display: grid; grid-template-columns: 1.6em minmax(0, 1fr); align-items: center; gap: var(--s2); padding-block: var(--s3); border-bottom: 1px solid var(--rule); }
+  .temas .cuads { margin-block: 6px 4px; }
+  .temas .cuad.ok { background: var(--tx); border-color: var(--tx); }
+  .flojos { padding-left: 1.2em; } .flojos li { padding: 4px 0; }
+  .temas__n { font-size: 30px; font-weight: 600; color: var(--tx); }
+  .temas a { color: var(--ink); text-decoration: none; font-weight: 600; }
+  .temas a::after { content: ""; position: absolute; inset: 0; }
+  .temas li:hover a { text-decoration: underline; }
+  .temas__j { font-size: 14px; color: var(--ink-2); }
+  .plan { list-style: none; padding: 0; margin: 0 0 var(--s3); }
+  .plan li { display: grid; grid-template-columns: 9.5em 9em minmax(0, 1fr); gap: 0 var(--s3); align-items: center; min-height: 48px; padding: 4px var(--s2); border-bottom: 1px solid var(--rule); }
+  .plan label { display: flex; align-items: center; gap: var(--s2); min-height: 40px; cursor: pointer; }
+  .plan input { width: 20px; height: 20px; accent-color: var(--accent-fill); }
+  .plan__d { font-size: 15px; }
+  .plan__t { font-weight: 600; }
+  .plan li[aria-current] { background: var(--accent-tint); }
+  .plan li.hecho .plan__q, .plan li.hecho .plan__t { color: var(--ink-2); text-decoration: line-through; }
+  .rutina { list-style: none; padding: 0; margin: 0; max-width: 70ch; }
+  .rutina li { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); padding: var(--s2) 0; border-bottom: 1px solid var(--rule); }
+  .rutina__m { font-size: 15px; font-weight: 600; line-height: 1.9; }
+  @media (max-width: 640px) { .plan li { grid-template-columns: minmax(0, 1fr) auto; padding-block: var(--s2); } .plan__q { grid-column: 1 / -1; padding-left: 28px; } }
+</style>

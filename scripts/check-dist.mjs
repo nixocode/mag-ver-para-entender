@@ -17,6 +17,8 @@ for (const f of walk(dir)) {
     const text = s.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<annotation[\s\S]*?<\/annotation>/g, '').replace(/props="[^"]*"/g, '').replace(/<[^>]+>/g, ' ');
     const leak = text.match(/\$[^$\s][^$]{0,40}\$/);
     if (leak) problems.push(`${f}: unrendered maths ${leak[0]}`);
+    const hoja = s.indexOf('rel="stylesheet"'), fundido = s.indexOf('@view-transition');
+    if (hoja > 0 && !(fundido > 0 && fundido < hoja)) problems.push(`${f}: the fade between pages must be turned on before the first style sheet`);
   }
 }
 if (problems.length) { console.error(problems.join('\n')); process.exit(1); }

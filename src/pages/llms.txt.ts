@@ -12,6 +12,7 @@ export function GET() {
     '## Datos',
     '- [Banco de ejercicios en JSON](/api/ejercicios.json): enunciado, pistas, pasos y respuesta de cada ejercicio.',
     '- [Formulario](/formulario/): tabla de derivadas e integrales en la notación del examen.',
+    '- [Exam prep](/exam-prep/): plan día a día hasta el examen, fórmulas y juegos de preguntas por tema.',
     '- [Método](/metodo/): procedimientos de clase paso a paso.',
     '',
     ...temas.flatMap((t) => [`## Tema ${t.n} · ${t.titulo}${t.propuesto ? ' (propuesto)' : ''}`, ...lecciones.filter((l) => l.tema === t.n).map((l) => `- [${l.titulo}](${leccionHref(l)}): ${l.subtitulo}${l.propuesto ? ' [propuesto]' : ''}`), '']),

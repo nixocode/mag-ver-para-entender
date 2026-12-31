@@ -1,12 +1,13 @@
 import type { PlotConfig, P } from '../core/Plot';
 import { fmt } from '../core/Plot';
 import { num } from '../core/util';
+import { F } from '../core/F';
 
 type F2 = (x: number, y: number) => number;
 const SF: Record<string, { f: F2; tex: string; x: [number, number]; y: [number, number]; levels: number[]; fx: F2; fy: F2 }> = {
   parab: { f: (x, y) => x * x + y * y, tex: 'z = x² + y² (paraboloide)', x: [-3, 3], y: [-3, 3], levels: [0.5, 1, 2, 3, 4.5, 6, 8], fx: (x) => 2 * x, fy: (_x, y) => 2 * y },
   silla: { f: (x, y) => x * x - y * y, tex: 'z = x² − y² (silla)', x: [-3, 3], y: [-3, 3], levels: [-6, -4, -2, -0.5, 0.5, 2, 4, 6], fx: (x) => 2 * x, fy: (_x, y) => -2 * y },
-  cobb: { f: (L, K) => 20 * L ** 0.6 * K ** 0.4, tex: 'P = 20L^0.6 K^0.4 (Cobb–Douglas)', x: [0.1, 20], y: [0.1, 20], levels: [50, 100, 150, 200, 250, 300], fx: (L, K) => 12 * L ** -0.4 * K ** 0.4, fy: (L, K) => 8 * L ** 0.6 * K ** -0.6 },
+  cobb: { f: (L, K) => 20 * L ** 0.6 * K ** 0.4, tex: 'P = 20L^{0.6}K^{0.4} (Cobb–Douglas)', x: [0.1, 20], y: [0.1, 20], levels: [50, 100, 150, 200, 250, 300], fx: (L, K) => 12 * L ** -0.4 * K ** 0.4, fy: (L, K) => 8 * L ** 0.6 * K ** -0.6 },
   coste: { f: (x, y) => 2 * x * x + x * y + y * y + 100, tex: 'c(x, y) = 2x² + xy + y² + 100', x: [-6, 6], y: [-6, 6], levels: [105, 110, 120, 140, 160, 190], fx: (x, y) => 4 * x + y, fy: (x, y) => x + 2 * y },
 };
 const sf = (p: P) => SF[p.fn as string];
@@ -22,7 +23,7 @@ const superficie: PlotConfig = {
   params: [{ key: 'fn', label: 'Superficie', options: Object.entries(SF).map(([v, k]) => ({ v, label: k.tex })), init: 'parab' }, { key: 'x', label: 'x', min: -3, max: 20, step: 0.05, init: 1 }, { key: 'y', label: 'y', min: -3, max: 20, step: 0.05, init: 1 }],
   handles: [{ x: 'x', y: 'y', panel: 1, label: 'Punto (x, y) en el mapa' }],
   panels: [
-    { title: 'Superficie (vista isométrica)', x: [-1.1, 1.1], y: [-0.8, 1.2], height: 260, layers: [
+    { title: 'Superficie (vista isométrica)', x: [-1.1, 1.1], y: [-0.8, 1.2], height: 260, ejes: 'no', layers: [
       ...Array.from({ length: 11 }, (_, i) => ({ t: 'poly' as const, cls: 'muted' as const, fill: false, pts: (p: P) => { const k = sf(p); const zmax = Math.max(...k.levels) * 1.2; const pr = iso(k.f, k.x, k.y, 0.6 / zmax); const xv = k.x[0] + ((k.x[1] - k.x[0]) * i) / 10; const a = Array.from({ length: 21 }, (_, j) => pr(xv, k.y[0] + ((k.y[1] - k.y[0]) * j) / 20)); return [...a, ...[...a].reverse()]; } })),
       ...Array.from({ length: 11 }, (_, i) => ({ t: 'poly' as const, cls: 'tema' as const, fill: false, pts: (p: P) => { const k = sf(p); const zmax = Math.max(...k.levels) * 1.2; const pr = iso(k.f, k.x, k.y, 0.6 / zmax); const yv = k.y[0] + ((k.y[1] - k.y[0]) * i) / 10; const a = Array.from({ length: 21 }, (_, j) => pr(k.x[0] + ((k.x[1] - k.x[0]) * j) / 20, yv)); return [...a, ...[...a].reverse()]; } })),
       { t: 'point', cls: 'accent', at: (p) => { const k = sf(p); const zmax = Math.max(...k.levels) * 1.2; return iso(k.f, k.x, k.y, 0.6 / zmax)(num(p, 'x'), num(p, 'y')); } },
@@ -32,7 +33,7 @@ const superficie: PlotConfig = {
       { t: 'seg', seg: (p) => { const k = sf(p); const x = num(p, 'x'), y = num(p, 'y'); const gx = k.fx(x, y), gy = k.fy(x, y); const n = Math.hypot(gx, gy) || 1; const s = (k.x[1] - k.x[0]) * 0.12; return [x, y, x + (gx / n) * s, y + (gy / n) * s]; }, cls: 'accent', arrow: true },
     ] },
   ],
-  readouts: (p) => { const k = sf(p); const x = num(p, 'x'), y = num(p, 'y'); return [{ k: 'f(x, y)', v: fmt(k.f(x, y)), accent: true }, { k: 'fₓ', v: fmt(k.fx(x, y)) }, { k: 'f_y', v: fmt(k.fy(x, y)) }]; },
+  readouts: (p) => { const k = sf(p); const x = num(p, 'x'), y = num(p, 'y'); return [{ k: 'f(x, y)', v: fmt(k.f(x, y)), accent: true }, { k: 'f_x', v: fmt(k.fx(x, y)) }, { k: 'f_y', v: fmt(k.fy(x, y)) }]; },
   lectura: (p) => { const k = sf(p); const x = num(p, 'x'), y = num(p, 'y'); return `En (${fmt(x)}, ${fmt(y)}) la altura es ${fmt(k.f(x, y))}. Las curvas de nivel son los cortes horizontales de la superficie; la flecha roja (el gradiente) apunta hacia donde f sube más rápido y es perpendicular a la curva de nivel.`; },
 };
 
@@ -55,7 +56,7 @@ const corte: PlotConfig = {
       { t: 'point', at: (p) => [p.dir === 'x' ? num(p, 'x') : num(p, 'y'), cf(num(p, 'x'), num(p, 'y'))], cls: 'accent' },
     ] },
   ],
-  readouts: (p) => { const x = num(p, 'x'), y = num(p, 'y'); return [{ k: 'fₓ = 2xy', v: fmt(2 * x * y), accent: p.dir === 'x' }, { k: 'f_y = x² + 6y', v: fmt(x * x + 6 * y), accent: p.dir === 'y' }]; },
+  readouts: (p) => { const x = num(p, 'x'), y = num(p, 'y'); return [{ k: 'f_x = 2xy', v: fmt(2 * x * y), accent: p.dir === 'x' }, { k: 'f_y = x² + 6y', v: fmt(x * x + 6 * y), accent: p.dir === 'y' }]; },
   lectura: (p) => { const x = num(p, 'x'), y = num(p, 'y'); return p.dir === 'x' ? `Fijando y = ${fmt(y)}, f se convierte en una función de x; su pendiente en x = ${fmt(x)} es ∂f/∂x = 2xy = ${fmt(2 * x * y)}.` : `Fijando x = ${fmt(x)}, f es una función de y; su pendiente en y = ${fmt(y)} es ∂f/∂y = x² + 6y = ${fmt(x * x + 6 * y)}.`; },
 };
 
@@ -75,8 +76,8 @@ const clasificador: PlotConfig = {
     { t: 'contour', f: (x, y, p) => CP[p.fn as string].f(x, y), levels: (p) => CP[p.fn as string].levels },
     ...[0, 1].map((i) => ({ t: 'point' as const, cls: 'accent' as const, at: (p: P) => [CP[p.fn as string].pts[i].x, CP[p.fn as string].pts[i].y] as [number, number], when: (p: P) => CP[p.fn as string].pts.length > i, label: (p: P) => verdict(CP[p.fn as string].pts[i]).v })),
   ] }],
-  extra: (p) => <table className="sign-table"><caption className="ui">D = fₓₓ·f_yy − (fₓᵧ)²</caption><thead><tr><th scope="col">punto</th><th scope="col">fₓₓ</th><th scope="col">f_yy</th><th scope="col">fₓᵧ</th><th scope="col">D</th><th scope="col">veredicto</th></tr></thead><tbody>{CP[p.fn as string].pts.map((k, i) => { const v = verdict(k); return <tr key={i}><td>({k.x}, {k.y})</td><td>{k.fxx}</td><td>{k.fyy}</td><td>{k.fxy}</td><td>{v.D}</td><td>{v.v}</td></tr>; })}</tbody></table>,
-  lectura: (p) => { const k = CP[p.fn as string]; return `${k.tex}: ${k.pts.map((c) => { const v = verdict(c); return `en (${c.x}, ${c.y}) D = ${v.D} → ${v.v}${p.fn === 'ben' ? `, B = ${fmt(k.f(c.x, c.y))}` : ''}`; }).join('; ')}. Curvas de nivel cerradas (óvalos) rodean máximos o mínimos; en una silla se cruzan como hipérbolas.`; },
+  extra: (p) => <table className="sign-table"><caption className="ui"><F s="D = f_xx·f_yy − (f_xy)²" /></caption><thead><tr><th scope="col">punto</th>{['f_xx', 'f_yy', 'f_xy'].map((h) => <th key={h} scope="col"><F s={h} /></th>)}<th scope="col">D</th><th scope="col">veredicto</th></tr></thead><tbody>{CP[p.fn as string].pts.map((k, i) => { const v = verdict(k); return <tr key={i}><td>({fmt(k.x)}, {fmt(k.y)})</td><td>{fmt(k.fxx)}</td><td>{fmt(k.fyy)}</td><td>{fmt(k.fxy)}</td><td>{fmt(v.D)}</td><td>{v.v}</td></tr>; })}</tbody></table>,
+  lectura: (p) => { const k = CP[p.fn as string]; return `${k.tex}: ${k.pts.map((c) => { const v = verdict(c); return `en (${fmt(c.x)}, ${fmt(c.y)}) D = ${fmt(v.D)} → ${v.v}${p.fn === 'ben' ? `, B = ${fmt(k.f(c.x, c.y))}` : ''}`; }).join('; ')}. Curvas de nivel cerradas (óvalos) rodean máximos o mínimos; en una silla se cruzan como hipérbolas.`; },
 };
 
 // ── lagrange-tangencia · P = 50√(LK), 20L + 80K = 16000 ────────────────────────────────

@@ -1,6 +1,7 @@
 import type { PlotConfig, P } from '../core/Plot';
 import { fmt } from '../core/Plot';
 import { nice, num } from '../core/util';
+import { F } from '../core/F';
 
 const simpson = (f: (x: number) => number, a: number, b: number, n = 400) => { const h = (b - a) / n; let s = f(a) + f(b); for (let i = 1; i < n; i++) s += (i % 2 ? 4 : 2) * f(a + i * h); return (s * h) / 3; };
 
@@ -98,6 +99,8 @@ const excedentes: PlotConfig = {
     { t: 'curve', f: (q, p) => num(p, 'a') - 0.5 * q, label: 'D' },
     { t: 'curve', f: (q) => 20 + 1.5 * q, cls: 'accent' },
     { t: 'point', at: (p) => [eq(num(p, 'a')).q, eq(num(p, 'a')).p], label: (p) => `(${nice(eq(num(p, 'a')).q)}, ${nice(eq(num(p, 'a')).p)})` },
+    { t: 'text', at: (p) => { const e = eq(num(p, 'a')); return [e.q / 5, e.p + (num(p, 'a') - e.p) / 3 - 2]; }, text: () => 'EC', when: (p) => num(p, 'a') >= 80 },
+    { t: 'text', at: (p) => { const e = eq(num(p, 'a')); return [e.q / 5, e.p - (e.p - 20) / 3 - 2]; }, text: () => 'EP', when: (p) => num(p, 'a') >= 80 },
   ] }],
   readouts: (p) => { const { q, p: pe } = eq(num(p, 'a')); return [{ k: 'EC', v: fmt(0.25 * q * q) }, { k: 'EP', v: fmt(0.75 * q * q) }, { k: 'p₀q₀', v: fmt(pe * q) }]; },
   lectura: (p) => { const { q, p: pe } = eq(num(p, 'a')); return `Equilibrio en q₀ = ${nice(q)}, p₀ = ${nice(pe)} €. EC = ∫₀^{q₀} D(q) dq − p₀q₀ = ${fmt(0.25 * q * q)} € (zona superior). EP = p₀q₀ − ∫₀^{q₀} S(q) dq = ${fmt(0.75 * q * q)} € (zona inferior).`; },
@@ -136,7 +139,7 @@ const entreCurvas: PlotConfig = {
     { t: 'seg', seg: (p) => { const k = AE[p.fn as string]; const x = Math.min(k.b, Math.max(k.a, num(p, 'x'))); return [x, k.bot(x), x, k.top(x)]; }, cls: 'accent' },
   ] }],
   readouts: (p) => [{ k: 'área', v: AE[p.fn as string].val, accent: true }],
-  lectura: (p) => { const k = AE[p.fn as string]; return `Entre ${k.tex}, de x = ${k.a} a x = ${k.b}, cada franja mide (superior − inferior)·dx. Sumándolas: área = ${k.val}.`; },
+  lectura: (p) => { const k = AE[p.fn as string]; return `Entre ${k.tex}, de x = ${fmt(k.a)} a x = ${fmt(k.b)}, cada franja mide (superior − inferior)·dx. Sumándolas: área = ${k.val}.`; },
 };
 
 // ── sustitucion-patron ─────────────────────────────────────────────────────────────────
@@ -152,7 +155,7 @@ const sustitucion: PlotConfig = {
   prueba: 'Elige una integral y prueba cada u: ¿aparece du en el integrando, salvo una constante?',
   params: [{ key: 'fn', label: 'Integral', options: Object.entries(SU).map(([v, k]) => ({ v, label: k.tex })), init: 'a' }, { key: 'k', label: 'u elegida', min: 0, max: 2, step: 1, init: 0, hidden: true }],
   panels: [],
-  extra: (p, set) => { const k = SU[p.fn as string]; const i = Math.min(num(p, 'k'), k.opciones.length - 1); const o = k.opciones[i]; return <div className="ui sust"><p className="sust__int">{k.tex}</p><div className="explorable__controls" role="group" aria-label="Elige u">{k.opciones.map((op, j) => <button key={j} type="button" className={`btn ${j === i ? 'btn--primary' : 'btn--ghost'}`} aria-pressed={j === i} onClick={() => set({ k: j })}>{op.u}</button>)}</div><p className={o.ok ? 'pos' : 'neg'}>{o.ok ? '✓ Buena elección. ' : '✕ '}{o.por}</p>{o.ok && <p>Resultado: <strong>{k.res}</strong></p>}</div>; },
+  extra: (p, set) => { const k = SU[p.fn as string]; const i = Math.min(num(p, 'k'), k.opciones.length - 1); const o = k.opciones[i]; return <div className="ui sust"><p className="sust__int"><F s={k.tex} /></p><div className="explorable__controls" role="group" aria-label="Elige u">{k.opciones.map((op, j) => <button key={j} type="button" className={`btn ${j === i ? 'btn--primary' : 'btn--ghost'}`} aria-pressed={j === i} onClick={() => set({ k: j })}><F s={op.u} /></button>)}</div><p className={o.ok ? 'pos' : 'neg'}>{o.ok ? '✓ Buena elección. ' : '✕ '}<F s={o.por} /></p>{o.ok && <p>Resultado: <strong><F s={k.res} /></strong></p>}</div>; },
   lectura: (p) => { const k = SU[p.fn as string]; const o = k.opciones[Math.min(num(p, 'k'), k.opciones.length - 1)]; return `${k.tex} con ${o.u}: ${o.por}`; },
 };
 

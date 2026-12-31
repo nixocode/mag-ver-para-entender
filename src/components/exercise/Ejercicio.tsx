@@ -1,10 +1,12 @@
 import { useEffect, useId, useState } from 'react';
 import type { EjercicioT } from '@/content/schemas';
-import type { Veredicto } from '@/lib/check';
+import { partes } from '@/data/partes';
+import type { Juicio } from '@/lib/check';
 import { mathHtml } from '@/lib/math';
 import { leer, guardar, type Registro } from '@/lib/progress';
 import { promptSocratico } from '@/lib/prompt';
 import StepReveal from '../method/StepReveal';
+import { Comprueba, sinFallos } from '../respuesta/Comprueba';
 import AIPromptButton from './AIPromptButton';
 
 const NIVEL: Record<EjercicioT['nivel'], string> = { basico: 'Básico', intermedio: 'Intermedio', avanzado: 'Avanzado', examen: 'Tipo examen' };
@@ -15,23 +17,15 @@ export default function Ejercicio({ e }: { e: EjercicioT }) {
   const uid = useId();
   const [reg, setReg] = useState<Registro>({ estado: 'sin-empezar', pistasUsadas: 0, intentos: 0, ts: 0 });
   const [papel, setPapel] = useState(false);
-  const [input, setInput] = useState('');
-  const [ver, setVer] = useState<Veredicto | null>(null);
   const [solucion, setSolucion] = useState(false);
   const [via, setVia] = useState(0);
   useEffect(() => { const r = leer(e.id); setReg(r); if (r.estado !== 'sin-empezar') setPapel(true); }, [e.id]);
   const update = (p: Partial<Registro>) => setReg((r) => { const n = { ...r, ...p }; guardar(e.id, n); return n; });
 
   const pista = () => { setPapel(true); update({ pistasUsadas: Math.min(3, reg.pistasUsadas + 1), estado: reg.estado === 'sin-empezar' ? 'en-papel' : reg.estado }); };
-  const onCheck = async (ev: React.FormEvent) => {
-    ev.preventDefault();
-    const { comprobar } = await import('@/lib/check'); // mathjs loads on the first check, not with the page
-    const v = comprobar(input, e.respuesta, e.diagnosticos, { primitiva: e.tema === 6 && /∫/.test(e.enunciado) });
-    setVer(v);
-    update({ intentos: reg.intentos + 1, estado: v.ok ? (reg.pistasUsadas === 0 ? 'resuelto-sin-pistas' : 'comprobado') : reg.estado === 'sin-empezar' ? 'en-papel' : reg.estado });
+  const corregido = (v: Juicio) => { // right so far is not an attempt yet
+    if (v.ok || !sinFallos(v)) update({ intentos: reg.intentos + 1, estado: v.ok ? (reg.pistasUsadas === 0 ? 'resuelto-sin-pistas' : 'comprobado') : reg.estado === 'sin-empezar' ? 'en-papel' : reg.estado });
   };
-  const r = e.respuesta;
-  const placeholder = r.tipo === 'numero' ? `p. ej. 15000${r.unidades ? ` (${r.unidades})` : ''}` : r.tipo === 'expresion' ? 'p. ej. 3x^2 - 2x + 1' : r.tipo === 'intervalo' ? 'p. ej. (-inf,3] U (5,inf)' : r.tipo === 'conjunto' ? 'p. ej. 2; -1/3' : r.tipo === 'matriz' ? 'una fila por línea: 1 2' : '';
 
   return (
     <article className="ejercicio cuadricula" aria-labelledby={`${uid}-h`}>
@@ -63,29 +57,11 @@ export default function Ejercicio({ e }: { e: EjercicioT }) {
             {reg.pistasUsadas < 3 && <button type="button" className="btn btn--ghost" onClick={pista}>Pista {reg.pistasUsadas + 1} · {e.pistas[reg.pistasUsadas].titulo}</button>}
           </section>
 
-          {r.tipo !== 'abierta' ? (
-            <form className="ejercicio__check" onSubmit={onCheck} onFocus={() => { void import('@/lib/check'); }}>
-              <label htmlFor={`${uid}-in`} className="ui"><strong>Comprobar resultado</strong>{r.tipo === 'numero' && r.unidades ? ` (${r.unidades})` : ''}</label>
-              <div className="row">
-                {r.tipo === 'opcion' ? (
-                  <select id={`${uid}-in`} value={input} onChange={(ev) => setInput(ev.target.value)} className="input">
-                    <option value="">Elige…</option>
-                    {r.opciones.map((o, i) => <option key={i} value={i}>{o}</option>)}
-                  </select>
-                ) : r.tipo === 'matriz' ? (
-                  <textarea id={`${uid}-in`} className="input" rows={3} value={input} onChange={(ev) => setInput(ev.target.value)} placeholder={placeholder} />
-                ) : (
-                  <input id={`${uid}-in`} className="input" inputMode={r.tipo === 'numero' ? 'decimal' : 'text'} autoComplete="off" value={input} onChange={(ev) => setInput(ev.target.value)} placeholder={placeholder} />
-                )}
-                <button type="submit" className="btn btn--primary">Comprobar</button>
-              </div>
-              <p aria-live="polite" className={`feedback ${ver ? (ver.ok ? 'is-ok' : 'is-bad') : ''}`}>
-                {ver && (ver.ok ? <>✓ ¡Correcto!{ver.aviso ? ` ${ver.aviso}` : ''}</> : <>✕ {ver.mensaje}{reg.pistasUsadas < 3 ? ' ¿Quieres la siguiente pista?' : ''}</>)}
-              </p>
-            </form>
-          ) : (
-            <p className="ui feedback">Este ejercicio se autoevalúa: compara tu hoja con la resolución.</p>
-          )}
+          <div className="ejercicio__check">
+            <p className="ui ejercicio__pide"><strong>Comprobar resultado</strong></p>
+            <Comprueba partes={partes[e.id]} diags={e.diagnosticos} primitiva={e.tema === 6 && /∫/.test(e.enunciado)} principal={e.respuesta.tipo === 'numero' ? e.respuesta.valor : undefined}
+              alCorregir={corregido} coletilla={(v) => (reg.pistasUsadas < 3 && !sinFallos(v) ? ' ¿Quieres la siguiente pista?' : '')} />
+          </div>
 
           <div className="row">
             <button type="button" className="btn" aria-expanded={solucion} onClick={() => setSolucion((s) => !s)}>{solucion ? 'Ocultar resolución' : 'Ver resolución paso a paso'}</button>
