@@ -1,0 +1,11 @@
+/* The latin subsets of the site's fonts stop at ¹²³, so the browser drew x⁴, x⁻², fₓ or ≤ with whatever font it found: another
+   size and another height on each device. These add the missing characters (scripts/mates-font.py), and KaTeX's own font the last few. */
+@font-face { font-family: "Mates Serif"; font-weight: 200 549; font-display: swap; src: url("./fonts/mates-serif-400.woff2") format("woff2"); }
+@font-face { font-family: "Mates Serif"; font-weight: 550 900; font-display: swap; src: url("./fonts/mates-serif-600.woff2") format("woff2"); }
+@font-face { font-family: "Mates Sans"; font-weight: 200 549; font-display: swap; src: url("./fonts/mates-sans-400.woff2") format("woff2"); }
+@font-face { font-family: "Mates Sans"; font-weight: 550 900; font-display: swap; src: url("./fonts/mates-sans-600.woff2") format("woff2"); }
+@font-face { font-family: "Mates Mono"; font-weight: 200 549; font-display: swap; src: url("./fonts/mates-mono-400.woff2") format("woff2"); }
+@font-face { font-family: "Mates Mono"; font-weight: 550 900; font-display: swap; src: url("./fonts/mates-mono-600.woff2") format("woff2"); }
+@font-face { font-family: "Mates Signos"; font-weight: 200 549; font-display: swap; src: url("katex/dist/fonts/KaTeX_Main-Regular.woff2") format("woff2"); unicode-range: U+21D2, U+21D4, U+27F9, U+27FA, U+2208, U+2218, U+2223, U+2225, U+2229, U+222A, U+2261; }
+@font-face { font-family: "Mates Signos"; font-weight: 550 900; font-display: swap; src: url("katex/dist/fonts/KaTeX_Main-Bold.woff2") format("woff2"); unicode-range: U+21D2, U+21D4, U+27F9, U+27FA, U+2208, U+2218, U+2223, U+2225, U+2229, U+222A, U+2261; }
+@font-face { font-family: "Mates Signos"; font-display: swap; src: url("katex/dist/fonts/KaTeX_AMS-Regular.woff2") format("woff2"); unicode-range: U+2102, U+2115, U+211A, U+211D, U+2124; }

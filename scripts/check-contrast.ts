@@ -1,7 +1,7 @@
 // WCAG contrast gate for design tokens (§6.2). Run: node scripts/check-contrast.ts
 // Text tokens (*-text, ink, ink-2, accent-text, good/warn/bad) need >= 4.5:1 on --paper and --paper-2.
 // Graphics tokens (tema bases, accent, muted) need >= 3:1 on --paper.
-// --on-accent needs >= 4.5:1 on --accent (RESULTADO panel, LessonHero) for large-and-small text.
+// --on-accent needs >= 4.5:1 on --accent (RESULTADO panel) for large-and-small text.
 import { readFileSync } from 'node:fs';
 
 const css = readFileSync(new URL('../src/styles/tokens.css', import.meta.url), 'utf8');

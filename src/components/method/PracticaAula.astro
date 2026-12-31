@@ -1,11 +1,10 @@
 ---
 import { mathHtml } from '@/lib/math';
 interface Props { minutos?: number; ejercicios: { enunciado: string; correccion?: string }[]; instruccion?: string }
-const { minutos = 6, ejercicios, instruccion = 'Resolvedlos en este orden.' } = Astro.props;
+const { minutos = 6, ejercicios, instruccion = 'Resuélvelos en papel, en este orden.' } = Astro.props;
 ---
 <section class="practica cuadricula" data-practica data-min={minutos}>
-  <p class="eyebrow">Práctica en el aula</p>
-  <p class="practica__instr">{instruccion} <strong>Tenéis {minutos} minutos.</strong></p>
+  <p class="practica__instr">{instruccion} <strong>Tienes {minutos} minutos.</strong></p>
   <div class="practica__timer no-print">
     <button class="btn" type="button" data-timer-btn>Iniciar cronómetro</button>
     <span class="practica__time readout" data-timer-out role="timer" aria-live="off">{String(minutos).padStart(2, '0')}:00</span>
@@ -13,7 +12,7 @@ const { minutos = 6, ejercicios, instruccion = 'Resolvedlos en este orden.' } = 
   <ol class="practica__list">
     {ejercicios.map((e) => (
       <li>
-        <p set:html={mathHtml(e.enunciado)} />
+        <p set:html={mathHtml(e.enunciado.replace(/^\d+\.\s*/, ""))} />
         {e.correccion && <details class="practica__corr"><summary>Ver corrección</summary><p set:html={mathHtml(e.correccion)} /></details>}
       </li>
     ))}
@@ -37,5 +36,5 @@ const { minutos = 6, ejercicios, instruccion = 'Resolvedlos en este orden.' } = 
   .practica__timer { display: flex; gap: var(--s4); align-items: center; margin-bottom: var(--s4); }
   .practica__time { font-family: var(--font-mono); font-size: 24px; font-weight: 600; }
   .practica__list li { margin-bottom: var(--s4); }
-  .practica__corr summary { cursor: pointer; font-family: var(--font-sans); font-size: 14px; font-weight: 600; color: var(--accent-text); min-height: 44px; display: flex; align-items: center; }
+  .practica__corr summary { cursor: pointer; font-family: var(--font-sans); font-size: 14px; font-weight: 600; color: var(--accent-text); width: fit-content; padding-block: 11px; }
 </style>

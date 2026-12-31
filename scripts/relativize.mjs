@@ -29,6 +29,7 @@ for (const f of walk(out)) {
     s = s.replace(/data-root="\/"/, `data-root="${prefix}"`);
     // Attributes that point inside the site.
     s = s.replace(/(\s(?:href|src|component-url|renderer-url|before-hydration-url|action|poster)=)(["'])\/(?!\/)([^"']*)\2/g, (_, a, q, p) => `${a}${q}${prefix}${fixPath(p)}${q}`);
+    s = s.replace(/(content="\d+;\s*url=)\/(?!\/)([^"]*)"/g, (_, a, p) => `${a}${prefix}${fixPath(p)}"`); // the pages that only redirect
     // Anything else that names a hashed asset (inline module imports, CSS url()).
     s = s.replace(/(["'(])\/assets\//g, `$1${prefix}assets/`);
     writeFileSync(f, s); nHtml++;

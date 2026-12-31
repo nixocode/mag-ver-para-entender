@@ -1,0 +1,105 @@
+---
+// The steps of a page: a list that stays on the left on a computer, and a bar on top that opens it on a phone.
+// One piece of HTML for both, so there is a single list of steps. src/lib/pasos.ts moves it; without JavaScript it is a
+// plain index of the page.
+import { mathHtml } from '@/lib/math';
+import type { Paso } from '@/lib/ruta';
+interface Props { pasos: Paso[]; nombre: string; sub: string; etiqueta: string; unidad: string; cuenta: boolean }
+const { pasos, nombre, sub, etiqueta, unidad, cuenta } = Astro.props;
+const juegos = pasos.reduce((n, p) => n + (p.juegos?.length ?? 0), 0);
+---
+<nav class="riel ui no-print" aria-label={etiqueta} data-riel>
+  <details class="riel__caja" open>
+    <summary class="riel__barra">
+      <span class="riel__segs" aria-hidden="true">{pasos.map(() => <span data-seg></span>)}</span>
+      <span class="riel__ahora"><span class="riel__num">{unidad} <span data-num>1</span> de {pasos.length}</span> <span class="riel__nombre" data-nombre set:html={mathHtml(pasos[0].titulo)} /></span>
+      <span class="riel__flecha" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" /></svg></span>
+    </summary>
+    <div class="riel__panel">
+      <p class="riel__h"><span class="riel__sub">{sub}</span> <strong>{nombre}</strong> {cuenta && <span class="riel__sub"><span data-hechos>0</span> de {pasos.length} pasos hechos</span>}{juegos > 0 && <span class="riel__sub"><span data-dominados>0</span> de {juegos} juegos dominados</span>}</p>
+      <ol class="riel__pasos">
+        {pasos.map((p, i) => (
+          <li class="riel__paso" data-paso={p.id} data-juegos={p.juegos?.join(' ')}>
+            <a class="riel__a" href={`#${p.id}`}>
+              <span class="riel__o" aria-hidden="true"><span class="riel__i">{i + 1}</span><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2L18.5 8" /></svg></span>
+              <span class="riel__t" set:html={mathHtml(p.titulo)} />
+              <span class="sr-only" data-dicho></span>
+              {p.juegos && p.juegos.length > 1 && <span class="riel__cuads" aria-hidden="true">{p.juegos.map(() => <span></span>)}</span>}
+            </a>
+            {p.partes.length > 1 && (
+              <ul class="riel__partes">
+                {p.partes.map((x) => <li><a href={`#${x.id}`}><span class="riel__tipo" aria-hidden="true">{x.tipo === 'grafico' ? '◎' : '✎'}</span><span><span class="sr-only">{x.tipo === 'grafico' ? 'Gráfico: ' : 'Ejemplo: '}</span><span set:html={mathHtml(x.titulo)} /></span></a></li>)}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ol>
+      <div class="riel__pie" data-pie hidden>
+        {cuenta && <button type="button" data-marcar>Marcar la sesión como hecha</button>}
+        <button type="button" data-vista>Ver todo en una página</button>
+      </div>
+    </div>
+  </details>
+</nav>
+<style>
+  .riel { --o: 26px; }
+  .riel__barra { list-style: none; }
+  .riel__barra::-webkit-details-marker { display: none; }
+  .riel__h { display: grid; margin: 0 0 var(--s3); padding-left: var(--s2); font-size: 16px; line-height: 1.35; }
+  .riel__sub { font-size: 13px; color: var(--ink-2); }
+  .riel__pasos, .riel__partes { list-style: none; margin: 0; padding: 0; }
+  .riel__paso { position: relative; }
+  .riel__paso:not(:last-child)::before { content: ""; position: absolute; left: calc(var(--s2) + var(--o) / 2 - 1.5px); top: calc(7px + var(--o)); bottom: -7px; width: 3px; background: var(--via); }
+  .riel__paso[data-hecho]:not(:last-child)::before { background: var(--tx); }
+  .riel__a { position: relative; display: grid; grid-template-columns: var(--o) minmax(0, 1fr); gap: var(--s3); align-items: start; padding: 7px var(--s2); min-height: 40px; border-radius: 10px; color: var(--ink-2); text-decoration: none; line-height: 1.3; }
+  .riel__a:hover { color: var(--ink); background: var(--paper-2); }
+  .riel__o { width: var(--o); height: var(--o); border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 600; line-height: 1; color: var(--tx); background: var(--paper); border: 3px solid var(--via); }
+  .riel__o > * { grid-area: 1 / 1; }
+  .riel__o svg { display: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+  .riel__t { padding-top: 3px; font-size: 15px; }
+  /* One square for each game of the step, filled when it is mastered. */
+  .riel__cuads { grid-column: 2; display: flex; flex-wrap: wrap; gap: 3px; margin: -4px 0 3px; }
+  .riel__cuads span { width: 12px; height: 12px; border: 1.5px solid var(--tx); border-radius: 2px; }
+  .riel__cuads span[data-ok] { background: var(--tx); }
+  .riel__paso[data-hecho] .riel__o { background: var(--tx); border-color: var(--tx); color: var(--paper); }
+  .riel__paso[data-hecho] .riel__i { visibility: hidden; }
+  .riel__paso[data-hecho] .riel__o svg { display: block; }
+  .riel__a[aria-current] { color: var(--ink); font-weight: 600; background: var(--tint); }
+  .riel__a[aria-current] .riel__o { border-color: var(--tx); }
+  /* What is inside the step you are on. */
+  .riel__partes { display: none; padding: 2px 0 var(--s2) calc(var(--s2) + var(--o) + var(--s3)); }
+  .riel__a[aria-current] + .riel__partes { display: block; }
+  .riel__partes a { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 6px; padding: 4px 0; font-size: 13.5px; line-height: 1.3; color: var(--ink-2); text-decoration: none; }
+  .riel__partes a:hover { color: var(--ink); text-decoration: underline; }
+  .riel__tipo { color: var(--tx); }
+  .riel__pie { margin-top: var(--s3); padding-top: var(--s3); border-top: 1px solid var(--rule); display: grid; justify-items: start; }
+  .riel__pie button { min-height: 36px; padding: 0 var(--s2); border: 0; background: none; color: var(--ink-2); font: 500 14px var(--font-sans); text-align: left; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); cursor: pointer; }
+  .riel__pie button:hover { color: var(--ink); text-decoration-color: currentColor; }
+
+  @media (min-width: 1100px) {
+    .riel { position: sticky; top: calc(var(--pegado) + var(--s5)); max-height: calc(100vh - var(--pegado) - var(--s6)); overflow-y: auto; scrollbar-width: thin; padding-right: var(--s1); }
+    .riel__barra { display: none; }
+  }
+  @media (max-width: 1099px) {
+    :global(:root[data-pasos]) .riel { position: sticky; top: 0; z-index: 19; margin-inline: calc(-1 * var(--gutter)); background: var(--paper); border-bottom: 1px solid var(--rule); box-shadow: 0 6px 14px -12px rgb(16 18 20 / 0.5); }
+    .riel__barra { cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 var(--s3); min-height: 54px; padding: var(--s2) var(--gutter); }
+    .riel__segs { grid-column: 1 / -1; display: flex; gap: 4px; }
+    .riel__segs span { flex: 1; height: 4px; border-radius: 4px; background: color-mix(in srgb, var(--c) 28%, var(--paper)); }
+    .riel__segs span[data-hecho] { background: var(--tx); }
+    .riel__segs span[data-ahora] { background: var(--c); box-shadow: 0 0 0 1.5px var(--paper), 0 0 0 3px var(--c); }
+    .riel__ahora { min-width: 0; display: flex; align-items: baseline; gap: var(--s2); overflow: hidden; white-space: nowrap; padding-top: 6px; }
+    .riel__num { flex: none; font-size: 13px; font-weight: 600; color: var(--tx); }
+    .riel__nombre { overflow: hidden; text-overflow: ellipsis; font-weight: 600; font-size: 15px; }
+    .riel__flecha { padding-top: 6px; }
+    .riel__flecha svg { display: block; width: 22px; height: 22px; fill: none; stroke: var(--ink-2); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform 150ms var(--ease); }
+    .riel__caja[open] .riel__flecha svg { transform: rotate(180deg); }
+    .riel__panel { padding: var(--s3) var(--gutter) var(--s4); }
+    :global(:root[data-pasos]) .riel__panel { position: absolute; inset: 100% 0 auto; max-height: calc(100dvh - 90px); overflow-y: auto; background: var(--paper); border-block: 1px solid var(--rule); box-shadow: var(--shadow-2); }
+    :global(:root:not([data-pasos])) .riel__barra { display: none; }
+    .riel__a { min-height: 44px; padding-block: 9px; }
+    .riel__paso:not(:last-child)::before { top: calc(9px + var(--o)); bottom: -9px; }
+    /* On a narrow screen the step itself lists what it holds, under its title (Paso.astro). */
+    .riel__a[aria-current] + .riel__partes { display: none; }
+    .riel__pie button { min-height: 44px; }
+  }
+</style>

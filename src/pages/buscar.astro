@@ -29,7 +29,8 @@ import Base from '@/layouts/Base.astro';
     st.textContent = res.length ? `${res.length}${res.length === 40 ? '+' : ''} resultados` : 'Sin resultados.';
     ol.innerHTML = res.map((it) => `<li><a href="${link(it.h)}"><span class="bus__k">${esc(it.k)}</span> <strong>${esc(it.t)}</strong></a><span class="bus__d">${esc(it.d)}</span></li>`).join('');
   };
-  fetch(link('/api/buscar.json')).then((r) => r.json()).then((j: It[]) => {
+  // The number skips the old copy that the service worker of the first version keeps.
+  fetch(link('/api/buscar.json?v=3')).then((r) => r.json()).then((j: It[]) => {
     idx = j.map((it) => ({ ...it, n: norm(`${it.t} ${it.d} ${it.x ?? ''}`), nt: norm(it.t) }));
     const q0 = new URLSearchParams(location.search).get('q'); if (q0) inp.value = q0;
     go();

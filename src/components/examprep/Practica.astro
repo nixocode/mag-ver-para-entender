@@ -1,0 +1,13 @@
+---
+import type { Ej } from '@/data/examprep';
+import { Mates } from '@/games/examprep/Mates';
+interface Props { ejs: Ej[] }
+---
+<ul class="ep-prac">
+  {Astro.props.ejs.map((e) => (
+    <li>
+      <span class="ep-prac__id">{e.id}</span><span><Mates s={e.q} /></span>
+      <details><summary>Ver solución<span class="sr-only"> de {e.id}</span></summary><p><Mates s={e.a} /></p></details>
+    </li>
+  ))}
+</ul>

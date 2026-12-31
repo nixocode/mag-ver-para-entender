@@ -1,0 +1,114 @@
+---
+// /exam-prep/<tema>/ — the Exam prep of a tema, one part at a time like the lessons: each type of exercise with its games,
+// the games of the whole tema, paper practice with answers, and the formulas to know by heart. Tema 1 has a part for each of
+// its 8 blocks, and a diagnostic that says where to start. The list on the left shows what is mastered (squares).
+import Base from '@/layouts/Base.astro';
+import PasoAPaso from '@/components/leccion/PasoAPaso.astro';
+import Paso from '@/components/leccion/Paso.astro';
+import TemaGlyph from '@/components/ui/TemaGlyph.astro';
+import Practica from '@/components/examprep/Practica.astro';
+import { temas } from '@/config/course';
+import { juegos } from '@/config/juegos';
+import { bloquesT1, temasEP } from '@/data/examprep';
+import Extras from '@/games/examprep/Extras';
+import { deTema } from '@/games/examprep/gen';
+import Juego from '@/games/examprep/Juego';
+import { Mates } from '@/games/examprep/Mates';
+import '@/games/examprep/examprep.css';
+import { mathHtml } from '@/lib/math';
+import { colores, juegosDe, ruta, siguienteDe, type Paso as TPaso } from '@/lib/ruta';
+export function getStaticPaths() { return temasEP.map((t) => ({ params: { t: String(t.n) }, props: { t } })); }
+const { t } = Astro.props;
+const tema = temas.find((x) => x.n === t.n)!, bloques = t.n === 1 ? bloquesT1 : [], tipos = deTema(t.n);
+const marcas = juegosDe(t.n); // first the games of each type of exercise, then the ones of the whole tema
+const graficas = juegos.filter((j) => j.temas.includes(t.n));
+const partes: TPaso[] = [
+  ...(bloques.length
+    ? bloques.map((b): TPaso => ({ id: b.juego, titulo: b.titulo, promesa: b.prioritario ? 'Prioritario en la guía del profesor.' : undefined, partes: [], juegos: [marcas[tipos.findIndex((j) => j.id === b.juego)]] }))
+    : [{ id: 'tipos', titulo: 'Cada tipo de ejercicio', partes: [], juegos: marcas.slice(0, tipos.length) }]),
+  { id: 'todo', titulo: 'Todo el tema', partes: [], juegos: marcas.slice(tipos.length) },
+  ...(bloques.length ? [] : [{ id: 'papel', titulo: 'En papel', partes: [] }]),
+  { id: 'h-form', titulo: 'Fórmulas de memoria', partes: [] },
+];
+const fin = siguienteDe(await ruta(), `x:${t.n}`), unidad = bloques.length ? 'Bloque' : 'Parte';
+const props = (id: string) => { const i = partes.findIndex((p) => p.id === id); return { paso: partes[i], i, total: partes.length, ant: partes[i - 1], sig: partes[i + 1], fin, unidad }; };
+---
+<Base title={`Exam prep · Tema ${t.n}`} description={`${tema.titulo}: pasos, fórmulas, ejercicios con solución y ${marcas.length} juegos para el examen de MAG.`} lectura>
+  <div class="ep" style={colores(t.n)}>
+    <header class="cab">
+      <div class="container cab__fila">
+        <div>
+          <p class="cab__n ui">Tema {t.n} · {tema.titulo}</p>
+          <h1>Exam prep</h1>
+          {bloques.length > 0 && <p class="cab__sub">El profesor marca como prioritarias las ecuaciones cuadráticas y las sumatorias (bloques 5 y 7). Los demás bloques son la base para que esos dos, y el resto del curso, te salgan.</p>}
+        </div>
+        <TemaGlyph n={t.n} vivo class="cab__glyph" />
+      </div>
+    </header>
+    {bloques.length > 0 && <div class="container diag"><Juego client:load id="diagnostico" titulo="Diagnóstico" resumen="Ocho preguntas, una por bloque. Al final te dice por qué bloques empezar." nivel={2} /></div>}
+
+    <PasoAPaso pasos={partes} nombre="Exam prep" sub={`Tema ${t.n}`} ruta={`/exam-prep/${t.n}/`} clave={`x:${t.n}`} etiqueta="Partes de Exam prep" unidad={unidad}>
+      {bloques.map((b) => (
+        <Paso {...props(b.juego)}>
+          <dl class="ficha">
+            <div><dt>Regla</dt><dd><Mates s={b.regla} /></dd></div>
+            <div><dt>Ejemplo</dt><dd><Mates s={b.ejemplo} /></dd></div>
+            <div><dt>Error típico</dt><dd><Mates s={b.error} /></dd></div>
+            <div><dt>Dónde vuelve</dt><dd><Mates s={b.vuelve} /></dd></div>
+          </dl>
+          <Juego client:visible id={b.juego} titulo="Practica" nivel={3} />
+          <h3 class="papel">En papel</h3>
+          <Practica ejs={b.practica} />
+        </Paso>
+      ))}
+      {bloques.length === 0 && (
+        <Paso {...props('tipos')}>
+          <ol class="pasos-ep">{t.pasos.map((p) => <li><Mates s={p} /></li>)}</ol>
+          <dl class="ficha">
+            <div><dt>Ejemplo</dt><dd><Mates s={t.ejemplo} /></dd></div>
+            <div><dt>Error típico</dt><dd><Mates s={t.error} /></dd></div>
+          </dl>
+          <div class="ep-juegos">{tipos.map((j) => <div id={j.id} class="hueco"><Juego client:visible id={j.id} nivel={3} /></div>)}</div>
+        </Paso>
+      )}
+      <Paso {...props('todo')}>
+        <div class="ep-juegos ep-juegos--todo"><Extras client:visible t={t.n} /></div>
+        {graficas.length > 0 && <p class="ui graficas">Con gráficas: {graficas.map((j, i) => <>{i > 0 && ' · '}<a href={`/juegos/${j.id}/`}>{j.titulo}</a></>)}</p>}
+      </Paso>
+      {bloques.length === 0 && <Paso {...props('papel')}><Practica ejs={t.practica} /></Paso>}
+      <Paso {...props('h-form')}>
+        <p class="intro">{t.formulario === 'nada' ? 'Ninguna está en el formulario.' : 'Estas no están en el formulario.'} Tapa la lista, escríbela en una hoja en blanco y compara.</p>
+        {t.formulas.latex.length > 0 && <ul class="formulas">{t.formulas.latex.map((f) => <li set:html={mathHtml(`$${f}$`)} />)}</ul>}
+        <ul class="textos">{t.formulas.texto.map((f) => <li><Mates s={f} /></li>)}</ul>
+        {t.formulas.secundarias && <><h3>Secundarias</h3><p class="intro">Salen en las presentaciones, pero no en los dos simulacros. Déjalas para el final.</p><ul class="textos">{t.formulas.secundarias.map((f) => <li><Mates s={f} /></li>)}</ul></>}
+        {t.enFormulario && <><h3>Ya están en el <a href="/formulario/">formulario</a></h3><p class="intro">El examen es sin apuntes, así que también hay que saberlas.</p><ul class="formulas">{t.enFormulario.map((f) => <li set:html={mathHtml(`$${f}$`)} />)}</ul></>}
+      </Paso>
+    </PasoAPaso>
+  </div>
+</Base>
+<style>
+  .ep { padding-block: 0; }
+  .cab { background: linear-gradient(var(--tint), var(--paper)); padding-block: var(--s5) var(--s4); }
+  .cab__fila { display: flex; align-items: center; justify-content: space-between; gap: var(--s5); }
+  .cab__n { margin: 0 0 var(--s1); font-size: 14px; font-weight: 600; color: var(--tx); }
+  .cab h1 { margin-bottom: var(--s2); font-size: clamp(26px, 2.8vw, 38px); }
+  .cab__sub { margin: 0; color: var(--ink-2); }
+  .cab :global(.cab__glyph) { flex: none; width: 160px; height: 80px; --glyph-bg: var(--tint); }
+  @media (max-width: 819px) { .cab :global(.cab__glyph), .cab__n { display: none; } .cab { padding-block: var(--s4) var(--s3); } .cab__sub { font-size: 16px; line-height: 1.45; } }
+  .diag { padding-block: var(--s2) var(--s4); }
+  .intro { max-width: 65ch; color: var(--ink-2); }
+  .hueco { display: grid; scroll-margin-top: calc(var(--pegado) + 12px); }
+  .papel { margin-top: var(--s5); }
+  .graficas { margin: var(--s4) 0 0; color: var(--ink-2); }
+  .ficha { margin: 0 0 var(--s4); max-width: 75ch; }
+  .ficha > div { display: grid; grid-template-columns: 8em minmax(0, 1fr); padding: var(--s2) 0; border-bottom: 1px solid var(--rule); }
+  .ficha dt { font: 600 15px/1.9 var(--font-sans); color: var(--tx); }
+  .ficha dd { margin: 0; line-height: 1.6; }
+  .pasos-ep { padding-left: 1.3em; max-width: 70ch; margin-top: 0; }
+  .pasos-ep li { padding: 4px 0; }
+  .formulas { list-style: none; padding: 0; margin: 0 0 var(--s4); display: grid; gap: var(--s3) var(--s5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); align-items: center; }
+  .formulas li { overflow-x: auto; overflow-y: hidden; padding: var(--s2) 0; line-height: 2.2; }
+  .textos { padding-left: 1.2em; max-width: 72ch; }
+  .textos li { padding: 3px 0; }
+  @media (max-width: 560px) { .ficha > div { grid-template-columns: minmax(0, 1fr); } }
+</style>

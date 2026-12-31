@@ -4,7 +4,7 @@ const HAE = 'Haeussler, E. F., Paul, R. S. y Wood, R. J. (2008). Matemáticas pa
 
 export const t3: Leccion[] = [
   {
-    tema: 3, slug: 'limites', sesion: 1, minutos: 90, fuente: 'slides', haeussler: '10.1–10.2',
+    tema: 3, slug: 'limites', corto: 'Límites', sesion: 1, minutos: 90, fuente: 'slides', haeussler: '10.1–10.2',
     titulo: 'Límites',
     subtitulo: 'Límites por sustitución, la forma 0/0, límites laterales, límites infinitos y al infinito.',
     libroBase: `${HAE} Capítulo 10, secciones 10.1 «Límites» y 10.2 «Límites (continuación)», pp. 451–468.`,
@@ -39,11 +39,17 @@ export const t3: Leccion[] = [
         ],
       },
       {
-        titulo: 'Límites laterales y límites infinitos', promesa: 'Cuando la izquierda y la derecha no se ponen de acuerdo.',
+        titulo: 'Límites laterales', promesa: 'Cuando la izquierda y la derecha no se ponen de acuerdo.',
         items: [
           { k: 'caja', etiqueta: 'Teorema', titulo: 'Existencia del límite', t: '$\\lim_{x \\to a} f(x)$ existe si y solo si existen los dos límites laterales y son iguales.' },
           { k: 'viz', id: 'limites-laterales' },
           { k: 'ejemplo', desde: 'E3.4', titulo: 'Límites laterales de una función a trozos', economica: false },
+        ],
+      },
+      {
+        titulo: 'Límites infinitos', promesa: 'La función crece sin tope cerca de un punto.',
+        items: [
+          { k: 'p', t: 'Si al acercarse a $a$ el denominador tiende a 0 y el numerador no, el cociente crece sin límite en valor absoluto: el resultado es $+\\infty$ o $-\\infty$ según el signo de cada lado, y la recta $x = a$ es una **asíntota vertical**.' },
           { k: 'viz', id: 'asintota-vertical' },
           { k: 'ejemplo', desde: 'E3.5', titulo: 'Límites infinitos y asíntota vertical', economica: false },
         ],
@@ -51,10 +57,16 @@ export const t3: Leccion[] = [
       {
         titulo: 'Límites al infinito', promesa: 'Para x muy grande, solo mandan los términos dominantes.',
         items: [
-          { k: 'caja', etiqueta: 'Regla', titulo: 'Términos dominantes', t: ['Para un cociente de polinomios, $\\lim_{x\\to\\infty}$ es el límite del cociente de los términos de mayor grado.', 'Grado arriba < abajo ⇒ 0 · iguales ⇒ cociente de coeficientes · arriba > abajo ⇒ $\\pm\\infty$.'] },
+          { k: 'caja', etiqueta: 'Regla', titulo: 'Términos dominantes', t: ['Para un cociente de polinomios, $\\lim_{x\\to\\infty}$ es el límite del cociente de los términos de mayor grado.', 'Mayor grado abajo ⇒ el límite es 0.', 'Mismo grado ⇒ cociente de los coeficientes de esos términos.', 'Mayor grado arriba ⇒ $\\pm\\infty$.'] },
           { k: 'viz', id: 'terminos-dominantes' },
           { k: 'ejemplo', desde: 'E3.3', titulo: 'Tres límites al infinito', economica: false, otrasVias: [{ titulo: 'Dividir entre la mayor potencia', pasos: [{ expr: 'a) $\\dfrac{5x^2 - 3x}{2x^2 + 7} = \\dfrac{5 - 3/x}{2 + 7/x^2}$' }, { expr: '$\\to \\dfrac{5 - 0}{2 + 0} = \\dfrac{5}{2}$ ✓' }] }] },
           { k: 'ejemplo', desde: 'E3.9', titulo: 'Cuota de mercado a largo plazo' },
+        ],
+      },
+      {
+        titulo: 'El número e', promesa: 'El límite del interés compuesto cuando se capitaliza sin parar.',
+        items: [
+          { k: 'p', t: 'Si un capital se capitaliza $n$ veces al año a un tipo del 100 %, se multiplica por $\\left(1 + \\tfrac{1}{n}\\right)^n$. Al aumentar $n$ el resultado crece, pero no sin límite: $\\lim_{n \\to \\infty} \\left(1 + \\tfrac{1}{n}\\right)^n = e \\approx 2.718$.' },
           { k: 'viz', id: 'numero-e' },
         ],
       },
@@ -84,11 +96,10 @@ export const t3: Leccion[] = [
     ],
     encuentra: { enunciado: 'Calcula $\\lim_{x\\to\\infty} \\dfrac{4x^2 - 1}{8x^2 + 3x}$.', lineas: ['Términos dominantes: $4x^2$ y $8x^2$', '$\\dfrac{8x^2}{4x^2} = 2$', 'El límite es 2'], errorEn: 1, explicacion: 'El dominante del numerador va arriba: $\\dfrac{4x^2}{8x^2} = \\dfrac{1}{2}$.' },
     resumen: ['El límite describe la tendencia, no el valor en el punto.', 'Sustituir; si 0/0, factorizar; si k/0, laterales.', 'El límite existe si los laterales coinciden.', 'Al infinito mandan los términos dominantes.'],
-    proxima: { titulo: 'Continuidad y desigualdades no lineales', href: '/temas/3/continuidad/', descripcion: 'Cuándo una función «no da saltos».' },
     verify: ['L3.1.p1', 'L3.1.p2', 'L3.1.caso', 'L3.1.err'],
   },
   {
-    tema: 3, slug: 'continuidad', sesion: 2, minutos: 90, fuente: 'slides', haeussler: '10.3–10.4',
+    tema: 3, slug: 'continuidad', corto: 'Continuidad', sesion: 2, minutos: 90, fuente: 'slides', haeussler: '10.3–10.4',
     titulo: 'Continuidad (y desigualdades no lineales)',
     subtitulo: 'Las tres condiciones de continuidad, tipos de discontinuidad y desigualdades no lineales.',
     libroBase: `${HAE} Capítulo 10, secciones 10.3 «Continuidad» y 10.4 «Continuidad aplicada a desigualdades», pp. 469–479.`,
@@ -100,7 +111,7 @@ export const t3: Leccion[] = [
       {
         titulo: 'Las tres condiciones', promesa: 'f(a) existe, el límite existe y son iguales.',
         items: [
-          { k: 'caja', etiqueta: 'Definición', titulo: 'Continuidad en un punto', t: ['$f$ es continua en $a$ si: (1) $f(a)$ existe; (2) $\\lim_{x\\to a} f(x)$ existe; (3) $\\lim_{x\\to a} f(x) = f(a)$.'] },
+          { k: 'caja', etiqueta: 'Definición', titulo: 'Continuidad en un punto', t: ['$f$ es continua en $a$ si se cumplen las tres:', '1. $f(a)$ existe.', '2. $\\lim_{x\\to a} f(x)$ existe.', '3. $\\lim_{x\\to a} f(x) = f(a)$.'] },
           { k: 'viz', id: 'continuidad-3-condiciones' },
           { k: 'practica', items: ['Polinomios: continuos en todo $\\mathbb{R}$.', 'Racionales: continuas salvo donde se anula el denominador.', 'A trozos: revisar las uniones entre tramos.'] },
           { k: 'ejemplo', desde: 'E3.6', titulo: 'Clasificar las discontinuidades de una función racional', economica: false },
@@ -132,7 +143,6 @@ export const t3: Leccion[] = [
       { error: 'Probar en los propios ceros.', porque: 'Allí el signo es 0 y no informa.', evitar: 'El punto de prueba va **dentro** de cada intervalo.' },
     ],
     resumen: ['Continuidad: $f(a)$ existe, el límite existe, son iguales.', 'Discontinuidades: evitable, de salto, infinita.', 'Desigualdades no lineales: ceros, discontinuidades y puntos de prueba.'],
-    proxima: { titulo: 'Tema 4 · La derivada y las reglas de diferenciación', href: '/temas/4/derivada-y-reglas/', descripcion: 'El límite del cociente de diferencias recibe su nombre propio.' },
     verify: ['L3.2.p1', 'L3.2.p2', 'L3.2.p3', 'L3.2.caso'],
   },
 ];

@@ -34,9 +34,9 @@
   --t8: #8C6D00; --t8-text: #6E5600; --t8-tint: #F6EFD6;
 
   /* Type */
-  --font-serif: "Source Serif 4 Variable", "Source Serif 4", Georgia, "Times New Roman", serif;
-  --font-sans: "IBM Plex Sans", Tahoma, "Segoe UI", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", "Courier New", ui-monospace, monospace;
+  --font-serif: "Source Serif 4 Variable", "Mates Serif", "Mates Signos", Georgia, "Times New Roman", serif;
+  --font-sans: "IBM Plex Sans", "Mates Sans", "Mates Signos", Tahoma, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "Mates Mono", "Mates Signos", "Courier New", ui-monospace, monospace;
 
   /* Shape & space (4-pt base) */
   --radius-s: 6px; --radius-m: 12px; --radius-l: 18px;

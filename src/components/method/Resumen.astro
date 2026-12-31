@@ -1,15 +1,16 @@
 ---
 import { mathHtml } from '@/lib/math';
-interface Props { items: string[] }
-const { items } = Astro.props;
+/** `titulo={false}`: the step of the lesson already carries the heading. */
+interface Props { items: string[]; titulo?: boolean }
+const { items, titulo = true } = Astro.props;
 ---
 <section class="resumen">
-  <p class="eyebrow">Cierre</p>
-  <h2>Resumen de la sesión</h2>
+  {titulo && <><p class="eyebrow">Cierre</p><h2>Resumen de la sesión</h2></>}
   <ul>{items.map((t) => <li><span aria-hidden="true">✓</span> <span set:html={mathHtml(t)} /></li>)}</ul>
 </section>
 <style>
   .resumen ul { list-style: none; padding: 0; margin: 0; max-width: var(--narrative); }
   .resumen li { padding: var(--s2) 0; border-bottom: 1px solid var(--rule); }
-  .resumen li span { color: var(--good); font-weight: 700; margin-right: var(--s2); }
+  .resumen li { display: grid; grid-template-columns: 1.4em minmax(0, 1fr); }
+  .resumen li > span:first-child { color: var(--good); font-weight: 700; }
 </style>

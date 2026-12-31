@@ -1,17 +1,17 @@
 ---
 import Base from '@/layouts/Base.astro';
 import { glosario } from '@/data/glosario';
+import { mathHtml } from '@/lib/math';
 const items = [...glosario].sort((a, b) => a.es.localeCompare(b.es, 'es'));
 ---
 <Base title="Glosario" description="Glosario español ↔ inglés de Matemáticas Aplicadas a la Gestión.">
   <div class="container glo">
-    <p class="eyebrow">Español ↔ English</p>
     <h1>Glosario</h1>
     <p>{items.length} términos del curso con su traducción, útil para leer bibliografía en inglés o usar herramientas como Wolfram Alpha.</p>
     <label class="ui glo__f">Filtrar <input type="search" data-f placeholder="p. ej. marginal" /></label>
     <div class="tw"><table class="glo__t">
       <thead><tr><th scope="col">Español</th><th scope="col">English</th><th scope="col">Nota</th></tr></thead>
-      <tbody>{items.map((g) => <tr><td>{g.es}</td><td lang="en">{g.en}</td><td class="mono">{g.nota}</td></tr>)}</tbody>
+      <tbody>{items.map((g) => <tr><td>{g.es}</td><td lang="en">{g.en}</td><td class="mono" set:html={mathHtml(g.nota)} /></tr>)}</tbody>
     </table></div>
     <p class="ui" data-vacio hidden>Ningún término coincide.</p>
   </div>
@@ -29,9 +29,18 @@ const items = [...glosario].sort((a, b) => a.es.localeCompare(b.es, 'es'));
 </script>
 <style>
   .glo { padding-block: var(--s6); }
-  .glo__f input { font: inherit; min-height: 44px; padding: 0 var(--s3); margin-left: var(--s2); border: 1px solid var(--rule); background: var(--paper); color: var(--ink); }
-  .tw { overflow-x: auto; margin-top: var(--s4); }
+  .glo__f { display: flex; align-items: center; gap: var(--s2); }
+  .glo__f input { flex: 0 1 320px; min-width: 0; min-height: 44px; padding: 0 var(--s3); border: 1.5px solid var(--ink-2); border-radius: 10px; font: inherit; background: var(--paper); color: var(--ink); }
+  .tw { margin-top: var(--s4); }
   .glo__t { border-collapse: collapse; width: 100%; }
   .glo__t th, .glo__t td { text-align: left; padding: var(--s2) var(--s3) var(--s2) 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
   .mono { font-family: var(--font-mono); font-size: 14px; color: var(--ink-2); }
+  @media (max-width: 700px) { /* the note goes under its term */
+    .glo__t, .glo__t thead, .glo__t tbody { display: block; }
+    .glo__t tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px var(--s4); padding-block: var(--s2); border-bottom: 1px solid var(--rule); }
+    .glo__t tr[hidden] { display: none; }
+    .glo__t th, .glo__t td { padding: 0; border: 0; }
+    .glo__t .mono { grid-column: 1 / -1; }
+    .glo__t th:last-child, .glo__t .mono:empty { display: none; }
+  }
 </style>

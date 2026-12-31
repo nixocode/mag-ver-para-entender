@@ -4,7 +4,7 @@ const HAE = 'Haeussler, E. F., Paul, R. S. y Wood, R. J. (2008). Matemáticas pa
 
 export const t6: Leccion[] = [
   {
-    tema: 6, slug: 'diferenciales-integral-indefinida', sesion: 1, minutos: 90, fuente: 'slides', haeussler: '14.1–14.3',
+    tema: 6, slug: 'diferenciales-integral-indefinida', corto: 'Integral indefinida', sesion: 1, minutos: 90, fuente: 'slides', haeussler: '14.1–14.3',
     titulo: 'Diferenciales e integración inmediata',
     subtitulo: 'Diferenciales, integral indefinida, reglas básicas de integración y condición inicial.',
     libroBase: `${HAE} Capítulo 14, secciones 14.1 «Diferenciales», 14.2 «La integral indefinida» y 14.3 «Integración con condiciones iniciales», pp. 612–633.`,
@@ -24,7 +24,7 @@ export const t6: Leccion[] = [
         titulo: 'La integral indefinida', promesa: 'Integrar es deshacer la derivada.',
         items: [
           { k: 'caja', etiqueta: 'Definición', titulo: 'Antiderivada', t: ['$F$ es una antiderivada de $f$ si $F\' = f$. Todas las antiderivadas difieren en una constante:', '$\\int f(x)\\,dx = F(x) + C$.'] },
-          { k: 'caja', etiqueta: 'Regla', titulo: 'Integrales inmediatas', t: ['$\\int x^n dx = \\dfrac{x^{n+1}}{n+1} + C$ ($n \\neq -1$) · $\\int \\dfrac{1}{x}dx = \\ln|x| + C$', '$\\int e^x dx = e^x + C$ · $\\int k\\,f = k\\int f$ · $\\int (f \\pm g) = \\int f \\pm \\int g$'] },
+          { k: 'caja', etiqueta: 'Regla', titulo: 'Integrales inmediatas', t: ['$\\int x^n dx = \\dfrac{x^{n+1}}{n+1} + C \\;\\;{(n \\neq -1)}$', '$\\int \\dfrac{1}{x}dx = \\ln|x| + C$', '$\\int e^x dx = e^x + C$', '$\\int k\\,f = k\\int f$', '$\\int (f \\pm g) = \\int f \\pm \\int g$'] },
           { k: 'viz', id: 'familia-antiderivadas' },
           { k: 'ejemplo', desde: 'E6.1', titulo: 'Integral de un polinomio', economica: false },
           { k: 'ejemplo', desde: 'E6.2', titulo: 'Potencias, 1/x y exponencial', economica: false },
@@ -55,11 +55,10 @@ export const t6: Leccion[] = [
       { error: 'Integrar un producto como producto de integrales.', porque: 'Se generaliza la regla de la suma.', evitar: 'Expande primero o usa sustitución (sesión 2).' },
     ],
     resumen: ['$dy = f\'(x)dx$ aproxima $\\Delta y$.', 'Integrar es deshacer la derivada; siempre $+C$.', 'Una condición inicial fija $C$.', 'Coste total = ∫ coste marginal + costes fijos.'],
-    proxima: { titulo: 'Más integración inmediata y el teorema fundamental', href: '/temas/6/teorema-fundamental/', descripcion: 'Sustitución, integral definida y la conexión entre área y antiderivada.' },
     verify: ['L6.1.p1', 'L6.1.p2', 'L6.1.p3', 'L6.1.caso'],
   },
   {
-    tema: 6, slug: 'teorema-fundamental', sesion: 2, minutos: 90, fuente: 'slides', haeussler: '14.4–14.7',
+    tema: 6, slug: 'teorema-fundamental', corto: 'Teorema fundamental', sesion: 2, minutos: 90, fuente: 'slides', haeussler: '14.4–14.7',
     titulo: 'Más integración inmediata y el teorema fundamental',
     subtitulo: 'Integración por sustitución, manipulación previa, integral definida y teorema fundamental.',
     libroBase: `${HAE} Capítulo 14, secciones 14.4 a 14.7, pp. 634–664.`,
@@ -71,7 +70,7 @@ export const t6: Leccion[] = [
       {
         titulo: 'Integración por sustitución', promesa: 'Detecta la función de dentro y su derivada.',
         items: [
-          { k: 'caja', etiqueta: 'Regla', titulo: 'Sustitución', t: ['Si el integrando es $f(g(x))\\,g\'(x)$, con $u = g(x)$ y $du = g\'(x)dx$: $\\int f(g(x))g\'(x)dx = \\int f(u)\\,du$.', 'Formulario: $\\int u^n u\' dx = \\dfrac{u^{n+1}}{n+1} + C$, $\\int \\dfrac{u\'}{u}dx = \\ln|u| + C$, $\\int e^u u\' dx = e^u + C$.'] },
+          { k: 'caja', etiqueta: 'Regla', titulo: 'Sustitución', t: ['Si el integrando es $f(g(x))\\,g\'(x)$, con $u = g(x)$ y $du = g\'(x)dx$: $\\int f(g(x))g\'(x)dx = \\int f(u)\\,du$.', 'En el formulario:', '$\\int u^n u\' dx = \\dfrac{u^{n+1}}{n+1} + C$', '$\\int \\dfrac{u\'}{u}dx = \\ln|u| + C$', '$\\int e^u u\' dx = e^u + C$'] },
           { k: 'viz', id: 'sustitucion-patron' },
           { k: 'ejemplo', desde: 'E6.5', titulo: 'Sustitución con una potencia', economica: false },
           { k: 'ejemplo', desde: 'E6.6', titulo: 'Exponencial y logaritmo por sustitución', economica: false },
@@ -85,6 +84,11 @@ export const t6: Leccion[] = [
           { k: 'viz', id: 'riemann' },
           { k: 'caja', etiqueta: 'Teorema', titulo: 'Fundamental del cálculo', t: 'Si $f$ es continua en $[a, b]$ y $F$ es una antiderivada de $f$: $\\displaystyle\\int_a^b f(x)\\,dx = F(b) - F(a)$.' },
           { k: 'viz', id: 'teorema-fundamental' },
+        ],
+      },
+      {
+        titulo: 'Calcular integrales definidas', promesa: 'Antiderivada, límites y resta.',
+        items: [
           { k: 'ejemplo', desde: 'E6.8', titulo: 'Una integral definida', economica: false },
           { k: 'ejemplo', desde: 'E6.9', titulo: 'Integral definida con sustitución', economica: false },
           { k: 'ejemplo', desde: 'E6.17', titulo: 'Cambiar los límites o volver a x', economica: false },
@@ -108,11 +112,10 @@ export const t6: Leccion[] = [
       { error: 'Escribir $+C$ en una integral definida.', porque: 'Hábito de la indefinida.', evitar: 'En $F(b) - F(a)$ la constante se cancela.' },
     ],
     resumen: ['Sustitución: detecta $u$ y $du$; ajusta solo constantes.', 'Manipulación previa antes de integrar.', 'Teorema fundamental: $\\int_a^b f = F(b) - F(a)$.', 'La integral definida acumula un ritmo.'],
-    proxima: { titulo: 'Aplicaciones de la integral definida', href: '/temas/6/aplicaciones-integral/', descripcion: 'Áreas, áreas entre curvas, excedentes e integración aproximada.' },
     verify: ['L6.2.p1', 'L6.2.p2', 'L6.2.p3', 'L6.2.caso'],
   },
   {
-    tema: 6, slug: 'aplicaciones-integral', sesion: 3, minutos: 90, fuente: 'slides', haeussler: '14.8–14.11',
+    tema: 6, slug: 'aplicaciones-integral', corto: 'Áreas y excedentes', sesion: 3, minutos: 90, fuente: 'slides', haeussler: '14.8–14.11',
     titulo: 'Aplicaciones de la integral definida',
     subtitulo: 'Área bajo una curva y entre curvas, excedentes del consumidor y del productor, y la regla del trapecio.',
     libroBase: `${HAE} Capítulo 14, secciones 14.8 a 14.11, pp. 665–690.`,
@@ -122,11 +125,16 @@ export const t6: Leccion[] = [
     pregunta: '¿Cómo se calcula un área (o un excedente) con integrales sin que lo que queda bajo el eje reste?',
     bloques: [
       {
-        titulo: 'Áreas', promesa: 'Revisar el signo y partir en tramos.',
+        titulo: 'Área bajo una curva', promesa: 'Revisar el signo y partir en tramos.',
         items: [
           { k: 'caja', etiqueta: 'Regla', titulo: 'Área bajo una curva', t: ['1. Halla dónde $f$ corta el eje en $[a, b]$.', '2. Integra en cada tramo.', '3. Suma los **valores absolutos**.'] },
           { k: 'viz', id: 'area-con-signo' },
           { k: 'ejemplo', desde: 'E6.10', titulo: 'Área con un tramo bajo el eje', economica: false },
+        ],
+      },
+      {
+        titulo: 'Área entre dos curvas', promesa: 'La de arriba menos la de abajo.',
+        items: [
           { k: 'caja', etiqueta: 'Regla', titulo: 'Área entre curvas', t: '$A = \\int_a^b [\\text{superior} - \\text{inferior}]\\,dx$, con $a$ y $b$ los puntos de corte.' },
           { k: 'viz', id: 'area-entre-curvas' },
           { k: 'ejemplo', desde: 'E6.11', titulo: 'Área entre una parábola y una recta', economica: false },
@@ -163,51 +171,6 @@ export const t6: Leccion[] = [
       { error: 'Usar Simpson con $n$ impar.', porque: 'Simpson agrupa intervalos de dos en dos.', evitar: 'Comprueba que $n$ es par.' },
     ],
     resumen: ['Área real: partir en las raíces y sumar valores absolutos.', 'Entre curvas: superior menos inferior.', 'EC y EP: áreas respecto al precio de equilibrio.', 'Con datos: trapecio o Simpson.'],
-    proxima: { titulo: 'Integración por partes y de funciones racionales', href: '/temas/6/partes-y-racionales/', descripcion: 'Las dos técnicas del formulario que faltan.' },
     verify: ['L6.3.p1', 'L6.3.p2', 'L6.3.p3', 'L6.3.caso'],
-  },
-  {
-    tema: 6, slug: 'partes-y-racionales', sesion: 4, minutos: 75, fuente: 'propuesto', propuesto: true, haeussler: '15.1–15.2',
-    titulo: 'Integración por partes y de funciones racionales',
-    subtitulo: 'Integración por partes y por fracciones simples.',
-    libroBase: `${HAE} Capítulo 15, secciones 15.1 «Integración por partes» y 15.2 «Integración por fracciones parciales», pp. 694–708.`,
-    objetivos: ['Elegir $u$ y $dv$ (criterio ILATE).', 'Calcular $\\int x e^x dx$, $\\int \\ln x\\,dx$ y $\\int x \\ln x\\,dx$.', 'Dividir antes de integrar cuando el grado del numerador es mayor o igual.', 'Descomponer en fracciones simples con raíces reales simples y múltiples.'],
-    paraEmpezar: '¿Cómo se divide un polinomio? (y por qué hace falta para integrar)',
-    introduccion: 'El formulario del examen incluye dos técnicas que no aparecen en las sesiones: integración por partes y de funciones racionales. Esta lección propuesta las cubre en el estilo de las demás.',
-    pregunta: '¿Qué hago cuando el integrando es un producto que no encaja en ninguna sustitución, o una fracción de polinomios?',
-    bloques: [
-      {
-        titulo: 'Integración por partes', promesa: 'La regla del producto, leída al revés.',
-        items: [
-          { k: 'caja', etiqueta: 'Regla', titulo: 'Por partes', t: ['$\\int u\\,dv = u\\,v - \\int v\\,du$', 'ILATE para elegir $u$: Inversas trigonométricas, Logaritmos, Algebraicas, Trigonométricas, Exponenciales.'] },
-          { k: 'ejemplo', desde: 'E6.15', titulo: 'Tres integrales por partes', economica: false },
-          { k: 'adv', t: 'En $\\int x e^x dx$, elegir $u = e^x$ complica la integral ($\\int \\tfrac{x^2}{2} e^x dx$). Con $u = x$ se simplifica.' },
-        ],
-      },
-      {
-        titulo: 'Funciones racionales', promesa: 'Dividir si hace falta, y descomponer.',
-        items: [
-          { k: 'caja', etiqueta: 'Regla', titulo: 'Procedimiento', t: ['1. Si grado P ≥ grado Q, divide: $P/Q = c(x) + r(x)/Q$.', '2. Factoriza $Q$.', '3. Descompón: $\\dfrac{r}{(x - a)(x - b)} = \\dfrac{A}{x - a} + \\dfrac{B}{x - b}$ (raíz doble: $\\dfrac{A}{x-a} + \\dfrac{B}{(x-a)^2}$).', '4. Integra cada fracción: $\\int \\dfrac{dx}{x - a} = \\ln|x - a|$.'] },
-          { k: 'ejemplo', desde: 'E6.16', titulo: 'Fracciones simples y división previa', economica: false },
-        ],
-      },
-    ],
-    practica: [
-      { enunciado: '1. Calcula $\\int x e^{2x}\\,dx$.', correccion: '$u = x$, $dv = e^{2x}dx$, $v = e^{2x}/2$: $\\dfrac{x e^{2x}}{2} - \\dfrac{e^{2x}}{4} + C$.' },
-      { enunciado: '2. Calcula $\\int \\dfrac{dx}{(x - 1)(x + 1)}$.', correccion: '$\\dfrac{1}{(x-1)(x+1)} = \\dfrac{1/2}{x - 1} - \\dfrac{1/2}{x + 1}$: $\\tfrac{1}{2}\\ln|x - 1| - \\tfrac{1}{2}\\ln|x + 1| + C$.' },
-    ],
-    mapa: [{ concepto: 'Por partes', formula: '$\\int u\\,dv = uv - \\int v\\,du$' }, { concepto: 'ILATE', formula: 'orden de preferencia para $u$' }, { concepto: 'Fracciones simples', formula: '$\\dfrac{A}{x - a} + \\dfrac{B}{x - b}$' }, { concepto: 'Integral', formula: '$\\int \\dfrac{dx}{x - a} = \\ln|x - a|$' }],
-    caso: { empresa: 'BBVA', titulo: 'Valor presente de un flujo creciente', modelo: 'Un flujo de ingresos $f(t) = 1000t$ € al año descontado continuamente: $\\int t\\,e^{-rt}dt$ aparece al calcular su valor presente.', decision: 'La integral se resuelve por partes con $u = t$. Es la base de la valoración de proyectos con ingresos crecientes.', pregunta: '¿Por qué conviene $u = t$ y no $u = e^{-rt}$?' },
-    aplicacion: [{ pregunta: '¿Dónde aparecen estas técnicas?', respuesta: 'En valor presente de flujos, en modelos de crecimiento logístico y en cualquier integral que mezcle polinomios con exponenciales o logaritmos.' }],
-    curiosidad: { titulo: 'Por partes es la regla del producto al revés', t: 'Con la notación de Leibniz, $d(uv) = u\\,dv + v\\,du$; integrando ambos lados y despejando sale $\\int u\\,dv = uv - \\int v\\,du$. Brook Taylor la usó en forma moderna en 1715.' },
-    errores: [
-      { error: 'Elegir $u = e^x$ en $\\int x e^x dx$.', porque: 'No se aplica ILATE.', evitar: 'La parte algebraica ($x$) va antes que la exponencial.' },
-      { error: 'Olvidar el signo menos de $-\\int v\\,du$.', porque: 'Se copia la fórmula deprisa.', evitar: 'Escribe la fórmula completa antes de sustituir.' },
-      { error: 'Descomponer sin dividir antes.', porque: 'No se comparan los grados.', evitar: 'Si grado P ≥ grado Q, divide primero.' },
-      { error: 'Escribir $\\ln(x - a)$ sin valor absoluto.', porque: 'Se olvida el dominio.', evitar: '$\\ln|x - a|$.' },
-    ],
-    resumen: ['Por partes: $\\int u\\,dv = uv - \\int v\\,du$, con $u$ según ILATE.', 'Racionales: dividir si hace falta, factorizar, descomponer, integrar logaritmos.'],
-    proxima: { titulo: 'Tema 7 · Funciones de varias variables', href: '/temas/7/varias-variables-parciales/', descripcion: 'Cuando el coste depende de más de una cosa.' },
-    verify: ['L6.4.p1', 'L6.4.p2'],
   },
 ];

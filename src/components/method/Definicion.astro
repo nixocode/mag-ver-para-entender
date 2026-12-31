@@ -1,11 +1,22 @@
 ---
 // Red-filled method box. `etiqueta` = DEFINICIÓN | REGLA 2 | TEOREMA | PROPIEDAD | PRINCIPIO ECONÓMICO …
-interface Props { etiqueta?: string; titulo?: string }
-const { etiqueta = 'Definición', titulo } = Astro.props;
+// `lineas`: the text of a lesson, one idea per line. Numbered lines make a list, and lines that are only a formula go side by side.
+import { mathHtml } from '@/lib/math';
+interface Props { etiqueta?: string; titulo?: string; lineas?: string | string[] }
+const { etiqueta = 'Definición', titulo, lineas = [] } = Astro.props;
+const forma = (t: string) => (/^\d+\. /.test(t) ? 'ol' : /^\$[^$]+\$(?: \([^()]*\))?\.?$/.test(t) ? 'ul' : 'p');
+const grupos: { k: string; ls: string[] }[] = [];
+const tex = (t: string) => t.replace(/[$.]/g, '').length, larga = (t: string) => tex(t) > 42; // a long formula takes the whole row
+for (const t of [lineas].flat()) { const k = forma(t), g = grupos.at(-1); if (k !== 'p' && g?.k === k) g.ls.push(t); else grupos.push({ k, ls: [t] }); }
 ---
 <div class="definicion" role="note" aria-label={etiqueta}>
   <p class="definicion__label">{etiqueta}{titulo && <> · <span class="definicion__title">{titulo}</span></>}</p>
-  <div class="definicion__body"><slot /></div>
+  <div class="definicion__body">
+    {grupos.map((g) => g.k === 'ol' ? <ol>{g.ls.map((t) => <li set:html={mathHtml(t.replace(/^\d+\. /, ''))} />)}</ol>
+      : g.k === 'ul' && g.ls.length > 1 ? <ul class="definicion__f" style={`--col: ${g.ls.every((t) => tex(t) <= 30) ? 135 : 230}px`}>{g.ls.map((t) => <li class:list={{ larga: larga(t) }} set:html={mathHtml(t.replace(/\.$/, ''))} />)}</ul>
+      : g.ls.map((t) => <p set:html={mathHtml(t)} />))}
+    <slot />
+  </div>
 </div>
 <style>
   .definicion { background: var(--accent-fill); color: var(--on-accent); padding: var(--s5); border-radius: var(--radius-s); margin-block: var(--s5); max-width: var(--narrative); }
@@ -13,4 +24,10 @@ const { etiqueta = 'Definición', titulo } = Astro.props;
   .definicion__title { text-transform: none; letter-spacing: 0; font-size: 14px; }
   .definicion__body :global(p) { margin-bottom: var(--s2); }
   .definicion__body :global(p:last-child) { margin-bottom: 0; }
+  .definicion__body ol { margin: 0; padding-left: 1.4em; }
+  .definicion__body ol li { margin-bottom: var(--s2); }
+  .definicion__f { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--col)), 1fr)); gap: var(--s4); align-items: center; }
+  .definicion__f .larga { grid-column: 1 / -1; }
+  .definicion__body > :last-child, .definicion__body ol li:last-child { margin-bottom: 0; }
+  .definicion__body > * + .definicion__f, .definicion__f + :global(p) { margin-top: var(--s3); }
 </style>

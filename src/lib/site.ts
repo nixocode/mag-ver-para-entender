@@ -18,4 +18,3 @@ export function aQuiz(e: EjercicioT): QuizQ {
     primitiva: e.tema === 6 && /∫/.test(e.enunciado), examen: e.examen,
   };
 }
-export const gradable = (e: EjercicioT) => e.respuesta.tipo !== 'abierta';

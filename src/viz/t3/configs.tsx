@@ -1,5 +1,7 @@
+import { Fragment } from 'react';
 import type { PlotConfig, P } from '../core/Plot';
 import { fmt } from '../core/Plot';
+import { F } from '../core/F';
 import { S, nice, num, roots } from '../core/util';
 
 // ── acercarse-sin-tocar · C(x) = 0.18(x² − 2500)/(x − 50) ───────────────────────────────
@@ -14,11 +16,14 @@ const acercarse: PlotConfig = {
     { t: 'point', at: (p) => { const x = 50 + (p.lado === 'izq' ? -1 : 1) * num(p, 'h'); return [x, Cm(x)]; }, cls: 'accent' },
     { t: 'hline', y: () => 18, cls: 'accent', label: () => 'límite 18' },
   ] }],
-  extra: (p) => {
-    const xs = [10, 1, 0.1, 0.01, 0.001];
-    return <table className="mini-table"><caption className="ui">Tabla de valores</caption><thead><tr><th scope="col">x</th>{xs.map((h) => <th key={`l${h}`} scope="col">{fmt(50 - h, 3)}</th>)}<th scope="col">→ 50 ←</th>{[...xs].reverse().map((h) => <th key={`r${h}`} scope="col">{fmt(50 + h, 3)}</th>)}</tr></thead>
-      <tbody><tr><th scope="row">C(x)</th>{xs.map((h) => <td key={`l${h}`}>{fmt(Cm(50 - h), 4)}</td>)}<td><strong>18</strong></td>{[...xs].reverse().map((h) => <td key={`r${h}`}>{fmt(Cm(50 + h), 4)}</td>)}</tr></tbody></table>;
-  },
+  extra: () => (
+    <table className="mini-table mini-table--lados"><caption className="ui">Tabla de valores</caption>
+      <thead><tr><th scope="colgroup" colSpan={2}>por la izquierda</th><th scope="colgroup" colSpan={2}>por la derecha</th></tr>
+        <tr>{[0, 1].map((k) => <Fragment key={k}><th scope="col">x</th><th scope="col">C(x)</th></Fragment>)}</tr></thead>
+      <tbody>{[10, 1, 0.1, 0.01, 0.001].map((h) => <tr key={h}>{[-h, h].map((d) => <Fragment key={d}><td>{fmt(50 + d, 3)}</td><td>{fmt(Cm(50 + d), 4)}</td></Fragment>)}</tr>)}
+        <tr>{[0, 1].map((k) => <Fragment key={k}><td><strong>→ 50</strong></td><td><strong>→ 18</strong></td></Fragment>)}</tr></tbody>
+    </table>
+  ),
   actions: [{ label: 'Acerca ×10', run: (p, set) => set({ h: Math.max(0.001, num(p, 'h') / 10) }) }],
   lectura: (p) => { const x = 50 + (p.lado === 'izq' ? -1 : 1) * num(p, 'h'); return `En x = ${fmt(x, 3)} el coste medio vale ${fmt(Cm(x), 4)}. Por la izquierda y por la derecha C(x) se acerca a 18, aunque en x = 50 no hay valor: lím C(x) = 18.`; },
 };
@@ -46,25 +51,25 @@ const laterales: PlotConfig = {
 };
 
 // ── cero-entre-cero ────────────────────────────────────────────────────────────────────
-const CZ: Record<string, { f: (x: number) => number; simp: (x: number) => number; tex: string; fact: string; a: number; L: number }> = {
-  a: { f: (x) => (x * x - 4) / (x - 2), simp: (x) => x + 2, tex: '(x² − 4)/(x − 2)', fact: '(x − 2)(x + 2)/(x − 2) = x + 2', a: 2, L: 4 },
-  b: { f: (x) => (x * x + x - 6) / (x - 2), simp: (x) => x + 3, tex: '(x² + x − 6)/(x − 2)', fact: '(x − 2)(x + 3)/(x − 2) = x + 3', a: 2, L: 5 },
+const CZ: Record<string, { f: (x: number) => number; simp: (x: number) => number; tex: string; fact: string; sust: string; a: number; L: number }> = {
+  a: { f: (x) => (x * x - 4) / (x - 2), simp: (x) => x + 2, tex: '(x² − 4)/(x − 2)', fact: '((x − 2)(x + 2))/(x − 2) = x + 2', sust: '(2² − 4)/(2 − 2)', a: 2, L: 4 },
+  b: { f: (x) => (x * x + x - 6) / (x - 2), simp: (x) => x + 3, tex: '(x² + x − 6)/(x − 2)', fact: '((x − 2)(x + 3))/(x − 2) = x + 3', sust: '(2² + 2 − 6)/(2 − 2)', a: 2, L: 5 },
 };
 const ceroCero: PlotConfig = {
   id: 'cero-entre-cero', titulo: 'La forma 0/0 y el agujero', tema: 3,
   prueba: 'Pulsa «Factorizar» y mira cómo (x − 2) se cancela: la gráfica es una recta con un agujero.',
-  params: [{ key: 'fn', label: 'Límite', options: Object.entries(CZ).map(([v, k]) => ({ v, label: `lím x→2 ${k.tex}` })), init: 'a' }, { key: 'fact', label: 'Factorizar y simplificar', bool: true, init: false }],
+  params: [{ key: 'fn', label: 'Límite', options: Object.entries(CZ).map(([v, k]) => ({ v, label: `lím_{x→2} ${k.tex}` })), init: 'a' }, { key: 'fact', label: 'Factorizar y simplificar', bool: true, init: false }],
   panels: [{ x: [-2, 5], y: [-1, 9], layers: [
     { t: 'curve', f: (x, p) => CZ[p.fn as string].f(x) },
     { t: 'point', at: (p) => [2, CZ[p.fn as string].L], open: true, label: (p) => `(2, ${CZ[p.fn as string].L}) no pertenece` },
   ] }],
-  extra: (p) => { const k = CZ[p.fn as string]; return <div className="ui"><p>Sustituir: ({k.a}² …)/(2 − 2) = <strong>0/0</strong> → indeterminado.</p>{p.fact && <p>Factorizar: {k.fact} → lím = <strong>{k.L}</strong></p>}<p>Comprobación Casio: f(2.001) = {fmt(k.f(2.001), 4)}</p></div>; },
+  extra: (p) => { const k = CZ[p.fn as string]; return <div className="ui"><p>Sustituir: <F s={k.sust} /> = <strong>0/0</strong> → indeterminado.</p>{p.fact && <p>Factorizar: <F s={k.fact} /> → lím = <strong>{k.L}</strong></p>}<p>Comprobación Casio: f(2.001) = {fmt(k.f(2.001), 4)}</p></div>; },
   lectura: (p) => { const k = CZ[p.fn as string]; return p.fact ? `Al factorizar, ${k.fact}: fuera de x = 2 la función es una recta, así que el límite es ${k.L}. En x = 2 hay un agujero.` : `Al sustituir x = 2 sale 0/0: no es el resultado sino una señal de que hay que simplificar. Con x = 2.001 sale ${fmt(k.f(2.001), 4)}, muy cerca de ${k.L}.`; },
 };
 
 // ── terminos-dominantes ────────────────────────────────────────────────────────────────
 const TD: Record<string, { f: (x: number) => number; tex: string; L: number; why: string }> = {
-  cuota: { f: (t) => (80 * t + 5) / (t + 1), tex: '(80t + 5)/(t + 1)', L: 80, why: '80t/t = 80' },
+  cuota: { f: (x) => (80 * x + 5) / (x + 1), tex: '(80x + 5)/(x + 1)', L: 80, why: '80x/x = 80' },
   cubo: { f: (x) => (6 * x ** 3 + x) / (2 * x ** 3 - 5 * x * x), tex: '(6x³ + x)/(2x³ − 5x²)', L: 3, why: '6x³/2x³ = 3' },
   medio: { f: (x) => (4 * x * x - 1) / (8 * x * x + 3 * x), tex: '(4x² − 1)/(8x² + 3x)', L: 0.5, why: '4x²/8x² = 1/2 (el de arriba va arriba)' },
   cero: { f: (x) => (3 * x + 2) / (x * x + 1), tex: '(3x + 2)/(x² + 1)', L: 0, why: '3x/x² = 3/x → 0' },
@@ -98,7 +103,7 @@ const continuidad: PlotConfig = {
     { t: 'vline', x: (p) => CT[p.fn as string].a },
     { t: 'point', at: (p) => [CT[p.fn as string].a, CT[p.fn as string].L ?? 0], open: true, when: (p) => p.fn === 'evit' },
   ] }],
-  extra: (p) => { const k = CT[p.fn as string]; const c1 = k.fa !== null, c2 = k.L !== null, c3 = c1 && c2 && k.fa === k.L; const Li = ({ ok, t }: { ok: boolean; t: string }) => <li className={ok ? 'pos' : 'neg'}>{ok ? '✓' : '✕'} {t}</li>; return <ul className="ui luces"><Li ok={c1} t={`f(a) existe${c1 ? ` (= ${k.fa})` : ''}`} /><Li ok={c2} t={`lím x→a f(x) existe${c2 ? ` (= ${k.L})` : ''}`} /><Li ok={c3} t="son iguales" /><li><strong>Veredicto:</strong> {k.tipo}</li></ul>; },
+  extra: (p) => { const k = CT[p.fn as string]; const c1 = k.fa !== null, c2 = k.L !== null, c3 = c1 && c2 && k.fa === k.L; const Li = ({ ok, t }: { ok: boolean; t: string }) => <li className={ok ? 'pos' : 'neg'}>{ok ? '✓' : '✕'} <F s={t} /></li>; return <ul className="ui luces"><Li ok={c1} t={`f(a) existe${c1 ? ` (= ${k.fa})` : ''}`} /><Li ok={c2} t={`lím_{x→a} f(x) existe${c2 ? ` (= ${k.L})` : ''}`} /><Li ok={c3} t="son iguales" /><li><strong>Veredicto:</strong> {k.tipo}</li></ul>; },
   lectura: (p) => { const k = CT[p.fn as string]; return `En ${k.tex}: ${k.fa === null ? 'f(a) no existe' : `f(a) = ${k.fa}`}; ${k.L === null ? 'el límite no existe' : `el límite vale ${k.L}`}. Discontinuidad: ${k.tipo}.`; },
 };
 
@@ -150,9 +155,9 @@ const numeroE: PlotConfig = {
   prueba: 'Aumenta n (capitalizaciones por año): el factor se estabiliza en e ≈ 2.71828.',
   params: [{ key: 'k', label: 'log₁₀ n', min: 0, max: 6, step: 0.1, init: 0, fmt: (v) => `n = ${Math.round(10 ** v).toLocaleString('es-ES')}` }],
   panels: [{ x: [0, 6], y: [1.9, 2.8], xLabel: 'log₁₀ n', layers: [
-    { t: 'curve', f: (k) => { const n = Math.round(10 ** k); return (1 + 1 / n) ** n; } },
+    { t: 'curve', f: (k) => (1 + 10 ** -k) ** (10 ** k) },
     { t: 'hline', y: () => Math.E, cls: 'accent', label: () => 'e' },
-    { t: 'point', at: (p) => { const n = Math.round(10 ** num(p, 'k')); return [num(p, 'k'), (1 + 1 / n) ** n]; }, cls: 'accent' },
+    { t: 'point', at: (p) => { const n = Math.round(10 ** num(p, 'k')); return [Math.log10(n), (1 + 1 / n) ** n]; }, cls: 'accent' }, // on the curve: n is a whole number
   ] }],
   readouts: (p) => { const n = Math.round(10 ** num(p, 'k')); return [{ k: '(1 + 1/n)ⁿ', v: fmt((1 + 1 / n) ** n, 6), accent: true }]; },
   lectura: (p) => { const n = Math.round(10 ** num(p, 'k')); return `Con n = ${n.toLocaleString('es-ES')} capitalizaciones, 1 € al 100 % anual se convierte en ${fmt((1 + 1 / n) ** n, 6)} €. Al crecer n el valor se acerca a e = 2.718281…: es la capitalización continua.`; },

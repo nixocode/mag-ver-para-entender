@@ -1,6 +1,8 @@
 ---
 import '@/styles/tokens.css';
+import '@/styles/mates.css';
 import '@/styles/base.css';
+import '@/styles/ruta.css';
 import '@/styles/print.css';
 import 'katex/dist/katex.min.css';
 // Fonts are served from this site (no third-party requests): latin subsets only.
@@ -14,13 +16,24 @@ import '@fontsource/ibm-plex-mono/latin-600.css';
 import { course } from '@/config/course';
 import Header from '@/components/layout/Header.astro';
 import Footer from '@/components/layout/Footer.astro';
-interface Props { title: string; description?: string; noindex?: boolean }
-const { title, noindex = false, description = 'Matemáticas Aplicadas a la Gestión explicadas con visualizaciones interactivas y ejercicios de papel y lápiz.' } = Astro.props;
+import Pestanas from '@/components/layout/Pestanas.astro';
+import Tira from '@/components/ruta/Tira.astro';
+import { pestanaDe } from '@/config/nav';
+import { lugar } from '@/lib/ruta';
+/** `lectura`: the page brings its own bar for phones (the steps of a lesson), so the site's tabs do not stick there. */
+interface Props { title: string; description?: string; noindex?: boolean; lectura?: boolean }
+const { title, noindex = false, lectura = false, description = 'Matemáticas Aplicadas a la Gestión explicadas con visualizaciones interactivas y ejercicios de papel y lápiz.' } = Astro.props;
+// Where am I? A page of a tema gets the tema line (the tema's own page already is that line, drawn large); the other pages
+// of a section get its tabs.
+const aqui = lugar(Astro.url.pathname);
+const tira = aqui && aqui.clave ? aqui : null;
 ---
 <!doctype html>
-<html lang="es" data-root="/">
+<html lang="es" data-root="/" data-lectura={lectura ? '' : undefined}>
   <head>
     <meta charset="utf-8" />
+    {/* Page changes fade instead of flashing white (Chrome, Edge, Safari 18+). It goes before every style sheet: read from a file, it came too late for one change in three. */}
+    <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} · Ver para entender</title>
     <meta name="description" content={description} />
@@ -49,6 +62,7 @@ const { title, noindex = false, description = 'Matemáticas Aplicadas a la Gesti
   <body>
     <a class="skip-link" href="#main">Saltar al contenido</a>
     <Header />
+    {tira ? <Tira tema={tira.tema} clave={tira.clave} /> : !aqui && pestanaDe(Astro.url.pathname) ? <Pestanas /> : null}
     <main id="main" tabindex="-1"><slot /></main>
     <Footer />
     <script is:inline>

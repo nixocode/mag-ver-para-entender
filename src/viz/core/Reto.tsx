@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
 import type { P, PlotExtra } from './Plot';
+import { F } from './F';
 import { retos, RETOS_KEY } from '@/config/retos';
 
 type HostT = ComponentType<{ id: string } & PlotExtra>;
@@ -30,14 +31,14 @@ export default function Reto({ id, Host }: { id: string; Host: HostT }) {
   if (!r) return <p className="ui">Reto «{id}» no encontrado.</p>;
   return (
     <div className="reto" data-ok={ok || undefined}>
-      <p className="reto__tarea">{r.tarea}</p>
+      <p className="reto__tarea"><F s={r.tarea} /></p>
       <Host id={r.viz} initial={r.initial} onChange={onChange} controlled={sol} reto />
       <div className="reto__estado" role="status">
         <span className="reto__icon" aria-hidden="true">{ok ? '✓' : ''}</span>
-        <span>{ok ? <><strong>¡Conseguido!</strong> {r.logro}</> : <>Aún no{antes ? ' (ya lo conseguiste otra vez)' : ''}.</>}</span>
+        <span>{ok ? <><strong>¡Conseguido!</strong> <F s={r.logro} /></> : <>Aún no{antes ? ' (ya lo conseguiste otra vez)' : ''}.</>}</span>
       </div>
       <div className="reto__acciones">
-        <details className="reto__pista"><summary>Pista</summary><p>{r.pista}</p></details>
+        <details className="reto__pista"><summary>Pista</summary><p><F s={r.pista} /></p></details>
         {!ok && <button type="button" className="btn btn--ghost" onClick={() => { mirado.current = true; setSol({ ...r.sol, _n: Date.now() }); }}>Ver la solución</button>}
       </div>
     </div>

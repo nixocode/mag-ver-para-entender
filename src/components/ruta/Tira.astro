@@ -1,0 +1,53 @@
+---
+// The tema line. Base.astro puts it on top of every page that belongs to a tema, so the same bar always says which
+// tema this is, which stops it has, how far you are in each one and where you are now.
+import { ejercicios } from '@/lib/site';
+import { colores, lineaDe } from '@/lib/ruta';
+import Parada from './Parada.astro';
+interface Props { tema: number; clave: string | null }
+const { tema: n, clave } = Astro.props;
+const l = lineaDe(n, await ejercicios());
+---
+<nav class="tira ui no-print" aria-label={`Tema ${n}: ${l.tema.titulo}`} data-tira={clave} data-ruta={Astro.url.pathname.startsWith('/imprimir/') ? undefined : Astro.url.pathname.replace(/\/?$/, '/')} style={colores(n)}>
+  <div class="container tira__fila">
+    <a class="tira__tema" href={l.href}><span class="num" aria-hidden="true">{n}</span><span class="tira__t"><span class="sr-only">Tema {n}: </span>{l.tema.titulo}</span></a>
+    <ol class="paradas">{l.paradas.map((p) => <Parada p={p} actual={p.clave === clave} />)}</ol>
+  </div>
+</nav>
+<script>
+  import { alCambiar, alVer, guardarUltimo, pintar } from '@/lib/avance';
+  alCambiar(() => pintar());
+  // Remember this stop for "Sigue donde lo dejaste". A page that goes step by step saves its own place (src/lib/pasos.ts).
+  const t = document.querySelector<HTMLElement>('[data-tira]');
+  if (t?.dataset.tira && t.dataset.ruta && !document.querySelector('[data-leccion]')) alVer(() => guardarUltimo({ clave: t.dataset.tira!, href: t.dataset.ruta! }));
+</script>
+<style>
+  .tira { background: var(--tint); border-bottom: 1px solid color-mix(in srgb, var(--c) 30%, var(--rule)); }
+  .tira__fila { display: flex; align-items: center; gap: var(--s6); min-height: 60px; }
+  .tira__tema { flex: 0 1 auto; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; font-size: 16px; line-height: 1.2; color: var(--ink); text-decoration: none; }
+  .tira__tema:hover .tira__t { text-decoration: underline; }
+  .tira .paradas { flex: 1 1 auto; display: flex; min-width: 0; }
+  .tira :global(.parada) { --o: 28px; flex: 1 1 auto; }
+  .tira :global(.parada:last-child) { flex: 0 0 auto; }
+  .tira :global(.parada__a) { display: flex; align-items: center; gap: var(--s2); min-height: 44px; }
+  .tira :global(.parada__a)::after { content: ""; flex: 1; min-width: 14px; height: 3px; margin-right: var(--s2); border-radius: 3px; background: linear-gradient(90deg, var(--c) calc(var(--p) * 100%), var(--via) 0); }
+  .tira :global(.parada:last-child .parada__a)::after { display: none; }
+  .tira :global(.parada__t) { font-size: 14px; color: var(--ink-2); white-space: nowrap; }
+  .tira :global(.parada__c) { display: none; }
+  .tira :global(.parada__a:hover .parada__t) { color: var(--ink); text-decoration: underline; }
+  .tira :global([data-actual] .parada__t) { color: var(--ink); font-weight: 600; }
+  /* Narrow screens: the name on its own row, and each stop as a ring over a short label. */
+  @media (max-width: 1160px) {
+    .tira__fila { flex-direction: column; align-items: stretch; gap: 0; padding-block: var(--s1) var(--s2); }
+    .tira__tema { align-self: flex-start; font-size: 15px; min-height: 40px; }
+    .tira__tema :global(.num) { width: 24px; height: 24px; font-size: 14px; }
+    .tira .paradas { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+    .tira :global(.parada__a) { flex-direction: column; justify-content: flex-start; gap: 3px; min-height: 48px; }
+    .tira :global(.parada__a)::after { position: absolute; left: calc(50% + var(--o) / 2); top: calc(var(--o) / 2 - 1.5px); width: calc(100% - var(--o)); min-width: 0; margin: 0; }
+    .tira :global(.parada__t) { font-size: 13px; text-align: center; }
+  }
+  @media (max-width: 760px) {
+    .tira :global(.parada__t) { font-size: 11px; line-height: 1.15; letter-spacing: -0.01em; white-space: normal; hyphens: auto; overflow-wrap: anywhere; }
+    .tira :global([data-actual] .parada__t) { font-weight: 400; } /* bold would cut "Desigualdades" in two */
+  }
+</style>

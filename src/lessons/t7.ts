@@ -4,7 +4,7 @@ const HAE = 'Haeussler, E. F., Paul, R. S. y Wood, R. J. (2008). Matemáticas pa
 
 export const t7: Leccion[] = [
   {
-    tema: 7, slug: 'varias-variables-parciales', sesion: 1, minutos: 90, fuente: 'slides', haeussler: '17.1–17.3',
+    tema: 7, slug: 'varias-variables-parciales', corto: 'Derivadas parciales', sesion: 1, minutos: 90, fuente: 'slides', haeussler: '17.1–17.3',
     titulo: 'Funciones de varias variables y derivadas parciales',
     subtitulo: 'Funciones de dos o más variables, su dominio, derivadas parciales y sus aplicaciones a costes, producción y demanda.',
     libroBase: `${HAE} Capítulo 17, secciones 17.1 «Funciones de varias variables», 17.2 «Derivadas parciales» y 17.3 «Aplicaciones de las derivadas parciales», pp. 745–761.`,
@@ -30,6 +30,11 @@ export const t7: Leccion[] = [
           { k: 'p', t: 'Al fijar $y = b$, el plano $y = b$ corta la superficie en la curva $z = f(x, b)$, que solo depende de $x$. $f_x(a, b)$ es la pendiente de esa curva en $x = a$. Todas las reglas del Tema 4 siguen valiendo.' },
           { k: 'adv', t: '$f_x(a, b)$ no es «la» pendiente de la superficie: es la pendiente en la dirección $x$. En la dirección $y$ la pendiente es $f_y(a, b)$, y suele ser distinta.' },
           { k: 'viz', id: 'corte-parcial' },
+        ],
+      },
+      {
+        titulo: 'Calcular derivadas parciales', promesa: 'La otra variable se trata como un número.',
+        items: [
           { k: 'ejemplo2', titulo: 'Derivadas parciales de un polinomio', enunciado: 'Si $f(x, y) = x^3y^2 - 4xy + 2y^3$, encuentra $f_x$ y $f_y$, y evalúalas en $(1, 2)$.', pasos: [{ expr: '$f_x = 3x^2y^2 - 4y$', why: 'y es constante: $y^2$ y $2y^3$ se tratan como números.' }, { expr: '$f_y = 2x^3y - 4x + 6y^2$', why: 'x es constante.' }, { expr: '$f_x(1, 2) = 3 \\cdot 1 \\cdot 4 - 8 = 4$' }, { expr: '$f_y(1, 2) = 4 - 4 + 24 = 24$' }], resultado: '$f_x(1, 2) = 4$; $f_y(1, 2) = 24$', economica: false, interpretacion: 'Cerca de $(1, 2)$, $f$ es mucho más sensible a $y$ que a $x$.', otrasVias: [{ titulo: 'Definición por límite', pasos: [{ expr: '$f_x(1,2) = \\lim_{h\\to0} \\frac{f(1+h,2)-f(1,2)}{h}$' }, { expr: '$f(1+h,2) = 4(1+h)^3 - 8(1+h) + 16$' }, { expr: '$= \\lim_{h\\to0} (4 + 12h + 4h^2) = 4$ ✓' }] }], verify: ['T7.EJ2a', 'T7.EJ2b'] },
           { k: 'ejemplo2', titulo: 'Producto y exponencial', enunciado: 'Si $w = x^3e^{x + 2y}$, calcula $w_x$ y $w_y$, y evalúalas en $(1, -\\tfrac12)$.', planteamiento: 'En $w_x$ los dos factores dependen de $x$: regla del producto. En $w_y$, $x^3$ es una constante.', pasos: [{ expr: '$w_x = 3x^2e^{x + 2y} + x^3e^{x + 2y}$', why: 'Regla del producto; la derivada de $e^{x + 2y}$ respecto a $x$ es $e^{x + 2y}$.' }, { expr: '$w_x = x^2(x + 3)e^{x + 2y}$' }, { expr: '$w_y = x^3 \\cdot 2e^{x + 2y} = 2x^3e^{x + 2y}$', why: 'Regla de la cadena: la derivada de $x + 2y$ respecto a $y$ es 2.' }, { expr: 'En $(1, -\\tfrac12)$: $x + 2y = 0$ y $e^0 = 1$, así que $w_x = 1 \\cdot 4 \\cdot 1 = 4$ y $w_y = 2 \\cdot 1 \\cdot 1 = 2$' }], resultado: '$w_x = x^2(x + 3)e^{x + 2y}$, $w_y = 2x^3e^{x + 2y}$; en $(1, -\\tfrac12)$: $w_x = 4$, $w_y = 2$', economica: false, verify: ['L7.1.e1'] },
           { k: 'ejemplo2', titulo: 'Tres variables', enunciado: 'Si $f(x, y, z) = xy^2 + yz^3 + 2x^2z$, calcula $f_x$, $f_y$ y $f_z$ en $(1, 2, 1)$.', planteamiento: 'Cada derivada trata como constantes a las otras dos variables.', pasos: [{ expr: '$f_x = y^2 + 4xz \\to 4 + 4 = 8$' }, { expr: '$f_y = 2xy + z^3 \\to 4 + 1 = 5$' }, { expr: '$f_z = 3yz^2 + 2x^2 \\to 6 + 2 = 8$' }], resultado: '$f_x = 8$, $f_y = 5$, $f_z = 8$ en $(1, 2, 1)$', economica: false, verify: ['L7.1.e2'] },
@@ -66,11 +71,10 @@ export const t7: Leccion[] = [
       { error: 'Clasificar productos mirando $\\partial q_A/\\partial p_A$.', porque: 'Parece natural mirar el precio propio.', evitar: 'Deciden las derivadas **cruzadas**, y las dos deben tener el mismo signo.' },
     ],
     resumen: ['$z = f(x, y)$ asigna a cada punto de una región del plano un número; su gráfica es una superficie.', '$f_x$ se calcula derivando en $x$ con las demás variables constantes; con tres variables, igual.', '$f_x(a, b)$ es la pendiente de la curva $z = f(x, b)$ en $x = a$.', '$\\partial c/\\partial x$ es el coste de una unidad más de $x$ con $y$ fija.', 'Cobb–Douglas con $a + b = 1$ tiene rendimientos constantes.', 'Competitivos: derivadas cruzadas positivas. Complementarios: negativas. Signos distintos: ninguno de los dos.'],
-    proxima: { titulo: 'Extremos de funciones de dos variables', href: '/temas/7/extremos-dos-variables/', descripcion: 'Puntos críticos, la matriz hessiana y la prueba D.' },
     verify: ['L7.1.p1', 'L7.1.p2', 'L7.1.p3', 'L7.1.p4', 'L7.1.p5', 'L7.1.caso'],
   },
   {
-    tema: 7, slug: 'extremos-dos-variables', sesion: 2, minutos: 90, fuente: 'slides', haeussler: '17.5, 17.7',
+    tema: 7, slug: 'extremos-dos-variables', corto: 'Extremos y hessiana', sesion: 2, minutos: 90, fuente: 'slides', haeussler: '17.5, 17.7',
     titulo: 'Máximos y mínimos de funciones de dos variables',
     subtitulo: 'Puntos críticos, matriz hessiana, prueba D y problemas de producción, beneficio y coste.',
     libroBase: `${HAE} Capítulo 17, secciones 17.5 «Derivadas parciales de orden superior» y 17.7 «Máximos y mínimos para funciones de dos variables», pp. 763–777.`,
@@ -93,9 +97,14 @@ export const t7: Leccion[] = [
         titulo: 'Matriz hessiana y prueba D', promesa: 'El criterio que clasifica cada punto crítico.',
         items: [
           { k: 'caja', etiqueta: 'Definición', titulo: 'Segundas derivadas y hessiana', t: ['$f_{xx}$ es derivar dos veces en $x$, $f_{yy}$ dos veces en $y$, y la mixta $f_{xy}$ primero en $x$ y luego en $y$. Para las funciones del curso, $f_{xy} = f_{yx}$.', 'La **matriz hessiana** las reúne: $H = \\begin{pmatrix} f_{xx} & f_{xy} \\\\ f_{xy} & f_{yy} \\end{pmatrix}$, y su determinante es $D = f_{xx}f_{yy} - f_{xy}^2$.'] },
-          { k: 'caja', etiqueta: 'Regla', titulo: 'Prueba de la segunda derivada (dos variables)', t: ['En un punto crítico $(a, b)$:', '$D > 0$ y $f_{xx} < 0$ ⇒ máximo relativo · $D > 0$ y $f_{xx} > 0$ ⇒ mínimo relativo · $D < 0$ ⇒ punto silla · $D = 0$ ⇒ no concluye.'] },
+          { k: 'caja', etiqueta: 'Regla', titulo: 'Prueba de la segunda derivada (dos variables)', t: ['En un punto crítico $(a, b)$:', '$D > 0$ y $f_{xx} < 0$ ⇒ máximo relativo.', '$D > 0$ y $f_{xx} > 0$ ⇒ mínimo relativo.', '$D < 0$ ⇒ punto silla.', '$D = 0$ ⇒ no concluye.'] },
           { k: 'adv', t: '$D = 0$ no significa «no hay extremo»: significa «esta prueba no decide» (como $f\'\'(a) = 0$ en el Tema 5).' },
           { k: 'viz', id: 'clasificador-puntos-criticos' },
+        ],
+      },
+      {
+        titulo: 'Clasificar puntos críticos', promesa: 'La prueba D en cuatro casos.',
+        items: [
           { k: 'ejemplo2', titulo: 'Un mínimo', enunciado: 'Halla y clasifica los puntos críticos de $f(x, y) = 2x^2 + y^2 - 2xy - 4x + 2y + 5$.', pasos: [{ expr: '$f_x = 4x - 2y - 4 = 0$; $f_y = 2y - 2x + 2 = 0$' }, { expr: 'De la segunda: $y = x - 1$. En la primera: $4x - 2(x - 1) - 4 = 2x - 2 = 0 \\Rightarrow x = 1$, $y = 0$' }, { expr: '$f_{xx} = 4$, $f_{yy} = 2$, $f_{xy} = -2$ ⇒ $D = 4 \\cdot 2 - (-2)^2 = 4 > 0$, $f_{xx} > 0$: mínimo' }, { expr: '$f(1, 0) = 2 - 4 + 5 = 3$' }], resultado: 'Mínimo relativo 3 en $(1, 0)$', economica: false, verify: ['T7.EJ5p', 'T7.EJ5a', 'T7.EJ5b', 'T7.EJ5c'] },
           { k: 'ejemplo2', titulo: 'Un punto silla', enunciado: 'Clasifica los puntos críticos de $f(x, y) = x^3 - 3x + y^2 - 4y$.', pasos: [{ expr: '$f_x = 3x^2 - 3 = 0 \\Rightarrow x = \\pm1$; $f_y = 2y - 4 = 0 \\Rightarrow y = 2$' }, { expr: '$f_{xx} = 6x$, $f_{yy} = 2$, $f_{xy} = 0$ ⇒ $D = 12x$' }, { expr: '$(1, 2)$: $D = 12 > 0$, $f_{xx} > 0$ ⇒ mínimo, $f = 1 - 3 + 4 - 8 = -6$' }, { expr: '$(-1, 2)$: $D = -12 < 0$ ⇒ punto silla, $f = -1 + 3 + 4 - 8 = -2$' }], resultado: 'Mínimo −6 en $(1, 2)$; punto silla en $(-1, 2)$', economica: false, interpretacion: 'En $(-1, 2)$ la superficie sube en una dirección y baja en otra, como una silla de montar.', verify: ['T7.EJ6p', 'T7.EJ6a', 'T7.EJ6b', 'T7.EJ6c'] },
           { k: 'ejemplo2', titulo: 'Clasificar los dos puntos críticos', enunciado: 'Clasifica los puntos críticos $(0, 0)$ y $(1, 1)$ de $f(x, y) = x^3 + y^3 - 3xy$.', pasos: [{ expr: '$f_{xx} = 6x$, $f_{yy} = 6y$, $f_{xy} = -3$ ⇒ $D = 36xy - 9$' }, { expr: '$(0, 0)$: $D = -9 < 0$ ⇒ punto silla' }, { expr: '$(1, 1)$: $D = 36 - 9 = 27 > 0$ y $f_{xx} = 6 > 0$ ⇒ mínimo, $f(1, 1) = 1 + 1 - 3 = -1$' }], resultado: 'Silla en $(0, 0)$; mínimo relativo −1 en $(1, 1)$', economica: false, verify: ['L7.2.e1'] },
@@ -106,7 +115,7 @@ export const t7: Leccion[] = [
         titulo: 'Aplicaciones', promesa: 'Producción, beneficio y coste.',
         items: [
           { k: 'p', t: 'A veces el contexto basta: un coste que crece sin límite en todas direcciones solo puede tener un mínimo. Cuando hay varios puntos críticos, o el contexto no lo deja claro, hay que calcular $D$ en cada uno.' },
-          { k: 'ejemplo2', titulo: 'Producción máxima con cuatro candidatos', enunciado: 'La producción es $P(l, k) = 0.6l^2 - 0.02l^3 + 1.5k^2 - 0.1k^3$ ($l$ trabajo, $k$ capital). ¿Qué combinación la maximiza?', pasos: [{ expr: '$P_l = 1.2l - 0.06l^2 = 0.06l(20 - l) = 0 \\Rightarrow l = 0$ o $l = 20$' }, { expr: '$P_k = 3k - 0.3k^2 = 0.3k(10 - k) = 0 \\Rightarrow k = 0$ o $k = 10$' }, { expr: 'Cuatro puntos críticos: $(0, 0)$, $(0, 10)$, $(20, 0)$, $(20, 10)$' }, { expr: '$P_{ll} = 1.2 - 0.12l$, $P_{kk} = 3 - 0.6k$, $P_{lk} = 0$ ⇒ $D = P_{ll}P_{kk}$' }, { expr: '$(20, 10)$: $D = (-1.2)(-3) = 3.6 > 0$ y $P_{ll} < 0$ ⇒ máximo. $(0, 0)$: $D = (1.2)(3) > 0$, $P_{ll} > 0$ ⇒ mínimo. $(0, 10)$ y $(20, 0)$: $D < 0$ ⇒ sillas' }, { expr: '$P(20, 10) = 240 - 160 + 150 - 100 = 130$' }], resultado: 'Máximo en $l = 20$, $k = 10$, con $P = 130$', interpretacion: 'De los cuatro candidatos solo uno es un máximo: aquí el contexto no bastaba.', verify: ['L7.2.e4'] },
+          { k: 'ejemplo2', titulo: 'Producción máxima con cuatro candidatos', enunciado: 'La producción es $P(l, k) = 0.6l^2 - 0.02l^3 + 1.5k^2 - 0.1k^3$ ($l$ trabajo, $k$ capital). ¿Qué combinación la maximiza?', pasos: [{ expr: '$P_l = 1.2l - 0.06l^2 = 0.06l(20 - l) = 0 \\Rightarrow l = 0$ o $l = 20$' }, { expr: '$P_k = 3k - 0.3k^2 = 0.3k(10 - k) = 0 \\Rightarrow k = 0$ o $k = 10$' }, { expr: 'Cuatro puntos críticos: $(0, 0)$, $(0, 10)$, $(20, 0)$, $(20, 10)$' }, { expr: '$P_{ll} = 1.2 - 0.12l$, $P_{kk} = 3 - 0.6k$, $P_{lk} = 0$ ⇒ $D = P_{ll}P_{kk}$' }, { expr: '$(20, 10)$: $D = (-1.2)(-3) = 3.6 > 0$ y $P_{ll} < 0$ ⇒ máximo' }, { expr: '$(0, 0)$: $D = (1.2)(3) > 0$ y $P_{ll} > 0$ ⇒ mínimo' }, { expr: '$(0, 10)$ y $(20, 0)$: $D < 0$ ⇒ puntos silla' }, { expr: '$P(20, 10) = 240 - 160 + 150 - 100 = 130$' }], resultado: 'Máximo en $l = 20$, $k = 10$, con $P = 130$', interpretacion: 'De los cuatro candidatos solo uno es un máximo: aquí el contexto no bastaba.', verify: ['L7.2.e4'] },
           { k: 'ejemplo2', titulo: 'Beneficio con dos productos', enunciado: 'Una empresa vende A a 40 € y B a 50 €. Su coste es $c = x^2 + xy + y^2$. ¿Cuánto debe producir de cada uno?', pasos: [{ expr: '$B(x, y) = 40x + 50y - x^2 - xy - y^2$' }, { expr: '$B_x = 40 - 2x - y = 0$; $B_y = 50 - x - 2y = 0$' }, { expr: 'De la primera, $y = 40 - 2x$. En la segunda: $50 - x - 80 + 4x = 0 \\Rightarrow 3x = 30 \\Rightarrow x = 10$, $y = 20$' }, { expr: '$B_{xx} = -2$, $B_{yy} = -2$, $B_{xy} = -1$ ⇒ $D = (-2)(-2) - (-1)^2 = 3 > 0$, máximo' }, { expr: '$B(10, 20) = (400 + 1000) - (100 + 200 + 400) = 1400 - 700 = 700$' }], resultado: '10 unidades de A y 20 de B; beneficio máximo 700 €', interpretacion: 'Es el principio IM = CM del Tema 5 para cada producto: $40 = 2x + y$ y $50 = x + 2y$.', verify: ['T7.EJ7p', 'T7.EJ7a', 'T7.EJ7b', 'T7.EJ7c', 'T7.EJ7d'] },
           { k: 'ejemplo2', titulo: 'Discriminación de precios en dos mercados', enunciado: 'Un monopolista vende en A con $p_A = 120 - 2q_A$ y en B con $p_B = 90 - q_B$. Su coste es $c = 20(q_A + q_B) + 500$.', pasos: [{ expr: '$B = (120 - 2q_A)q_A + (90 - q_B)q_B - 20q_A - 20q_B - 500$' }, { expr: '$\\partial B/\\partial q_A = 120 - 4q_A - 20 = 100 - 4q_A = 0 \\Rightarrow q_A = 25$, $p_A = 70$' }, { expr: '$\\partial B/\\partial q_B = 90 - 2q_B - 20 = 70 - 2q_B = 0 \\Rightarrow q_B = 35$, $p_B = 55$' }, { expr: '$B = 70 \\cdot 25 + 55 \\cdot 35 - 20 \\cdot 60 - 500 = 1750 + 1925 - 1200 - 500 = 1975$' }], resultado: '$q_A = 25$ a 70 €, $q_B = 35$ a 55 €; beneficio 1975 €', interpretacion: 'El precio es más alto en el mercado menos sensible al precio.', verify: ['T7.EJ8p', 'T7.EJ8a', 'T7.EJ8b', 'T7.EJ8c', 'T7.EJ8d', 'T7.EJ8e'] },
           { k: 'ejemplo2', titulo: 'Caja de coste mínimo', enunciado: 'Una caja sin tapa debe tener 32 dm³ de volumen y el material cuesta 1 € por dm². ¿Qué medidas minimizan el coste?', planteamiento: 'Con base $x \\times y$ y altura $z$, la restricción $xyz = 32$ permite despejar $z$ y quedarse con dos variables.', pasos: [{ expr: 'Coste: $C = xy + 2xz + 2yz$', why: 'Fondo, dos caras de $x \\times z$ y dos de $y \\times z$.' }, { expr: '$z = \\dfrac{32}{xy}$ ⇒ $C(x, y) = xy + \\dfrac{64}{y} + \\dfrac{64}{x}$' }, { expr: '$C_x = y - \\dfrac{64}{x^2} = 0$, $C_y = x - \\dfrac{64}{y^2} = 0$ ⇒ $x = y = 4$, $z = \\dfrac{32}{16} = 2$' }, { expr: '$C_{xx} = \\dfrac{128}{x^3} = 2$, $C_{yy} = 2$, $C_{xy} = 1$ ⇒ $D = 4 - 1 = 3 > 0$, $C_{xx} > 0$: mínimo' }, { expr: '$C = 16 + 16 + 16 = 48$' }], resultado: 'Base de 4 × 4 dm y 2 dm de altura; coste mínimo 48 €', interpretacion: 'Despejar una variable de la restricción convierte un problema de tres variables en uno de dos, sin necesidad de Lagrange.', verify: ['L7.2.e5'] },
@@ -132,11 +141,10 @@ export const t7: Leccion[] = [
       { error: 'Optimizar como si las variables fueran libres cuando hay una restricción.', porque: 'Se olvida que el problema tenía tres variables ligadas.', evitar: 'Despeja una variable de la restricción y sustitúyela antes de derivar.' },
     ],
     resumen: ['Puntos críticos: $f_x = f_y = 0$. Son candidatos, no garantías.', 'La hessiana reúne $f_{xx}$, $f_{yy}$ y $f_{xy}$; su determinante es $D$.', '$D > 0$ con $f_{xx} < 0$: máximo; con $f_{xx} > 0$: mínimo; $D < 0$: silla; $D = 0$: no concluye.', 'El contexto a veces dice el tipo de extremo, pero no siempre.', 'Una restricción que se puede despejar reduce el problema a dos variables libres.'],
-    proxima: { titulo: 'Regla de la cadena y optimización con restricciones', href: '/temas/7/lagrange/', descripcion: 'Cuando las variables están ligadas: multiplicadores de Lagrange.' },
     verify: ['L7.2.p1', 'L7.2.p2', 'L7.2.p3', 'L7.2.p4', 'L7.2.caso'],
   },
   {
-    tema: 7, slug: 'lagrange', sesion: 3, minutos: 90, fuente: 'propuesto', propuesto: true, haeussler: '17.6, 17.8 (+17.9, 17.10)',
+    tema: 7, slug: 'lagrange', corto: 'Lagrange', sesion: 3, minutos: 90, fuente: 'propuesto', haeussler: '17.6, 17.8 (+17.9, 17.10)',
     titulo: 'Regla de la cadena y optimización con restricciones',
     subtitulo: 'Regla de la cadena con varias variables, multiplicadores de Lagrange y el significado de λ.',
     libroBase: `${HAE} Capítulo 17, secciones 17.6 «Regla de la cadena» (pp. 765–768), 17.8 «Multiplicadores de Lagrange» (pp. 778–784), 17.9 «Rectas de regresión» (pp. 785–789) y 17.10 «Integrales múltiples» (pp. 790–793).`,
@@ -165,7 +173,7 @@ export const t7: Leccion[] = [
       {
         titulo: '(Opcional) Recta de regresión', promesa: 'Minimizar la suma de cuadrados.',
         items: [
-          { k: 'caja', etiqueta: 'Regla', titulo: 'Mínimos cuadrados', t: ['$b = \\dfrac{n\\sum xy - \\sum x \\sum y}{n\\sum x^2 - (\\sum x)^2}$, $a = \\bar y - b\\bar x$.'] },
+          { k: 'caja', etiqueta: 'Regla', titulo: 'Mínimos cuadrados', t: ['$b = \\dfrac{n\\sum xy - \\sum x \\sum y}{n\\sum x^2 - (\\sum x)^2}$', '$a = \\bar y - b\\bar x$'] },
           { k: 'ejemplo2', titulo: 'Recta de regresión', enunciado: 'Ajusta $y = a + bx$ a los datos $(1, 3), (2, 5), (3, 6), (4, 8), (5, 9)$ y prevé $y$ para $x = 6$.', pasos: [{ expr: '$\\sum x = 15$, $\\sum y = 31$, $\\sum xy = 108$, $\\sum x^2 = 55$' }, { expr: '$b = \\dfrac{5 \\cdot 108 - 15 \\cdot 31}{5 \\cdot 55 - 15^2} = \\dfrac{540 - 465}{275 - 225} = \\dfrac{75}{50} = 1.5$' }, { expr: '$a = \\bar y - b\\,\\bar x = \\tfrac{31}{5} - 1.5 \\cdot \\tfrac{15}{5} = 6.2 - 4.5 = 1.7$' }, { expr: '$y(6) = 1.7 + 1.5 \\cdot 6 = 10.7$' }], resultado: '$y = 1.7 + 1.5x$; para $x = 6$, $y = 10.7$', economica: false, verify: ['T7.EJ11p', 'T7.EJ11a', 'T7.EJ11b', 'T7.EJ11c'] },
         ],
       },
@@ -182,7 +190,6 @@ export const t7: Leccion[] = [
       { error: 'Dar solo $x$ e $y$ cuando se pide el valor óptimo.', porque: 'Se olvida el paso 5 de la guía.', evitar: 'Evalúa $f$ en la solución.' },
     ],
     resumen: ['$L = f - \\lambda(g - k)$ y tres ecuaciones.', 'En el óptimo, la curva de nivel es tangente a la restricción.', 'λ es el precio sombra.', 'Con dos variables, la sustitución es una alternativa.'],
-    proxima: { titulo: 'Tema 8 · Matrices y operaciones', href: '/temas/8/matrices-operaciones/', descripcion: 'Una tabla de datos que se puede multiplicar.' },
     verify: ['L7.3.p1'],
   },
 ];

@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { juegos } from '@/config/juegos';
+import { juegosEP } from '@/games/examprep/gen';
+import { muestras } from '@/games/muestras';
 import { seeded, rondaDerivada, rondaExtremo, rondaLimite, rondaArea, puntosArea, rondaMercado, qDemanda, qOferta, puntosMercado, Q, rondaGauss, intercambia, escala, suma, esIdentidad, estrellas, type Mat } from '@/games/gen';
 
 const SEEDS = Array.from({ length: 300 }, (_, i) => i + 1);
 const near = (a: number, b: number, tol = 1e-4) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));
 
 describe('juegos config', () => {
+  it('the games page has an example for every question game, and for nothing else', () => expect(Object.keys(muestras).sort()).toEqual(juegosEP.map((j) => j.id).sort()));
   it('ids are unique and link to lessons', () => {
     expect(new Set(juegos.map((j) => j.id)).size).toBe(juegos.length);
     for (const j of juegos) expect(j.leccion).toMatch(/^\/temas\/\d\/[a-z-]+\/$/);

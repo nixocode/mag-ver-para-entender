@@ -2,19 +2,21 @@
 // Three-state theme toggle: sistema → claro → oscuro. Stored per viewer (try/catch: storage may be blocked).
 ---
 <button class="btn btn--ghost theme-toggle" type="button" data-theme-toggle>
-  <span aria-hidden="true" data-theme-icon>◐</span><span class="sr-only">Cambiar tema. Ahora: </span><span class="theme-toggle__label" data-theme-label>Sistema</span>
+  <span class="theme-toggle__i" aria-hidden="true">
+    <svg viewBox="0 0 24 24" class="i-system"><circle cx="12" cy="12" r="8.5" /><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" /></svg>
+    <svg viewBox="0 0 24 24" class="i-light"><circle cx="12" cy="12" r="4" fill="currentColor" /><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" /></svg>
+    <svg viewBox="0 0 24 24" class="i-dark"><path d="M19.5 14.6A8.2 8.2 0 0 1 9.4 4.5a8.2 8.2 0 1 0 10.1 10.1z" fill="currentColor" /></svg>
+  </span><span class="sr-only">Cambiar tema. Ahora: </span><span class="theme-toggle__label" data-theme-label>Sistema</span>
 </button>
 <script>
   const order = ['system', 'light', 'dark'] as const;
   const names = { system: 'Sistema', light: 'Claro', dark: 'Oscuro' } as const;
-  const icons = { system: '◐', light: '☀', dark: '☾' } as const;
   type Mode = (typeof order)[number];
   function get(): Mode { try { const v = localStorage.getItem('mag:v1:theme'); return (order as readonly string[]).includes(v ?? '') ? (v as Mode) : 'system'; } catch { return 'system'; } }
   function apply(m: Mode) {
     if (m === 'system') document.documentElement.removeAttribute('data-theme'); else document.documentElement.dataset.theme = m;
     document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((b) => {
       b.querySelector('[data-theme-label]')!.textContent = names[m];
-      b.querySelector('[data-theme-icon]')!.textContent = icons[m];
     });
   }
   apply(get());
@@ -25,7 +27,9 @@
   }));
 </script>
 <style>
-  .theme-toggle { min-width: 44px; padding: 0 var(--s3); font-weight: 500; }
-  .theme-toggle [data-theme-icon] { font-size: 20px; line-height: 1; }
-  @media (max-width: 480px) { .theme-toggle__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
+  .theme-toggle { min-width: 44px; gap: var(--s2); padding: 0 var(--s3); font-weight: 500; }
+  .theme-toggle__i { display: grid; }
+  :global(:root:not([data-theme])) .theme-toggle :is(.i-light, .i-dark), :global(:root[data-theme="light"]) .theme-toggle :is(.i-system, .i-dark), :global(:root[data-theme="dark"]) .theme-toggle :is(.i-system, .i-light) { display: none; }
+  .theme-toggle svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  @media (max-width: 999px) { .theme-toggle__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
 </style>

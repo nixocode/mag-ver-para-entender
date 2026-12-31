@@ -18,6 +18,8 @@ export type Bloque = { titulo: string; promesa: string; items: Item[] };
 
 export type Leccion = {
   tema: number; slug: string; sesion: number; titulo: string; subtitulo: string; minutos: number;
+  /** Name on the course map and the tema line: two or three words. */
+  corto: string;
   propuesto?: boolean; fuente: 'slides' | 'propuesto'; haeussler: string; libroBase: string;
   objetivos: string[]; paraEmpezar: string; introduccion: string; pregunta: string;
   bloques: Bloque[];
@@ -30,7 +32,6 @@ export type Leccion = {
   errores: { error: string; porque: string; evitar: string }[];
   encuentra?: { enunciado: string; lineas: string[]; errorEn: number; explicacion: string };
   resumen: string[];
-  proxima: { titulo: string; href: string; descripcion: string };
   /** Verifier ids covering numbers that appear in this lesson's own text (not in seed exercises). */
   verify?: string[];
 };

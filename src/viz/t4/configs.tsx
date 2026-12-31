@@ -69,7 +69,7 @@ const cadena: PlotConfig = {
     { key: 'x', label: 'x', min: -3, max: 3, step: 0.1, init: 1 },
     { key: 'olvido', label: 'Ver el error «olvidar du/dx»', bool: true, init: false },
   ],
-  panels: [{ title: 'Tres ruedas: x → u → y', x: [0, 3.2], y: [-1, 1.4], height: 230, layers: [
+  panels: [{ title: 'Tres ruedas: x → u → y', x: [0, 3.2], y: [-0.6, 1.4], height: 210, ejes: 'no', layers: [
     ...[0.5, 1.6, 2.7].map((cx, i) => ({ t: 'poly' as const, cls: (['muted', 'tema', 'accent'] as const)[i], fill: false, pts: () => Array.from({ length: 24 }, (_, k) => { const a = (k / 24) * 2 * Math.PI; const r = k % 2 ? 0.42 : 0.5; return [cx + r * Math.cos(a) * 0.55, 0.3 + r * Math.sin(a)] as [number, number]; }) })),
     ...[0.5, 1.6, 2.7].map((cx, i) => ({ t: 'seg' as const, cls: (['main', 'tema', 'accent'] as const)[i], seg: (p: P) => { const k = chF(p); const x = num(p, 'x'); const ang = [x, k.u(x), k.y(k.u(x))][i] * 0.6; return [cx, 0.3, cx + 0.27 * Math.cos(ang), 0.3 + 0.5 * Math.sin(ang)] as [number, number, number, number]; } })),
     { t: 'text', at: () => [0.5, -0.45], text: (p) => `x = ${fmt(num(p, 'x'))}`, anchor: 'middle' },
@@ -80,30 +80,6 @@ const cadena: PlotConfig = {
   ] }],
   readouts: (p) => { const k = chF(p); const x = num(p, 'x'); const a = k.dy(k.u(x)), b = k.du(x); return [{ k: 'dy/dx = (dy/du)(du/dx)', v: `${fmt(a)} × ${fmt(b)} = ${fmt(a * b)}`, accent: true }, ...(p.olvido ? [{ k: 'sin du/dx (error)', v: fmt(a) }] : [])]; },
   lectura: (p) => { const k = chF(p); const x = num(p, 'x'); const a = k.dy(k.u(x)), b = k.du(x); return `Con ${k.tex}: cuando x avanza un poco, u avanza ${fmt(b)} veces eso, e y avanza ${fmt(a)} veces lo que avanzó u. En total y cambia ${fmt(a * b)} veces más rápido que x: dy/dx = ${fmt(a)} · ${fmt(b)} = ${fmt(a * b)}.${p.olvido ? ` Si olvidas du/dx obtendrías ${fmt(a)}, que es incorrecto.` : ''}`; },
-};
-
-// ── elasticidad · q = 500 − 2p ─────────────────────────────────────────────────────────
-const qd = (p: number) => 500 - 2 * p; const eta = (p: number) => (p / qd(p)) * -2;
-const elasticidad: PlotConfig = {
-  id: 'elasticidad', titulo: 'Elasticidad de la demanda', tema: 4,
-  prueba: 'Desliza el precio: el color indica la zona (elástica, unitaria, inelástica) y el ingreso es máximo donde |η| = 1.',
-  params: [{ key: 'p', label: 'precio p (€)', min: 5, max: 245, step: 1, init: 60 }],
-  handles: [{ x: 'p', yOf: (p) => qd(num(p, 'p')), label: 'Precio sobre la demanda' }],
-  panels: [
-    { title: 'Demanda q = 500 − 2p', x: [0, 260], y: [0, 520], xLabel: 'p', yLabel: 'q', height: 240, layers: [
-      { t: 'curve', f: qd, from: () => 0, to: () => 250, cls: 'muted' },
-      { t: 'curve', f: qd, from: () => 0, to: () => 125, cls: 'deriv' },
-      { t: 'curve', f: qd, from: () => 125, to: () => 250, cls: 'accent' },
-      { t: 'point', at: () => [125, 250], cls: 'good', label: () => '|η| = 1' },
-    ] },
-    { title: 'Ingreso r = p·q', x: [0, 260], y: [0, 33000], xLabel: 'p', yLabel: '€', height: 220, layers: [
-      { t: 'curve', f: (p) => p * qd(p), from: () => 0, to: () => 250 },
-      { t: 'point', at: (p) => [num(p, 'p'), num(p, 'p') * qd(num(p, 'p'))], cls: 'accent' },
-      { t: 'vline', x: () => 125, cls: 'good' },
-    ] },
-  ],
-  readouts: (p) => { const e = eta(num(p, 'p')); return [{ k: 'q', v: fmt(qd(num(p, 'p'))) }, { k: 'η', v: fmt(e) }, { k: 'zona', v: Math.abs(Math.abs(e) - 1) < 0.02 ? 'unitaria' : Math.abs(e) > 1 ? 'elástica' : 'inelástica', accent: true }]; },
-  lectura: (p) => { const pp = num(p, 'p'); const e = eta(pp); const z = Math.abs(Math.abs(e) - 1) < 0.02 ? 'unitaria' : Math.abs(e) > 1 ? 'elástica' : 'inelástica'; return `A p = ${fmt(pp)} €, η = ${fmt(e)}: demanda ${z}. ${z === 'elástica' ? 'Bajar el precio aumentaría el ingreso.' : z === 'inelástica' ? 'Subir el precio aumentaría el ingreso.' : 'El ingreso está en su máximo (p = 125 €, r = 31 250 €).'}`; },
 };
 
 // ── regla-producto-area · (fg)′ = f′g + fg′ ────────────────────────────────────────────
@@ -121,21 +97,7 @@ const producto: PlotConfig = {
   lectura: (p) => { const x = num(p, 'x'); return `En x = ${fmt(x)}: la tira derecha (f′g = ${fmt(x * x)}) más la tira superior (fg′ = ${fmt(2 * x * (x + 1))}) dan (fg)′ = ${fmt(x * x + 2 * x * (x + 1))}. La esquina gris es de orden Δx² y desaparece al límite. Multiplicar f′g′ = ${fmt(2 * x)} no tiene nada que ver.`; },
 };
 
-// ── exp-log-derivadas ──────────────────────────────────────────────────────────────────
-const explog: PlotConfig = {
-  id: 'exp-log-derivadas', titulo: '(eˣ)′ = eˣ y (ln x)′ = 1/x', tema: 4,
-  prueba: 'Mueve x: en eˣ la pendiente coincide con la altura; en ln x vale 1/x.',
-  params: [{ key: 'fn', label: 'Función', options: [{ v: 'e', label: 'y = eˣ' }, { v: 'l', label: 'y = ln x' }], init: 'e' }, { key: 'x', label: 'x', min: 0.2, max: 2.5, step: 0.01, init: 1 }],
-  handles: [{ x: 'x', yOf: (p) => (p.fn === 'e' ? Math.exp(num(p, 'x')) : Math.log(num(p, 'x'))), label: 'Punto sobre la curva' }],
-  panels: [{ x: [-1, 3], y: [-2, 10], layers: [
-    { t: 'curve', f: (x, p) => (p.fn === 'e' ? Math.exp(x) : Math.log(x)) },
-    { t: 'line', m: (p) => (p.fn === 'e' ? Math.exp(num(p, 'x')) : 1 / num(p, 'x')), at: (p) => [num(p, 'x'), p.fn === 'e' ? Math.exp(num(p, 'x')) : Math.log(num(p, 'x'))], cls: 'accent' },
-  ] }],
-  readouts: (p) => { const x = num(p, 'x'); return p.fn === 'e' ? [{ k: 'eˣ', v: fmt(Math.exp(x)) }, { k: 'pendiente', v: fmt(Math.exp(x)), accent: true }] : [{ k: 'ln x', v: fmt(Math.log(x)) }, { k: 'pendiente', v: fmt(1 / x), accent: true }]; },
-  lectura: (p) => { const x = num(p, 'x'); return p.fn === 'e' ? `En x = ${fmt(x)}, eˣ = ${fmt(Math.exp(x))} y la pendiente también vale ${fmt(Math.exp(x))}: la exponencial es su propia derivada.` : `En x = ${fmt(x)}, la pendiente de ln x vale 1/x = ${fmt(1 / x)}.`; },
-};
-
 export const configs: Record<string, PlotConfig> = {
   'derivada-como-funcion': derivadaFuncion, 'marginal-vs-incremento': marginal, 'cadena-engranajes': cadena,
-  elasticidad, 'regla-producto-area': producto, 'exp-log-derivadas': explog,
+  'regla-producto-area': producto,
 };

@@ -4,7 +4,7 @@ const HAE = 'Haeussler, E. F., Paul, R. S. y Wood, R. J. (2008). Matemáticas pa
 
 export const t1: Leccion[] = [
   {
-    tema: 1, slug: 'repaso-algebra', sesion: 1, minutos: 90, fuente: 'propuesto', propuesto: true, haeussler: '0.1–0.8',
+    tema: 1, slug: 'repaso-algebra', corto: 'Repaso de álgebra', sesion: 1, minutos: 90, fuente: 'propuesto', haeussler: '0.1–0.8',
     titulo: 'Repaso de álgebra',
     subtitulo: 'Exponentes, radicales, factorización, fracciones algebraicas y ecuaciones lineales y cuadráticas.',
     libroBase: `${HAE} Capítulo 0, secciones 0.1–0.8, pp. 1–46.`,
@@ -16,7 +16,7 @@ export const t1: Leccion[] = [
       {
         titulo: 'Exponentes y radicales', promesa: 'Las leyes que convierten raíces en potencias.',
         items: [
-          { k: 'caja', etiqueta: 'Propiedad', titulo: 'Leyes de los exponentes', t: ['$a^m a^n = a^{m+n}$ · $\\dfrac{a^m}{a^n} = a^{m-n}$ · $(a^m)^n = a^{mn}$', '$a^{-n} = \\dfrac{1}{a^n}$ · $a^{1/n} = \\sqrt[n]{a}$ · $a^{m/n} = \\sqrt[n]{a^m}$'] },
+          { k: 'caja', etiqueta: 'Propiedad', titulo: 'Leyes de los exponentes', t: ['$a^m a^n = a^{m+n}$', '$\\dfrac{a^m}{a^n} = a^{m-n}$', '$(a^m)^n = a^{mn}$', '$a^{-n} = \\dfrac{1}{a^n}$', '$a^{1/n} = \\sqrt[n]{a}$', '$a^{m/n} = \\sqrt[n]{a^m}$'] },
           { k: 'viz', id: 'leyes-exponentes' },
           { k: 'ejemplo', desde: 'E1.1', titulo: 'Simplificar con exponentes negativos', economica: false },
           { k: 'ejemplo', desde: 'E1.2', titulo: 'Simplificar radicales', economica: false },
@@ -24,11 +24,17 @@ export const t1: Leccion[] = [
         ],
       },
       {
-        titulo: 'Factorización y fracciones', promesa: 'Factorizar es encontrar el rectángulo.',
+        titulo: 'Factorizar', promesa: 'Factorizar es encontrar el rectángulo.',
         items: [
           { k: 'caja', etiqueta: 'Regla', titulo: 'Orden para factorizar', t: ['1. Factor común.', '2. Diferencia de cuadrados: $a^2 - b^2 = (a - b)(a + b)$.', '3. Trinomio $x^2 + bx + c = (x + m)(x + n)$ con $mn = c$ y $m + n = b$ (método «× a c, + a b» para $ax^2 + bx + c$).'] },
           { k: 'viz', id: 'factorizar-area' },
           { k: 'ejemplo', desde: 'E1.3', titulo: 'Factorizar completamente', economica: false },
+        ],
+      },
+      {
+        titulo: 'Fracciones algebraicas', promesa: 'Factorizar arriba y abajo, y simplificar.',
+        items: [
+          { k: 'p', t: 'Factoriza el numerador y el denominador y simplifica los factores que se repiten. Los valores que anulan algún denominador quedan fuera del dominio, aunque su factor desaparezca.' },
           { k: 'ejemplo', desde: 'E1.4', titulo: 'Simplificar una fracción algebraica', economica: false },
           { k: 'adv', t: 'Solo se simplifican **factores**, nunca sumandos: $\\dfrac{x + 4}{8} \\neq \\dfrac{x + 1}{2}$.' },
         ],
@@ -59,11 +65,10 @@ export const t1: Leccion[] = [
       { error: 'Simplificar sumandos en una fracción ($4/8$ «se convierte» en 2).', porque: 'Se tachan números que no son factores comunes.', evitar: 'Factoriza numerador y denominador antes de simplificar.' },
     ],
     resumen: ['Leyes de los exponentes y raíces como potencias.', 'Factorizar en orden: común, diferencia de cuadrados, trinomio.', 'Solo se simplifican factores.', 'Cuadráticas: factorización o fórmula general.'],
-    proxima: { titulo: 'Aplicaciones, desigualdades, valor absoluto y sumatoria', href: '/temas/1/aplicaciones-desigualdades/', descripcion: 'El capítulo 1: plantear y resolver problemas de empresa.' },
     verify: ['L1.1.p1', 'L1.1.p2', 'L1.1.p3', 'L1.1.caso'],
   },
   {
-    tema: 1, slug: 'aplicaciones-desigualdades', sesion: 2, minutos: 90, fuente: 'propuesto', propuesto: true, haeussler: '1.1–1.5',
+    tema: 1, slug: 'aplicaciones-desigualdades', corto: 'Desigualdades y sumatorias', sesion: 2, minutos: 90, fuente: 'propuesto', haeussler: '1.1–1.5',
     titulo: 'Aplicaciones, desigualdades, valor absoluto y sumatoria',
     subtitulo: 'Plantear problemas de coste e ingreso, resolver desigualdades lineales, valor absoluto y sumatorias.',
     libroBase: `${HAE} Capítulo 1, secciones 1.1–1.5, pp. 47–69.`,
@@ -90,7 +95,7 @@ export const t1: Leccion[] = [
       {
         titulo: 'Valor absoluto y sumatoria', promesa: 'Distancias y sumas abreviadas.',
         items: [
-          { k: 'caja', etiqueta: 'Definición', titulo: 'Valor absoluto', t: ['$|x|$ es la distancia de $x$ a 0.', '$|x - a| \\leq d \\iff a - d \\leq x \\leq a + d$ · $|x - a| > d \\iff x < a - d$ o $x > a + d$.'] },
+          { k: 'caja', etiqueta: 'Definición', titulo: 'Valor absoluto', t: ['$|x|$ es la distancia de $x$ a 0.', '$|x - a| \\leq d \\iff {a - d} \\leq x \\leq {a + d}$', '$|x - a| > d \\iff x < {a - d} \\;\\text{ o }\\; x > {a + d}$'] },
           { k: 'viz', id: 'valor-absoluto-distancia' },
           { k: 'ejemplo', desde: 'E1.9', titulo: 'Tolerancias con valor absoluto' },
           { k: 'ejemplo', desde: 'E1.10', titulo: 'Notación de sumatoria', economica: false },
@@ -112,7 +117,6 @@ export const t1: Leccion[] = [
       { error: 'Usar corchete en un extremo no incluido.', porque: 'No se mira si la desigualdad es estricta.', evitar: '$<$ o $>$: paréntesis; $\\leq$ o $\\geq$: corchete.' },
     ],
     resumen: ['Beneficio = ingreso − coste; punto muerto cuando son iguales.', 'Multiplicar por un negativo invierte la desigualdad.', '$|x - a| \\leq d$ es un intervalo centrado en $a$.', 'La sumatoria abrevia sumas largas.'],
-    proxima: { titulo: 'Tema 2 · Funciones y gráficas', href: '/temas/2/funciones/', descripcion: 'El concepto de función, dominio, composición e inversas.' },
     verify: ['L1.2.p1', 'L1.2.p3', 'L1.2.caso'],
   },
 ];

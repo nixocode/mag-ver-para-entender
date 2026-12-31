@@ -9,7 +9,7 @@ const seed = YAML.parse(readFileSync('content-src/seed/ejercicios_seed.yaml', 'u
 const ids = verifierIds(readFileSync('verify/verify_all.py', 'utf8'));
 
 describe('seed bank', () => {
-  it('has 93 exercises', () => expect(seed).toHaveLength(93));
+  it('has 80 exercises', () => expect(seed).toHaveLength(80));
   it.each(seed as { id: string }[])('$id expands to a valid schema object with known verify ids', (e) => {
     const full = Ejercicio.parse(expand(e as never));
     expect(full.pistas.map((p) => p.titulo)).toEqual(['Qué herramienta', 'Planteamiento', 'El paso clave']);
@@ -40,7 +40,7 @@ describe('seed bank', () => {
 describe('lesson pages', async () => {
   const { lecciones } = await import('@/lessons/index');
   const seedIds = new Set((seed as { id: string }[]).map((e) => e.id));
-  it('25 lessons across the 8 temas', () => expect(lecciones.length).toBe(25));
+  it('20 lessons across the 8 temas', () => expect(lecciones.length).toBe(20));
   it.each(lecciones.map((l) => [l.slug, l] as const))('%s: every verify id exists and every seed example exists', (_s, l) => {
     for (const v of l.verify ?? []) expect(ids.has(v), v).toBe(true);
     for (const b of l.bloques) for (const it_ of b.items) {

@@ -4,7 +4,7 @@ const HAE = 'Haeussler, E. F., Paul, R. S. y Wood, R. J. (2008). Matemáticas pa
 
 export const t4: Leccion[] = [
   {
-    tema: 4, slug: 'derivada-y-reglas', sesion: 1, minutos: 90, fuente: 'slides', haeussler: '11.1–11.2',
+    tema: 4, slug: 'derivada-y-reglas', corto: 'Derivada y reglas', sesion: 1, minutos: 90, fuente: 'slides', haeussler: '11.1–11.2',
     titulo: 'La derivada y las reglas de diferenciación',
     subtitulo: 'Definición de derivada como límite y reglas básicas: constante, potencia, factor constante y suma.',
     libroBase: `${HAE} Capítulo 11, secciones 11.1 «La derivada» y 11.2 «Reglas para la diferenciación», pp. 480–496.`,
@@ -23,7 +23,7 @@ export const t4: Leccion[] = [
       {
         titulo: 'De la secante a la tangente', promesa: 'Acercar Q a P hasta que la secante se convierte en tangente.',
         items: [
-          { k: 'p', t: 'Para $f(x) = x^2$ y $P = (1, 1)$, la secante que pasa por $Q = (x_Q, x_Q^2)$ tiene pendiente $(x_Q^2 - 1)/(x_Q - 1) = x_Q + 1$. Con $x_Q = 2.5, 2, 1.5, 1.25, 1.1, 1.01$ las pendientes son $3.5, 3, 2.5, 2.25, 2.1, 2.01$: se acercan a 2.' },
+          { k: 'p', t: 'Para $f(x) = x^2$ y $P = (1, 1)$, la secante que pasa por $Q = (x_Q, x_Q^2)$ tiene pendiente $\\dfrac{x_Q^2 - 1}{x_Q - 1} = x_Q + 1$. Con $x_Q = 2.5, 2, 1.5, 1.25, 1.1, 1.01$ las pendientes son $3.5, 3, 2.5, 2.25, 2.1, 2.01$: se acercan a 2.' },
           { k: 'viz', id: 'secante-tangente' },
           { k: 'caja', etiqueta: 'Definición', titulo: 'La derivada', t: ['$f\'(x) = \\lim_{h \\to 0} \\dfrac{f(x + h) - f(x)}{h}$, si el límite existe.', 'La recta tangente en $(a, f(a))$ es $y - f(a) = f\'(a)(x - a)$.'] },
           { k: 'ejemplo', desde: 'E3.10', titulo: 'La derivada por definición', economica: false, interpretacion: 'El resultado no contiene $h$: si queda una $h$, el límite no se ha terminado.' },
@@ -37,6 +37,12 @@ export const t4: Leccion[] = [
           { k: 'viz', id: 'derivada-como-funcion' },
           { k: 'ejemplo', desde: 'E4.1', titulo: 'Reglas 1 a 4 en un polinomio', economica: false },
           { k: 'ejemplo', desde: 'E4.2', titulo: 'Reescribir antes de derivar', economica: false, interpretacion: 'Raíces y fracciones se escriben primero como potencias de $x$: $\\sqrt{x} = x^{1/2}$ y $1/x^2 = x^{-2}$. Después basta la regla de la potencia.' },
+        ],
+      },
+      {
+        titulo: 'Recta tangente', promesa: 'Un punto de la curva y su pendiente.',
+        items: [
+          { k: 'p', t: 'La recta tangente a $f$ en $x = a$ pasa por el punto $(a, f(a))$ con pendiente $f\'(a)$: $y = f(a) + f\'(a)(x - a)$.' },
           { k: 'ejemplo', desde: 'E4.3', titulo: 'Recta tangente en un punto', economica: false },
           { k: 'adv', t: 'Para el punto de tangencia se usa $f(a)$, no $f\'(a)$. La derivada da la pendiente; la función da el punto.' },
         ],
@@ -66,11 +72,10 @@ export const t4: Leccion[] = [
     ],
     encuentra: { enunciado: 'Deriva $y = 4/x^3$.', lineas: ['$y = 4x^{-3}$', '$y\' = 4 \\cdot (-3) x^{-3-1}$', '$y\' = -12x^{-2}$', '$y\' = -12/x^2$'], errorEn: 2, explicacion: 'El exponente es $-3 - 1 = -4$, no $-2$. Correcto: $y\' = -12x^{-4} = -12/x^4$.' },
     resumen: ['La derivada es el límite de las pendientes de las secantes.', 'Geométricamente es la pendiente de la tangente; económicamente, el valor marginal.', 'Reglas 1–4: constante, potencia, factor constante, suma.', 'Reescribe raíces y fracciones como potencias antes de derivar.'],
-    proxima: { titulo: 'La derivada como razón de cambio; producto y cociente', href: '/temas/4/razon-de-cambio-producto-cociente/', descripcion: 'Derivar productos y cocientes sin expandir, y leer la derivada como ritmo de cambio.' },
     verify: ['VIZ.tangente', 'L4.1.p1', 'L4.1.p2', 'L4.1.p3', 'L4.1.caso', 'L4.1.err'],
   },
   {
-    tema: 4, slug: 'razon-de-cambio-producto-cociente', sesion: 2, minutos: 90, fuente: 'slides', haeussler: '11.3–11.4',
+    tema: 4, slug: 'razon-de-cambio-producto-cociente', corto: 'Producto y cociente', sesion: 2, minutos: 90, fuente: 'slides', haeussler: '11.3–11.4',
     titulo: 'La derivada como razón de cambio; producto y cociente',
     subtitulo: 'Razón de cambio, coste e ingreso marginal, y las reglas del producto y del cociente.',
     libroBase: `${HAE} Capítulo 11, secciones 11.3 «La derivada como una razón de cambio» y 11.4 «La regla del producto y la regla del cociente», pp. 497–514.`,
@@ -87,12 +92,18 @@ export const t4: Leccion[] = [
     pregunta: '¿A qué ritmo cambia esta magnitud en este instante, y cómo derivo un producto o un cociente de funciones?',
     bloques: [
       {
-        titulo: 'La derivada como razón de cambio', promesa: 'Marginal, incremento y porcentaje.',
+        titulo: 'La derivada como razón de cambio', promesa: 'El coste marginal estima lo que cuesta una unidad más.',
         items: [
-          { k: 'caja', etiqueta: 'Definición', titulo: 'Razones de cambio', t: ['Razón de cambio promedio en $[x, x + h]$: $\\dfrac{f(x+h) - f(x)}{h}$. Instantánea: $f\'(x)$.', 'Relativa: $f\'(x)/f(x)$. Porcentual: $100 \\cdot f\'(x)/f(x)$ %.'] },
+          { k: 'caja', etiqueta: 'Definición', titulo: 'Razón de cambio', t: ['Razón de cambio promedio en $[x, x + h]$: $\\dfrac{f(x+h) - f(x)}{h}$. Instantánea: $f\'(x)$.'] },
           { k: 'ejemplo', desde: 'E4.7', titulo: 'Coste marginal' },
           { k: 'viz', id: 'marginal-vs-incremento' },
           { k: 'ejemplo', desde: 'E4.9', titulo: 'Estimar un incremento con la derivada', interpretacion: 'El coste marginal (16 €) es una estimación excelente del coste real de la unidad 31 (16.31 €). Por eso, en la práctica, «coste marginal» y «coste de una unidad más» se usan casi como sinónimos.' },
+        ],
+      },
+      {
+        titulo: 'Cambio relativo y porcentual', promesa: 'El cambio comparado con el valor de la función.',
+        items: [
+          { k: 'caja', etiqueta: 'Definición', titulo: 'Relativa y porcentual', t: 'Razón de cambio relativa: $\\dfrac{f\'(x)}{f(x)}$. Porcentual: $100 \\cdot \\dfrac{f\'(x)}{f(x)}$ %.' },
           { k: 'ejemplo', desde: 'E4.10', titulo: 'Razón de cambio relativa y porcentual', economica: false },
         ],
       },
@@ -138,11 +149,10 @@ export const t4: Leccion[] = [
       { error: 'Usar producto o cociente cuando algo es más simple.', porque: 'Se aplica la regla por inercia.', evitar: 'Simplifica o expande primero si es fácil.' },
     ],
     resumen: ['La derivada es la razón de cambio instantánea.', '$\\Delta y \\approx f\'(x)\\Delta x$ para cambios pequeños.', 'Producto: $f\'g + fg\'$. Cociente: $(f\'g - fg\')/g^2$.', 'Coste e ingreso marginal son derivadas.'],
-    proxima: { titulo: 'La regla de la cadena y la regla de la potencia', href: '/temas/4/regla-de-la-cadena/', descripcion: 'Derivar una función que está dentro de otra.' },
     verify: ['L4.2.p1', 'L4.2.p2', 'L4.2.p3', 'L4.2.caso'],
   },
   {
-    tema: 4, slug: 'regla-de-la-cadena', sesion: 3, minutos: 90, fuente: 'slides', haeussler: '11.5',
+    tema: 4, slug: 'regla-de-la-cadena', corto: 'Regla de la cadena', sesion: 3, minutos: 90, fuente: 'slides', haeussler: '11.5',
     titulo: 'La regla de la cadena y la regla de la potencia',
     subtitulo: 'La regla de la cadena y la regla de la potencia para funciones compuestas.',
     libroBase: `${HAE} Capítulo 11, sección 11.5 «La regla de la cadena y la regla de la potencia», pp. 515–522.`,
@@ -172,7 +182,7 @@ export const t4: Leccion[] = [
         items: [
           { k: 'caja', etiqueta: 'Regla', titulo: 'De la potencia', t: '$\\dfrac{d}{dx}\\left[u^n\\right] = n\\,u^{n-1}\\,\\dfrac{du}{dx}$, para cualquier $n$ real.' },
           { k: 'ejemplo', desde: 'E4.6', titulo: 'Potencia de una expresión', economica: false },
-          { k: 'ejemplo2', titulo: 'Regla de la potencia en vez de la regla del cociente', enunciado: 'Deriva $y = \\dfrac{1}{x^2 + 2}$.', planteamiento: 'Reescribe como potencia: $y = (x^2 + 2)^{-1}$.', pasos: [{ expr: '$y = (x^2 + 2)^{-1}$', why: 'Una fracción con numerador constante es una potencia negativa.' }, { expr: '$y\' = -1 \\cdot (x^2 + 2)^{-2} \\cdot 2x$' }, { expr: '$y\' = \\dfrac{-2x}{(x^2 + 2)^2}$' }], resultado: '$y\' = -2x/(x^2 + 2)^2$', economica: false, interpretacion: 'Con la regla del cociente sale lo mismo, $(0 \\cdot (x^2+2) - 1 \\cdot 2x)/(x^2+2)^2$, pero con más pasos y más riesgo de error de signo.', otrasVias: [{ titulo: 'Regla del cociente', pasos: [{ expr: '$y\' = \\dfrac{0 \\cdot (x^2 + 2) - 1 \\cdot 2x}{(x^2 + 2)^2}$' }, { expr: '$= \\dfrac{-2x}{(x^2 + 2)^2}$ ✓' }] }], verify: ['L4.3.e1'] },
+          { k: 'ejemplo2', titulo: 'Regla de la potencia en vez de la regla del cociente', enunciado: 'Deriva $y = \\dfrac{1}{x^2 + 2}$.', planteamiento: 'Reescribe como potencia: $y = (x^2 + 2)^{-1}$.', pasos: [{ expr: '$y = (x^2 + 2)^{-1}$', why: 'Una fracción con numerador constante es una potencia negativa.' }, { expr: '$y\' = -1 \\cdot (x^2 + 2)^{-2} \\cdot 2x$' }, { expr: '$y\' = \\dfrac{-2x}{(x^2 + 2)^2}$' }], resultado: '$y\' = -2x/(x^2 + 2)^2$', economica: false, interpretacion: 'Con la regla del cociente sale lo mismo, $\\dfrac{0 \\cdot (x^2+2) - 1 \\cdot 2x}{(x^2+2)^2}$, pero con más pasos y más riesgo de error de signo.', otrasVias: [{ titulo: 'Regla del cociente', pasos: [{ expr: '$y\' = \\dfrac{0 \\cdot (x^2 + 2) - 1 \\cdot 2x}{(x^2 + 2)^2}$' }, { expr: '$= \\dfrac{-2x}{(x^2 + 2)^2}$ ✓' }] }], verify: ['L4.3.e1'] },
         ],
       },
     ],
@@ -198,62 +208,6 @@ export const t4: Leccion[] = [
       { error: 'No factorizar al combinar reglas.', porque: 'El resultado queda largo y es difícil seguir.', evitar: 'Saca factor común las potencias repetidas.' },
     ],
     resumen: ['Composición ⇒ regla de la cadena.', 'Regla de la potencia: $n u^{n-1} u\'$.', 'Una fracción con numerador constante se deriva mejor como potencia negativa.', 'Factoriza al combinar reglas.'],
-    proxima: { titulo: 'Derivadas de ln y eˣ, elasticidad, implícita y orden superior', href: '/temas/4/exponenciales-elasticidad/', descripcion: 'El resto del formulario de derivadas y la elasticidad de la demanda.' },
     verify: ['L4.3.e1', 'L4.3.p1', 'L4.3.p2', 'L4.3.p3', 'L4.3.caso'],
-  },
-  {
-    tema: 4, slug: 'exponenciales-elasticidad', sesion: 4, minutos: 75, fuente: 'propuesto', propuesto: true, haeussler: '12.1–12.4, 12.7',
-    titulo: 'Derivadas de ln y eˣ, elasticidad, implícita y orden superior',
-    subtitulo: 'Derivadas de Ln x y eˣ, elasticidad de la demanda, derivación implícita y derivadas de orden superior.',
-    libroBase: `${HAE} Capítulo 12, secciones 12.1–12.4 y 12.7, pp. 530–562.`,
-    objetivos: ['Derivar $\\ln f$, $e^f$, $a^f$ y $\\log_a f$.', 'Calcular la elasticidad puntual de la demanda e interpretarla.', 'Relacionar la elasticidad con el ingreso máximo ($|\\eta| = 1$).', 'Derivar implícitamente.', 'Calcular derivadas de orden superior.'],
-    paraEmpezar: 'Si subo el precio un 1 %, ¿cuánto cae la demanda?',
-    introduccion: 'El formulario del examen incluye derivadas de exponenciales y logaritmos que las sesiones anteriores no cubren. Con ellas, y con la regla de la cadena, aparece una de las ideas más útiles de la economía: la elasticidad.',
-    pregunta: '¿Cuándo bajar el precio aumenta el ingreso, y cuándo lo reduce?',
-    bloques: [
-      {
-        titulo: 'Exponenciales y logaritmos', promesa: 'La función que es su propia derivada.',
-        items: [
-          { k: 'caja', etiqueta: 'Regla', titulo: 'Formulario', t: ['$(e^u)\' = e^u \\cdot u\'$ · $(a^u)\' = a^u \\ln a \\cdot u\'$', '$(\\ln u)\' = \\dfrac{u\'}{u}$ · $(\\log_a u)\' = \\dfrac{u\'}{u \\ln a}$'] },
-          { k: 'viz', id: 'exp-log-derivadas' },
-          { k: 'ejemplo', desde: 'E4.11', titulo: 'Derivadas con Ln y exponenciales', economica: false },
-        ],
-      },
-      {
-        titulo: 'Elasticidad de la demanda', promesa: 'Cambio porcentual frente a cambio porcentual.',
-        items: [
-          { k: 'caja', etiqueta: 'Definición', titulo: 'Elasticidad puntual', t: ['$\\eta = \\dfrac{p}{q} \\cdot \\dfrac{dq}{dp}$', '$|\\eta| > 1$: elástica · $|\\eta| = 1$: unitaria · $|\\eta| < 1$: inelástica.'] },
-          { k: 'viz', id: 'elasticidad' },
-          { k: 'ejemplo', desde: 'E4.12', titulo: 'Elasticidad y precio de ingreso máximo' },
-          { k: 'caja', etiqueta: 'Principio económico', t: 'Si la demanda es inelástica, subir el precio aumenta el ingreso; si es elástica, lo reduce. El ingreso es máximo donde $|\\eta| = 1$.' },
-        ],
-      },
-      {
-        titulo: 'Derivación implícita y orden superior', promesa: 'Cuando y no está despejada, y la derivada de la derivada.',
-        items: [
-          { k: 'p', t: 'En una ecuación como $x^2 + y^2 = 25$ se deriva todo respecto a $x$, tratando $y$ como función de $x$ (cada término con $y$ lleva un $y\'$ por la regla de la cadena), y se despeja $y\'$.' },
-          { k: 'ejemplo', desde: 'E4.13', titulo: 'Derivación implícita', economica: false },
-          { k: 'ejemplo', desde: 'E4.14', titulo: 'Derivadas de orden superior', economica: false },
-        ],
-      },
-    ],
-    practica: [
-      { enunciado: '1. Deriva $y = x\\,e^{2x}$.', correccion: '$y\' = e^{2x} + 2x e^{2x} = e^{2x}(1 + 2x)$.' },
-      { enunciado: '2. Deriva $y = \\ln(3x^2 + 1)$.', correccion: '$y\' = \\dfrac{6x}{3x^2 + 1}$.' },
-      { enunciado: '3. Con $q = 200 - 4p$, calcula la elasticidad en $p = 20$.', correccion: '$q = 120$; $\\eta = \\dfrac{20}{120} \\cdot (-4) = -2/3$: inelástica.' },
-    ],
-    mapa: [{ concepto: 'Exponencial', formula: '$(e^u)\' = e^u u\'$' }, { concepto: 'Logaritmo', formula: '$(\\ln u)\' = u\'/u$' }, { concepto: 'Elasticidad', formula: '$\\eta = \\dfrac{p}{q}\\dfrac{dq}{dp}$' }, { concepto: 'Ingreso máximo', formula: '$|\\eta| = 1$' }, { concepto: 'Implícita', formula: 'derivar todo, despejar $y\'$' }],
-    caso: { empresa: 'Renfe', titulo: 'Rutas elásticas e inelásticas', modelo: 'Demanda diaria de una ruta: $q = 1200 - 10p$ con precio $p$ €.', decision: 'A $p = 40$ €: $q = 800$ y $\\eta = (40/800)(-10) = -0.5$, inelástica. Subir algo el precio aumentaría el ingreso.', pregunta: '¿Qué rutas esperarías que fueran más elásticas: las que compiten con el avión o las que no tienen alternativa?' },
-    aplicacion: [{ pregunta: '¿Para qué sirve la elasticidad?', respuesta: 'Para decidir la dirección de un cambio de precio sin conocer toda la curva de demanda: basta su valor en el precio actual.' }],
-    curiosidad: { titulo: 'Alfred Marshall y la elasticidad', t: 'El economista británico Alfred Marshall popularizó el concepto de elasticidad precio de la demanda en sus *Principles of Economics* (1890), el manual de economía más influyente de su época.' },
-    errores: [
-      { error: '$(\\ln f)\' = 1/f$.', porque: 'Se olvida la regla de la cadena.', evitar: '$(\\ln f)\' = f\'/f$.' },
-      { error: '$(e^{3x})\' = e^{3x}$.', porque: 'Se olvida $u\' = 3$.', evitar: '$(e^{3x})\' = 3e^{3x}$.' },
-      { error: 'Ignorar el signo de $\\eta$.', porque: 'La demanda decrece, así que $\\eta < 0$.', evitar: 'Clasifica con $|\\eta|$.' },
-      { error: 'Llamar elástica a $|\\eta| < 1$.', porque: 'Se invierte la definición.', evitar: 'Elástica: la cantidad reacciona **más** que el precio, $|\\eta| > 1$.' },
-    ],
-    resumen: ['$(e^u)\' = e^u u\'$, $(\\ln u)\' = u\'/u$.', 'La elasticidad compara cambios porcentuales.', 'Ingreso máximo en $|\\eta| = 1$.', 'Implícita: derivar todo y despejar $y\'$.'],
-    proxima: { titulo: 'Tema 5 · Extremos relativos, absolutos y concavidad', href: '/temas/5/extremos-concavidad/', descripcion: 'Qué nos dice la derivada sobre la forma y los extremos de una función.' },
-    verify: ['L4.4.p1', 'L4.4.p2', 'L4.4.p3', 'L4.4.caso'],
   },
 ];

@@ -1,0 +1,29 @@
+---
+// The way on at the end of a practice page: the next stop of the line, with its ring and its progress.
+import { colores, type Parada } from '@/lib/ruta';
+import Icono from './Icono.astro';
+interface Props { p: Parada }
+const { p } = Astro.props;
+---
+<nav class="siguiente ui no-print" aria-label="Siguiente parada" style={colores(p.tema)}>
+  <div class="parada" data-parada={p.clave} data-partes={p.partes.join(' ')} data-unidad={p.unidad} data-estado="nada">
+    <a class="parada__a" href={p.href}>
+      <span class="parada__o" aria-hidden="true">{p.sesion > 0 ? <span class="parada__n">{p.sesion}</span> : <Icono tipo={p.tipo} class="parada__i" />}<svg class="parada__ok" viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2L18.5 8" /></svg></span>
+      <span class="siguiente__t"><span class="siguiente__e">Siguiente parada</span><strong>{p.titulo}</strong><span class="siguiente__d">{p.tema ? `Tema ${p.tema}` : 'Examen final'}{p.sesion > 0 && ` · Sesión ${p.sesion}`}<span class="sr-only" data-dicho></span></span></span>
+      <span class="siguiente__f" aria-hidden="true">→</span>
+    </a>
+  </div>
+</nav>
+<style>
+  .siguiente { margin-top: var(--s7); max-width: 560px; margin-left: auto; }
+  .siguiente .parada { --o: 48px; }
+  .siguiente .parada__a { display: flex; align-items: center; gap: var(--s4); padding: var(--s3) var(--s4); border: 1px solid color-mix(in srgb, var(--c) 45%, var(--rule)); border-radius: var(--radius-m); background: var(--tint); transition: box-shadow 150ms var(--ease); }
+  .siguiente .parada__a:hover { box-shadow: var(--shadow-2); }
+  .siguiente .parada__o { font-size: 19px; }
+  .siguiente .parada__o::before { inset: 4px; }
+  .siguiente__t { flex: 1; display: grid; gap: 1px; min-width: 0; }
+  .siguiente__e { font-size: 13px; font-weight: 600; color: var(--tx); }
+  .siguiente__t strong { font: 600 19px/1.25 var(--font-serif); }
+  .siguiente__d { font-size: 14px; color: var(--ink-2); }
+  .siguiente__f { font-size: 20px; font-weight: 600; color: var(--tx); }
+</style>

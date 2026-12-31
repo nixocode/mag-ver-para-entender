@@ -4,8 +4,7 @@ interface Props { items: { concepto: string; formula: string; href?: string }[];
 const { items, titulo = 'Mapa de la sesión' } = Astro.props;
 ---
 <section class="mapa">
-  <p class="eyebrow">Síntesis</p>
-  <h2>{titulo}</h2>
+  <h3>{titulo}</h3>
   <ul class="mapa__grid">
     {items.map((it) => {
       const inner = <><span class="mapa__c">{it.concepto}</span><span class="mapa__f" set:html={mathHtml(it.formula)} /></>;
@@ -14,6 +13,7 @@ const { items, titulo = 'Mapa de la sesión' } = Astro.props;
   </ul>
 </section>
 <style>
+  .mapa { margin-top: var(--s6); }
   .mapa__grid { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
   .mapa__card, .mapa__card a { display: grid; gap: var(--s2); }
   .mapa__card { border: 1px solid var(--rule); border-left: 4px solid var(--accent); padding: var(--s4); }

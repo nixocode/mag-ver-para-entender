@@ -1,66 +1,83 @@
 ---
+// A tema = its line of the course map, drawn large: each stop with what it holds, how far you are and one button.
 import Base from '@/layouts/Base.astro';
 import PropuestoBadge from '@/components/method/PropuestoBadge.astro';
 import Quiz from '@/components/quiz/Quiz.tsx';
+import Icono from '@/components/ruta/Icono.astro';
+import ListaPasos from '@/components/ruta/ListaPasos.astro';
+import TemaGlyph from '@/components/ui/TemaGlyph.astro';
 import '@/components/quiz/quiz.css';
 import { temas } from '@/config/course';
-import { leccionesDe, leccionHref, vizDe } from '@/lessons';
+import { juegos } from '@/config/juegos';
+import { leccionesDe, leccionHref } from '@/lessons';
 import { mathHtml } from '@/lib/math';
-import TemaGlyph from '@/components/ui/TemaGlyph.astro';
-import { ejercicios, aQuiz, gradable } from '@/lib/site';
+import { lineaDe, pasosDe } from '@/lib/ruta';
+import { aQuiz, ejercicios } from '@/lib/site';
 export function getStaticPaths() { return temas.map((t) => ({ params: { t: String(t.n) }, props: { n: t.n } })); }
 const { n } = Astro.props as { n: number };
-const tema = temas.find((t) => t.n === n)!;
+const banco = await ejercicios();
+const { tema, paradas } = lineaDe(n, banco);
 const ls = leccionesDe(n);
-const ejs = (await ejercicios()).filter((e) => e.tema === n);
-const objetivos = [...new Set(ls.flatMap((l) => l.objetivos.slice(0, 3)))];
 const formulas = ls.flatMap((l) => l.mapa.map((m) => ({ ...m, l })));
-const recomendados = (['basico', 'intermedio', 'examen', 'avanzado'] as const).map((nv) => ejs.find((e) => e.nivel === nv)).filter(Boolean).slice(0, 3) as typeof ejs;
-const auto = ejs.filter(gradable).slice(0, 8).map(aQuiz);
+const auto = banco.filter((e) => e.tema === n).slice(0, 8).map(aQuiz);
 const prev = temas.find((t) => t.n === n - 1), next = temas.find((t) => t.n === n + 1);
-const H = mathHtml;
+const visuales = juegos.filter((j) => j.temas.includes(n));
+const que = { visuales: 'Gráficos que se resuelven moviéndolos.', ejercicios: 'Para hacer a mano, con tres pistas y la resolución paso a paso.', examprep: 'Pasos, fórmulas de memoria y juegos de preguntas como las del examen.' };
+const apoya = tema.apoya.map((a) => temas.find((t) => t.n === a)!);
+const apoyaEn = temas.filter((t) => t.apoya.includes(n));
 ---
 <Base title={`Tema ${n} · ${tema.titulo}`} description={tema.promesa}>
-  <div style={`--tema: var(--t${n}); --tema-tint: var(--t${n}-tint)`}>
-    <header class="tema-band" style={`--glyph-bg: var(--t${n}-tint)`}>
-      <TemaGlyph n={n} vivo class="tema-band__glyph" />
-      <div class="container">
-        <p class="ui"><a href="/temas/">Temas</a> / Tema {n}</p>
-        <p class="tema-band__n" aria-hidden="true">{n}</p>
-        <h1>{tema.titulo}</h1>
-        <p class="tema-band__p">{tema.promesa}</p>
-        {tema.propuesto && <PropuestoBadge />}
+  <div style={`--tema: var(--t${n}); --tema-tint: var(--t${n}-tint); --c: var(--t${n}); --tx: var(--t${n}-text); --tint: var(--t${n}-tint)`}>
+    <header class="cab">
+      <div class="container cab__fila">
+        <span class="num cab__num" aria-hidden="true">{n}</span>
+        <div class="cab__t">
+          <h1><span class="sr-only">Tema {n}: </span>{tema.titulo}</h1>
+          <p class="cab__p">{tema.promesa}</p>
+          {(apoya.length > 0 || apoyaEn.length > 0) && (
+            <p class="ui cab__a">
+              {apoya.length > 0 && <span>Se apoya en {apoya.map((t, i) => <>{i > 0 && ', '}<a href={`/temas/${t.n}/`}>Tema {t.n} · {t.titulo}</a></>)}</span>}
+              {apoyaEn.length > 0 && <span>Lo usarás en {apoyaEn.map((t, i) => <>{i > 0 && ', '}<a href={`/temas/${t.n}/`}>Tema {t.n} · {t.titulo}</a></>)}</span>}
+            </p>
+          )}
+          {tema.propuesto && <PropuestoBadge />}
+        </div>
+        <TemaGlyph n={n} vivo class="cab__glyph" />
       </div>
     </header>
     <div class="container tema">
-      <section aria-labelledby="dominaras">
-        <h2 id="dominaras">Lo que dominarás</h2>
-        <ul class="obj">{objetivos.map((o) => <li set:html={H(o)} />)}</ul>
-      </section>
-      <section aria-labelledby="lecciones">
-        <h2 id="lecciones">Lecciones</h2>
-        <ol class="cards">
-          {ls.map((l) => (
-            <li class="card">
-              <p class="eyebrow">Sesión {l.sesion}{l.propuesto ? ' · Propuesto' : ''}</p>
-              <h3><a href={leccionHref(l)}>{l.titulo}</a></h3>
-              <p class="card__sub" set:html={H(l.subtitulo)} />
-              <p class="ui card__meta">≈ {l.minutos} min · {vizDe(l).length} explorables · {ejs.filter((e) => e.leccion === l.slug).length} ejercicios · Haeussler {l.haeussler}</p>
-            </li>
-          ))}
+      <section aria-labelledby="h-ruta">
+        <h2 id="h-ruta" class="sr-only">Paradas del tema</h2>
+        <ol class="etapas" data-etapas>
+          {paradas.map((p) => {
+            const l = ls.find((x) => x.sesion === p.sesion);
+            return (
+              <li class="etapa parada" data-parada={p.clave} data-partes={p.partes.join(' ')} data-unidad={p.unidad} data-tipo={p.tipo} data-estado="nada">
+                <div class="parada__a etapa__o">
+                  <span class="parada__o" aria-hidden="true">{p.sesion > 0 ? <span class="parada__n">{p.sesion}</span> : <Icono tipo={p.tipo} class="parada__i" />}<svg class="parada__ok" viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2L18.5 8" /></svg></span>
+                </div>
+                <div class="etapa__c">
+                  {p.sesion > 0 && <p class="ui etapa__s">Sesión {p.sesion}{l?.propuesto ? ' · Propuesto' : ''}</p>}
+                  <h3><a href={p.href}>{p.titulo}</a><span class="sr-only" data-dicho></span></h3>
+                  {l ? <ListaPasos pasos={pasosDe(l, banco)} href={p.href} sesion={`${n}/${l.slug}`} /> : <p class="etapa__d">{que[p.tipo as keyof typeof que]}</p>}
+                  {p.tipo === 'visuales' && visuales.length > 0 && <p class="ui etapa__m">También: {visuales.map((j, i) => <>{i > 0 && ' · '}<a href={`/juegos/${j.id}/`}>{j.titulo}</a></>)}</p>}
+                  {p.tipo === 'ejercicios' && <p class="ui etapa__m"><a href={`/imprimir/${n}/`}>Hoja para imprimir</a></p>}
+                </div>
+                <div class="etapa__b ui">
+                  <span class="etapa__n" aria-hidden="true"><span data-van>0/{p.partes.length}</span> {p.unidad}</span>
+                  <a class="btn" href={p.href} data-ir><span data-ir-t>{p.sesion > 0 ? 'Empezar' : 'Abrir'}</span><span class="sr-only">: {p.titulo}</span></a>
+                </div>
+              </li>
+            );
+          })}
         </ol>
       </section>
       <section aria-labelledby="formulas">
-        <h2 id="formulas">Mapa de fórmulas del tema</h2>
-        <div class="tabla-wrap"><table class="formulas">
-          <thead><tr><th scope="col">Concepto</th><th scope="col">Fórmula</th><th scope="col">Dónde se usa</th></tr></thead>
-          <tbody>{formulas.map((f) => <tr><th scope="row" set:html={H(f.concepto)} /><td set:html={H(f.formula)} /><td><a href={leccionHref(f.l)}>Sesión {f.l.sesion}</a></td></tr>)}</tbody>
+        <h2 id="formulas">Fórmulas del tema</h2>
+        <div class="tabla-wrap" tabindex="0" role="group" aria-labelledby="formulas"><table class="formulas" role="table">
+          <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Concepto</th><th scope="col" role="columnheader">Fórmula</th><th scope="col" role="columnheader">Dónde se explica</th></tr></thead>
+          <tbody role="rowgroup">{formulas.map((f) => <tr role="row"><th scope="row" role="rowheader" set:html={mathHtml(f.concepto)} /><td role="cell" set:html={mathHtml(f.formula)} /><td role="cell"><a href={leccionHref(f.l)}>{f.l.corto}</a></td></tr>)}</tbody>
         </table></div>
-      </section>
-      <section aria-labelledby="estanteria">
-        <h2 id="estanteria">Ejercicios recomendados</h2>
-        <ul class="shelf">{recomendados.map((e) => <li><a href={`/ejercicios/${e.id}/`}><span class="mono">{e.id}</span><span set:html={H(e.enunciado.length > 140 ? e.enunciado.slice(0, 140) + '…' : e.enunciado)} /></a></li>)}</ul>
-        <p><a class="btn" href={`/ejercicios/?tema=${n}`}>Ver los {ejs.length} ejercicios del tema</a> <a class="btn btn--ghost" href={`/imprimir/${n}/`}>Hoja para imprimir</a></p>
       </section>
       <section aria-labelledby="auto">
         <h2 id="auto">Autoevaluación</h2>
@@ -68,37 +85,75 @@ const H = mathHtml;
         <Quiz client:visible preguntas={auto} modo="auto" n={8} />
       </section>
       <nav class="tema-nav ui" aria-label="Otros temas">
-        {prev ? <a href={`/temas/${prev.n}/`}>← Tema {prev.n} · {prev.titulo}</a> : <span />}
-        {next ? <a href={`/temas/${next.n}/`}>Tema {next.n} · {next.titulo} →</a> : <a href="/examen/">Simulacro de examen →</a>}
+        {prev ? <a href={`/temas/${prev.n}/`}><span aria-hidden="true">←</span> Tema {prev.n} · {prev.titulo}</a> : <a href="/"><span aria-hidden="true">←</span> Mapa del curso</a>}
+        {next ? <a href={`/temas/${next.n}/`}>Tema {next.n} · {next.titulo} <span aria-hidden="true">→</span></a> : <a href="/examen/">Simulacros <span aria-hidden="true">→</span></a>}
       </nav>
     </div>
   </div>
 </Base>
+<script>
+  import { alCambiar, avanceEl, foto, pasoPendiente, pintar, pintarPasos } from '@/lib/avance';
+  const etapas = [...document.querySelectorAll<HTMLElement>('[data-etapas] > li')];
+  const base = new Map(etapas.map((e) => [e, e.querySelector('[data-ir]')!.getAttribute('href')!]));
+  alCambiar(() => {
+    pintar(); pintarPasos();
+    const f = foto(); let primera = true;
+    for (const e of etapas) {
+      const a = e.querySelector<HTMLAnchorElement>('[data-ir]')!, estado = avanceEl(f, e).estado, sesion = e.dataset.tipo === 'sesion';
+      const p = sesion ? pasoPendiente(f, e.dataset.parada!, e.dataset.partes!.split(' ')) : undefined;
+      a.setAttribute('href', base.get(e)! + (p ? `#${p}` : ''));
+      a.querySelector('[data-ir-t]')!.textContent = estado === 'hecha' ? 'Repasar' : estado === 'media' ? 'Seguir' : sesion ? 'Empezar' : 'Abrir';
+      // One main button: the first stop that is not finished.
+      const toca = primera && estado !== 'hecha'; if (toca) primera = false;
+      a.classList.toggle('btn--primary', toca);
+    }
+  });
+</script>
 <style>
-  .tema-band { position: relative; overflow: hidden; background: var(--tema-tint); border-bottom: 4px solid var(--tema); padding-block: var(--s6); }
-  .tema-band > .container { position: relative; }
-  .tema-band :global(.tema-band__glyph) { position: absolute; right: max(var(--s5), calc(50% - 560px)); top: 50%; width: min(38vw, 360px); height: auto; transform: translateY(-50%); stroke-width: 2.4; opacity: 0.9; }
-  @media (max-width: 760px) { .tema-band :global(.tema-band__glyph) { opacity: 0.25; } }
-  .tema-band__n { font-family: var(--font-serif); font-size: 72px; font-weight: 600; line-height: 1; color: var(--tema); margin: var(--s3) 0 0; }
-  .tema-band h1 { margin-top: var(--s2); }
-  .tema-band__p { font-style: italic; font-size: 1.15em; }
-  .tema { padding-block: var(--s6); display: grid; gap: var(--s7); grid-template-columns: minmax(0, 1fr); }
-  .obj li { min-width: 0; overflow-x: auto; }
-  .obj { display: grid; gap: var(--s2) var(--s6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); padding-left: 1.2em; }
-  .cards { list-style: none; padding: 0; display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
-  .card { border: 1px solid var(--rule); border-top: 4px solid var(--tema); border-radius: var(--radius-m); box-shadow: var(--shadow-1); padding: var(--s4); background: var(--paper); transition: box-shadow 200ms var(--ease), transform 200ms var(--ease); }
-  .card:hover { box-shadow: var(--shadow-2); transform: translateY(-2px); }
-  .card h3 { margin: var(--s1) 0 var(--s2); font-size: 1.2em; }
-  .card h3 a { color: var(--ink); }
-  .card__sub { color: var(--ink-2); font-style: italic; }
-  .card__meta { color: var(--ink-2); font-size: 13px; }
+  .cab { background: linear-gradient(var(--tint), var(--paper)); padding-block: var(--s6) var(--s4); }
+  .cab__fila { display: flex; align-items: flex-start; gap: var(--s5); }
+  .cab__num { width: 60px; height: 60px; font-size: 32px; }
+  .cab__t { flex: 1; min-width: 0; }
+  .cab h1 { margin-bottom: var(--s2); font-size: clamp(28px, 3.8vw, 48px); }
+  .cab__p { margin: 0; font-size: 1.05em; color: var(--ink-2); font-style: italic; }
+  .cab__a { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s5); max-width: none; margin: var(--s3) 0 0; color: var(--ink-2); }
+  .cab__a a { color: var(--ink); }
+  .cab :global(.cab__glyph) { flex: none; width: 220px; height: 110px; --glyph-bg: var(--tint); }
+  @media (max-width: 819px) { .cab :global(.cab__glyph) { display: none; } .cab { padding-block: var(--s5) var(--s3); } .cab__fila { gap: var(--s4); } .cab__num { width: 44px; height: 44px; font-size: 24px; } }
+  .tema { padding-block: var(--s4) var(--s6); display: grid; gap: var(--s7); grid-template-columns: minmax(0, 1fr); }
+  .etapas { list-style: none; margin: 0; padding: 0; }
+  .etapa { --o: 60px; display: grid; grid-template-columns: var(--o) minmax(0, 1fr) auto; gap: 0 var(--s5); padding-bottom: var(--s6); }
+  .etapa:not(:last-child)::before { content: ""; position: absolute; left: calc(var(--o) / 2 - 3px); top: calc(var(--o) + 5px); bottom: 5px; width: 6px; border-radius: 6px; background: linear-gradient(var(--c) calc(var(--p) * 100%), var(--via) 0); }
+  .etapa .parada__o { font-size: 22px; }
+  .etapa .parada__o::before { inset: 5px; }
+  .etapa__c { min-width: 0; padding-top: 2px; }
+  .etapa__s { margin: 0; font-size: 14px; font-weight: 600; color: var(--tx); }
+  .etapa h3 { margin: 0 0 var(--s2); font-size: 1.2em; line-height: 1.25; }
+  .etapa:not([data-tipo="sesion"]) h3 { margin: 6px 0 2px; }
+  .etapa h3 a { color: var(--ink); text-decoration: none; }
+  .etapa h3 a:hover { text-decoration: underline; }
+  .etapa__d { margin: 0; color: var(--ink-2); }
+  .etapa__m { margin: var(--s1) 0 0; color: var(--ink-2); }
+  .etapa__b { display: grid; justify-items: end; align-content: start; gap: var(--s1); padding-top: var(--s2); }
+  .etapa__b .btn { min-width: 116px; }
+  .etapa__n { order: 1; font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  @media (max-width: 760px) {
+    .etapa { --o: 42px; grid-template-columns: var(--o) minmax(0, 1fr); gap: 0 var(--s4); }
+    .etapa .parada__o { font-size: 17px; } .etapa .parada__o::before { inset: 4px; }
+    .etapa__b { grid-column: 2; display: flex; align-items: center; gap: var(--s4); padding-top: var(--s3); }
+  }
   .tabla-wrap { overflow-x: auto; }
   .formulas { border-collapse: collapse; width: 100%; }
   .formulas th, .formulas td { text-align: left; padding: var(--s2) var(--s3) var(--s2) 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
   .formulas tbody th { font-weight: 600; }
-  .shelf { list-style: none; padding: 0; }
-  .shelf a { display: flex; gap: var(--s3); padding: var(--s3) 0; border-bottom: 1px solid var(--rule); color: var(--ink); text-decoration: none; }
-  .shelf a:hover { color: var(--accent-text); }
-  .mono { font-family: var(--font-mono); font-weight: 600; color: var(--accent-text); flex: none; }
+  /* On a phone: concept and lesson on one line, the formula below. The roles keep it a table for screen readers. */
+  @media (max-width: 640px) {
+    .formulas, .formulas tbody { display: block; }
+    .formulas thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .formulas tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s1) var(--s3); padding: var(--s3) 0; border-bottom: 1px solid var(--rule); }
+    .formulas th, .formulas td { padding: 0; border: 0; }
+    .formulas td:nth-of-type(1) { grid-row: 2; grid-column: 1 / -1; }
+    .formulas td:nth-of-type(2) { font: 14px/1.9 var(--font-sans); }
+  }
   .tema-nav { display: flex; justify-content: space-between; gap: var(--s4); flex-wrap: wrap; border-top: 1px solid var(--rule); padding-top: var(--s4); }
 </style>

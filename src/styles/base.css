@@ -1,11 +1,17 @@
 /* Base typography and layout — §6.3, §6.4, §6.7 */
 *, *::before, *::after { box-sizing: border-box; }
-[hidden] { display: none !important; } /* a component's own display rule must never un-hide it */
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 80px; }
+/* A component's own display rule must never un-hide a hidden element. "until-found" keeps it hidden but lets the browser's
+   own search (Ctrl+F) find it; the steps of a lesson use it. */
+[hidden]:not([hidden="until-found"]) { display: none !important; }
+/* --pegado: height of whatever stays stuck to the top: the header; on a phone, its row of tabs; in a lesson on a narrow
+   screen, the bar with its steps. */
+:root { --pegado: 64px; }
+@media (max-width: 819px) { :root { --pegado: 46px; } }
+@media (max-width: 1099px) { :root[data-lectura] { --pegado: 56px; } }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--pegado) + 16px); }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
-  /* Page changes cross-fade instead of flashing white (Chrome, Edge, Safari 18+). */
-  @view-transition { navigation: auto; }
+  /* The cross-fade between pages is turned on in Base.astro. */
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 180ms; animation-timing-function: var(--ease); }
 }
 body {
@@ -19,7 +25,9 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
+  display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; /* the footer of a short page stays at the bottom */
 }
+main { flex: 1 0 auto; }
 @media (min-width: 820px) { body { font-size: 19px; } }
 
 h1, h2, h3, h4 { font-family: var(--font-serif); font-weight: 600; line-height: 1.15; text-wrap: balance; margin: 0 0 var(--s4); }
@@ -42,8 +50,8 @@ img, svg { max-width: 100%; }
 .ui { font-family: var(--font-sans); font-size: 15px; }
 .num, table, .readout { font-variant-numeric: tabular-nums; }
 
-.container { width: 100%; max-width: var(--content); margin-inline: auto; padding-inline: var(--gutter); }
-.narrative { max-width: var(--narrative); }
+/* A page with a narrower max-width still starts where the header and the tabs start, so the title does not jump from one tab to the next. */
+.container { width: 100%; max-width: var(--content); margin-inline: max(0px, calc((100% - var(--content)) / 2)) auto; padding-inline: var(--gutter); }
 
 /* Focus and skip link */
 :focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; border-radius: 2px; }
@@ -79,10 +87,10 @@ img, svg { max-width: 100%; }
   background-size: 20px 20px;
 }
 
-/* KaTeX sizing (§6.3) */
-.katex { font-size: 1.05em; position: relative; }
+/* KaTeX letters as tall as those of the text (x-height 0.44 against 0.475). katex.min.css is loaded later and says 1.21em, hence the html. */
+html .katex { font-size: 1.08em; position: relative; }
 .katex .katex-mathml { width: 1px; height: 1px; overflow: hidden; }
-.katex-display > .katex { font-size: 1.2em; }
+html .katex-display > .katex { font-size: 1.2em; }
 .katex-display { overflow-x: auto; overflow-y: hidden; padding-block: var(--s1); }
 
 @media (prefers-reduced-motion: reduce) {

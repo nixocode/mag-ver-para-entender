@@ -1,0 +1,54 @@
+---
+// One step of a page. The page holds all of them; src/lib/pasos.ts shows one at a time.
+import { mathHtml } from '@/lib/math';
+import type { Parada, Paso } from '@/lib/ruta';
+interface Props { paso: Paso; i: number; total: number; ant?: Paso; sig?: Paso; fin?: Parada; unidad?: string }
+const { paso, i, total, ant, sig, fin, unidad = 'Paso' } = Astro.props;
+---
+<section class="paso" id={paso.id} aria-labelledby={`${paso.id}-h`}>
+  <div class="paso__in">
+    <header class="paso__cab">
+      <p class="paso__n ui">{unidad} {i + 1} de {total}</p>
+      <h2 id={`${paso.id}-h`} tabindex="-1" set:html={mathHtml(paso.titulo)} />
+      {paso.promesa && <p class="paso__promesa" set:html={mathHtml(paso.promesa)} />}
+      {paso.partes.length > 2 && (
+        <ul class="paso__partes ui no-print" aria-label="En este paso">
+          {paso.partes.map((x) => <li><a href={`#${x.id}`}><span aria-hidden="true">{x.tipo === 'grafico' ? '◎' : '✎'}</span><span><span class="sr-only">{x.tipo === 'grafico' ? 'Gráfico: ' : 'Ejemplo: '}</span><span set:html={mathHtml(x.titulo)} /></span></a></li>)}
+        </ul>
+      )}
+    </header>
+    <slot />
+    <footer class="paso__pie ui no-print">
+      {ant && <a class="btn btn--ghost paso__ant" href={`#${ant.id}`}><span aria-hidden="true">←</span> Anterior</a>}
+      {sig && <a class="btn btn--primary paso__sig" href={`#${sig.id}`} data-hecho={paso.id}><span class="paso__l">Siguiente: <span set:html={mathHtml(sig.titulo)} /></span> <span aria-hidden="true">→</span></a>}
+      {!sig && fin && (
+        <a class="btn btn--primary paso__sig" href={fin.href} data-hecho={paso.id}><span class="paso__l">Terminar y seguir: {fin.tipo === 'sesion' ? fin.corto : fin.titulo}</span> <span aria-hidden="true">→</span></a>
+      )}
+    </footer>
+  </div>
+</section>
+<style>
+  .paso { min-width: 0; }
+  .paso + .paso .paso__in { padding-top: var(--s7); }
+  :global(:root:not([data-vista="todo"])) .paso[data-ahora] .paso__in { padding-top: 0; }
+  .paso__cab { margin-bottom: var(--s5); }
+  .paso__n { margin: 0 0 var(--s1); font-size: 14px; font-weight: 600; color: var(--tx); }
+  .paso__cab h2 { margin-bottom: var(--s2); outline: none; }
+  .paso__promesa { margin: 0; color: var(--ink-2); font-style: italic; }
+  /* On a computer the list on the left already has them. */
+  .paso__partes { display: none; list-style: none; margin: var(--s4) 0 0; padding: var(--s2) var(--s4); background: var(--tint); border-radius: var(--radius-m); }
+  .paso__partes a { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: var(--s2); align-items: center; min-height: 36px; font-size: 15px; line-height: 1.3; color: var(--ink); text-decoration: none; }
+  .paso__partes a > span:first-child { color: var(--tx); }
+  .paso__partes a:hover { text-decoration: underline; }
+  @media (max-width: 1099px) { .paso__partes { display: block; } :global(:root[data-pasos]:not([data-vista="todo"])) .paso__n { display: none; } }
+  .paso__pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s3); margin-top: var(--s6); padding-top: var(--s4); border-top: 1px solid var(--rule); }
+  .paso__sig { margin-left: auto; min-height: 50px; padding-inline: var(--s5); font-size: 16px; }
+  .paso__ant { min-height: 50px; }
+  @media (max-width: 560px) {
+    .paso__pie { flex-wrap: nowrap; }
+    .paso__sig { flex: 1; min-width: 0; padding-inline: var(--s3); font-size: 15px; line-height: 1.25; padding-block: var(--s2); }
+    .paso__ant { flex: none; padding-inline: var(--s3); }
+  }
+  :global(:root[data-pasos]) .paso[data-entra] .paso__in { animation: paso-entra 240ms var(--ease) both; }
+  @keyframes paso-entra { from { opacity: 0; transform: translateY(6px); } }
+</style>
