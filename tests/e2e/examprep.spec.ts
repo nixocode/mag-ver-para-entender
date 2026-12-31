@@ -97,7 +97,7 @@ test('step by step: every exercise can be finished, with a hint after the first 
           if ('linea' in p) { for (const c of await d.locator('.cas__i:not([readonly])').all()) await c.fill('97'); await d.getByRole('button', { name: 'Comprobar' }).click(); } else await d.locator('.ep-op').nth((p.ok + 1) % p.opciones.length).click();
           await expect(d.locator('.ep-fb--ko'), at).toContainText('Pista');
         }
-        if ('linea' in p) { await casillas(d, p.linea); await d.getByRole('button', { name: 'Comprobar' }).click(); } else await d.locator('.ep-pasos__ya .ep-op').nth(p.ok).click();
+        if ('linea' in p) { await casillas(d, p.linea); await expect(d.locator('.cas--ko'), `${at}: a corrected box is not red`).toHaveCount(0); await d.getByRole('button', { name: 'Comprobar' }).click(); } else await d.locator('.ep-pasos__ya .ep-op').nth(p.ok).click();
         await expect(d.locator('.ep-pasos__ya .ep-fb--ok'), at).toBeVisible();
         await d.getByRole('button', { name: /Siguiente paso|Ver resultado/ }).click();
       }
